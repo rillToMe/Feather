@@ -49,3 +49,15 @@ fn is_client_error_status(status: i32) -> bool {
 fn is_server_error_status(status: i32) -> bool {
     status >= 500 && status < 600
 }
+
+
+fn add_header(
+    headers: HttpHeader[>..]&,
+    name: u8[],
+    value: u8[]
+) {
+    headers.push(HttpHeader {
+        name: copy(name),
+        value: copy(value)
+    });
+}
