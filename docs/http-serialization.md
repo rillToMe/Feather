@@ -30,8 +30,18 @@ fn serialize_response<B>(
 - `serialize_response(response, out)` defaults to HTTP/1.1 and a non-HEAD request method.
 - The `method` overload controls HEAD handling. Other methods do not change the body rules beyond status-based bodyless handling.
 - The `version` overload controls the response status line (`HTTP/1.0` or `HTTP/1.1`).
-- All functions return `true` on success and `false` when the output buffer has insufficient remaining capacity.
+- All functions return `true` on success and `false` when the output buffer has insufficient remaining capacity or a header name/value fails validation.
+- `serialize_request` and `serialize_response` validate every caller-supplied header before writing any bytes. A response with an invalid header name or a CR/LF/control byte in a header value returns `false` and cannot emit a split response. Bypassing `add_header`/`set_header` by pushing directly into `.headers` does not bypass serializer validation.
 - `B` must be a limited byte array: `u8[..k]` or runtime-capacity `u8[..]`. These types expose `.cap`, `.len`, `.append(...)`, and `.resize(...)`.
+
+## Header validation
+
+Serializers use the same rules as the header API:
+
+- Names must be non-empty HTTP token bytes: ASCII letters, digits, and ``!#$%&'*+-.^_`|~``. Spaces, colons, CR, LF, NUL, and other separators/control bytes are rejected.
+- Values allow HTAB (`0x09`), visible ASCII (`0x20`-`0x7E`), and obs-text (`0x80`-`0xFF`). CR (`0x0D`), LF (`0x0A`), NUL, and other control bytes are rejected.
+- Empty header values are valid.
+- Validation happens before the serializer touches `out`. Invalid headers leave existing output bytes unchanged and append nothing. This prevents response splitting even when a caller constructs `HttpHeader` values manually.
 
 ## Buffer contract
 
@@ -58,7 +68,7 @@ Content-Length: <body-length>\r\n   (when applicable)
 
 - Methods serialize as `GET`, `HEAD`, `POST`, `PUT`, `DELETE`, `CONNECT`, `OPTIONS`, `TRACE`, `PATCH`.
 - Versions serialize as `HTTP/1.0` or `HTTP/1.1`.
-- Headers are written in insertion order as `name: value\r\n`.
+- Headers are validated and written in insertion order as `name: value\r\n`.
 - Any caller-supplied `Content-Length` header (matched ASCII case-insensitively) is omitted from its original position and replaced with one computed header.
 - `Content-Length` is emitted when `request.body.len > 0` or when the caller already supplied a `Content-Length` header (in which case the emitted value is `request.body.len`, including `0`).
 - A GET request with an empty body and no supplied `Content-Length` has no `Content-Length` header.
@@ -87,7 +97,8 @@ Content-Length: <length>\r\n       (when permitted)
 
 - The status line uses the selected version, the decimal status code, and a reason phrase from `http_reason_phrase(status)`.
 - Common status codes have standard reason phrases (`200 OK`, `201 Created`, `204 No Content`, `205 Reset Content`, `301 Moved Permanently`, `304 Not Modified`, `400 Bad Request`, `404 Not Found`, `500 Internal Server Error`, and others). Unmapped codes serialize as `Unknown`.
-- Non-`Content-Length` headers are written in insertion order with `: ` and `\r\n`; values are preserved byte-for-byte.
+- Non-`Content-Length` headers are validated, then written in insertion order with `: ` and `\r\n`; values are preserved byte-for-byte.
+- Invalid header names or values (including CR/LF injection attempts) cause serialization to return `false` before any output is written.
 - Caller-supplied `Content-Length` headers are omitted and replaced with the computed value.
 - `Content-Length` rules:
   - `1xx` and `204`: no `Content-Length` header and no body.
@@ -138,7 +149,7 @@ fn main() {
 
     var response_bytes: u8[..256] = [];
     if !serialize_response(response, response_bytes) {
-        print("Response buffer too small");
+        print("Response serialization failed: invalid header or buffer too small");
         return;
     }
     print(response_bytes);
@@ -156,8 +167,7 @@ goose run tests/http_serialization_test.goose --cc $cc
 ## Known limitations
 
 - No response parser/deserializer yet.
-- No header name/value validation; CR/LF or other invalid header bytes are not rejected before serialization.
-- No status code range validation; invalid status values are formatted as-is and receive `Unknown` unless mapped.
+- Header names and values are validated, but status codes are not range-validated; invalid status values are formatted as-is and receive `Unknown` unless mapped.
 - `Content-Length` is computed from the in-memory body length; no chunked transfer encoding.
 - Request serialization does not add `Host` or other required HTTP/1.1 headers automatically.
 - Response serialization does not add `Date`, `Server`, or connection headers automatically.

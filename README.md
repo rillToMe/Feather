@@ -1,6 +1,6 @@
 # Feather
 
-Experimental HTTP framework written primarily in Goose, with a small C Winsock transport backend.
+Experimental HTTP framework written primarily in Goose, with a small C Winsock transport backend. Includes validated HTTP/1.1 serialization and a timeout-bounded, single-connection loopback server.
 
 ## Layout
 
@@ -49,7 +49,7 @@ goose build examples/tcp_hello_server.goose --cc $cc
 .\examples\tcp_hello_server.exe 8080
 ```
 
-C-side transport test:
+C-side transport test (partial send, receive/send timeouts, shutdown, disconnect, repeated init/cleanup):
 
 ```powershell
 & 'E:\Tools\msys2\clang64\bin\clang.exe' -std=c11 -O2 -Wall -Wextra -Werror `

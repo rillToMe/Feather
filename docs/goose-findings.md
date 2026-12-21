@@ -19,9 +19,11 @@ Evidence came from the installed documentation (`docs/reference.md`, `docs/goose
 - `format(out, value)` appends the decimal text of an integer to a growing limited byte array (verified with `var temp: u8[..32] = []; format(temp, 12345);`).
 - Generic functions can use `out.cap`, `out.len`, `out.append(...)`, and `out.resize(...)`. `.cap` is only available on limited arrays, so a generic function that uses `out.cap` instantiates for `u8[..k]` and `u8[..]` but not for grow-only `u8[>..]`.
 - Function overloading by parameter count and parameter types works, including multiple generic `serialize_response` overloads with `HttpMethod` and `HttpVersion` parameters.
+- A function may return a C-like enum (for example `HttpHeaderError`); callers compare results with `==`/`!=`. A non-void function call used as an expression statement may discard its result (`f(1);` compiled and ran), so existing statement-style callers of `add_header`/`set_header` continue to compile after those helpers began returning `HttpHeaderError`.
 - A function can return a struct with a fixed-size prefix and a resizable final field; `make_get_request() -> HttpRequest` worked.
 - `const T&` parameters can read structs containing resizable fields without copying. Whole-value assignment through a reference works for such structs (`request = copy(parsed)`), which lets the parser build a local `HttpRequest` and publish it only on success.
 - `const u8[:]` slices support indexing (`input[i]`), range slicing (`input[a..b]`), and open-ended slicing (`input[a..]`). Slices taken from an input slice work as `const u8[:]` arguments and can be appended into limited byte arrays.
+- A read-only reference to a sequential resizable array (`const HttpHeader[>..]&`) works for validation helpers that iterate headers without copying or mutating them.
 - C-like enums with many variants compile and compare with `==` / `!=`; structs containing only scalars and C-like enums return by value and copy implicitly.
 - `i64` maximum literal `9223372036854775807` is accepted and usable in arithmetic overflow guards.
 - `while` loops support `continue`, `&&` short-circuit conditions, and early `return`.

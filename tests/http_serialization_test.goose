@@ -1,4 +1,5 @@
 import feather from "../src";
+import std;
 
 fn make_get_request() -> HttpRequest {
     var request = HttpRequest {
@@ -224,6 +225,90 @@ fn test_buffer_capacity_failure() {
     assert(dynamic_ok.len == 66);
 }
 
+fn test_invalid_header_name_serialization() {
+    var response = new_response(200);
+    response.headers.push(HttpHeader {
+        name: str("Bad Name"),
+        value: str("value")
+    });
+    set_body(response, "Hello");
+
+    assert(validate_response_headers(response) == HttpHeaderError.InvalidName);
+
+    var out: u8[..256] = [];
+    out.append("PRE:");
+    assert(!serialize_response(response, out));
+    assert(out == "PRE:");
+    assert(!serialize_response(response, HttpMethod.Head, out));
+    assert(out == "PRE:");
+}
+
+fn test_header_value_injection_rejected() {
+    var response = new_response(200);
+    response.headers.push(HttpHeader {
+        name: str("X-Test"),
+        value: str("safe\r\nX-Injected: yes")
+    });
+
+    assert(validate_response_headers(response) == HttpHeaderError.InvalidValue);
+
+    var out: u8[..256] = [];
+    assert(!serialize_response(response, out));
+    assert(out.len == 0);
+    assert(find(out, "X-Injected") < 0);
+
+    var lf_response = new_response(200);
+    lf_response.headers.push(HttpHeader {
+        name: str("X-Test"),
+        value: str("safe\nX-Injected: yes")
+    });
+    assert(validate_response_headers(lf_response) == HttpHeaderError.InvalidValue);
+    assert(!serialize_response(lf_response, out));
+    assert(out.len == 0);
+
+    var cr_response = new_response(200);
+    cr_response.headers.push(HttpHeader {
+        name: str("X-Test"),
+        value: str("safe\rX-Injected: yes")
+    });
+    assert(validate_response_headers(cr_response) == HttpHeaderError.InvalidValue);
+    assert(!serialize_response(cr_response, out));
+    assert(out.len == 0);
+}
+
+fn test_request_header_injection_rejected() {
+    var request = HttpRequest {
+        method:  HttpMethod.Get,
+        target:  "/",
+        version: HttpVersion.Http11,
+        body:    "",
+        headers: []
+    };
+    request.headers.push(HttpHeader {
+        name: str("X-Test"),
+        value: str("safe\r\nX-Injected: yes")
+    });
+
+    var out: u8[..256] = [];
+    out.append("PRE:");
+    assert(!serialize_request(request, out));
+    assert(out == "PRE:");
+
+    var bad_name = HttpRequest {
+        method:  HttpMethod.Get,
+        target:  "/",
+        version: HttpVersion.Http11,
+        body:    "",
+        headers: []
+    };
+    bad_name.headers.push(HttpHeader {
+        name: str("Bad Name"),
+        value: str("value")
+    });
+    assert(!serialize_request(bad_name, out));
+    assert(out == "PRE:");
+}
+
 fn main() {
     test_get_request_serialization();
     test_post_request_with_body();
@@ -236,5 +321,8 @@ fn main() {
     test_content_length_replacement();
     test_head_and_bodyless_responses();
     test_buffer_capacity_failure();
+    test_invalid_header_name_serialization();
+    test_header_value_injection_rejected();
+    test_request_header_injection_rejected();
     print("All HTTP serialization tests passed");
 }

@@ -17,8 +17,11 @@ enum {
     FEATHER_TCP_ERROR_INVALID_PORT = -1,
     FEATHER_TCP_ERROR_INVALID_HANDLE = -2,
     FEATHER_TCP_ERROR_INVALID_ARGUMENT = -3,
-    FEATHER_TCP_ERROR_SEND_FAILED = -4
+    FEATHER_TCP_ERROR_SEND_FAILED = -4,
+    FEATHER_TCP_ERROR_INVALID_TIMEOUT = -6
 };
+
+#define FEATHER_TCP_DEFAULT_TIMEOUT_MS 5000u
 
 uint8_t feather_tcp_init(int64_t *out_error);
 uint8_t feather_tcp_cleanup(int64_t *out_error);
@@ -38,6 +41,13 @@ uint8_t feather_tcp_connect(
     uint64_t *out_handle,
     int64_t *out_error
 );
+uint8_t feather_tcp_set_timeouts(
+    uint64_t handle,
+    int32_t recv_timeout_ms,
+    int32_t send_timeout_ms,
+    int64_t *out_error
+);
+uint8_t feather_tcp_shutdown_send(uint64_t handle, int64_t *out_error);
 int64_t feather_tcp_recv(
     uint64_t connection,
     feather_tcp_slice_u8 buffer,

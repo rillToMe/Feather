@@ -39,6 +39,39 @@ static void feather_tcp_fill_loopback(
     address->sin_port = htons((u_short)port);
 }
 
+static uint8_t feather_tcp_apply_timeouts(
+    SOCKET socket_handle,
+    int32_t recv_timeout_ms,
+    int32_t send_timeout_ms,
+    int64_t *out_error
+) {
+    DWORD recv_timeout = (DWORD)recv_timeout_ms;
+    if (setsockopt(
+        socket_handle,
+        SOL_SOCKET,
+        SO_RCVTIMEO,
+        (const char *)&recv_timeout,
+        (int)sizeof(recv_timeout)
+    ) == SOCKET_ERROR) {
+        *out_error = (int64_t)WSAGetLastError();
+        return 0;
+    }
+
+    DWORD send_timeout = (DWORD)send_timeout_ms;
+    if (setsockopt(
+        socket_handle,
+        SOL_SOCKET,
+        SO_SNDTIMEO,
+        (const char *)&send_timeout,
+        (int)sizeof(send_timeout)
+    ) == SOCKET_ERROR) {
+        *out_error = (int64_t)WSAGetLastError();
+        return 0;
+    }
+
+    return 1;
+}
+
 static uint8_t feather_tcp_send_loop(
     SOCKET socket_handle,
     const uint8_t *data,
@@ -131,6 +164,20 @@ uint8_t feather_tcp_listen(
         return 0;
     }
 
+    BOOL exclusive = TRUE;
+    if (setsockopt(
+        listener,
+        SOL_SOCKET,
+        SO_EXCLUSIVEADDRUSE,
+        (const char *)&exclusive,
+        (int)sizeof(exclusive)
+    ) == SOCKET_ERROR) {
+        int error_code = WSAGetLastError();
+        closesocket(listener);
+        *out_error = (int64_t)error_code;
+        return 0;
+    }
+
     struct sockaddr_in address;
     feather_tcp_fill_loopback(&address, port);
 
@@ -195,6 +242,15 @@ uint8_t feather_tcp_accept(
     for (;;) {
         SOCKET connection = accept(listener, NULL, NULL);
         if (connection != INVALID_SOCKET) {
+            if (!feather_tcp_apply_timeouts(
+                connection,
+                (int32_t)FEATHER_TCP_DEFAULT_TIMEOUT_MS,
+                (int32_t)FEATHER_TCP_DEFAULT_TIMEOUT_MS,
+                out_error
+            )) {
+                closesocket(connection);
+                return 0;
+            }
             *out_handle = feather_tcp_encode_socket(connection);
             return 1;
         }
@@ -243,8 +299,72 @@ uint8_t feather_tcp_connect(
         return 0;
     }
 
+    if (!feather_tcp_apply_timeouts(
+        connection,
+        (int32_t)FEATHER_TCP_DEFAULT_TIMEOUT_MS,
+        (int32_t)FEATHER_TCP_DEFAULT_TIMEOUT_MS,
+        out_error
+    )) {
+        closesocket(connection);
+        return 0;
+    }
+
     *out_handle = feather_tcp_encode_socket(connection);
     return 1;
+}
+
+uint8_t feather_tcp_set_timeouts(
+    uint64_t handle,
+    int32_t recv_timeout_ms,
+    int32_t send_timeout_ms,
+    int64_t *out_error
+) {
+    if (out_error == NULL) {
+        return 0;
+    }
+    *out_error = FEATHER_TCP_ERROR_NONE;
+
+    if (handle == 0) {
+        *out_error = FEATHER_TCP_ERROR_INVALID_HANDLE;
+        return 0;
+    }
+    if (recv_timeout_ms < 0 || send_timeout_ms < 0) {
+        *out_error = FEATHER_TCP_ERROR_INVALID_TIMEOUT;
+        return 0;
+    }
+
+    SOCKET socket_handle = feather_tcp_decode_handle(handle);
+    return feather_tcp_apply_timeouts(
+        socket_handle,
+        recv_timeout_ms,
+        send_timeout_ms,
+        out_error
+    );
+}
+
+uint8_t feather_tcp_shutdown_send(uint64_t handle, int64_t *out_error) {
+    if (out_error == NULL) {
+        return 0;
+    }
+    *out_error = FEATHER_TCP_ERROR_NONE;
+
+    if (handle == 0) {
+        *out_error = FEATHER_TCP_ERROR_INVALID_HANDLE;
+        return 0;
+    }
+
+    SOCKET socket_handle = feather_tcp_decode_handle(handle);
+    for (;;) {
+        if (shutdown(socket_handle, SD_SEND) == 0) {
+            return 1;
+        }
+        int error_code = WSAGetLastError();
+        if (error_code == WSAEINTR) {
+            continue;
+        }
+        *out_error = (int64_t)error_code;
+        return 0;
+    }
 }
 
 int64_t feather_tcp_recv(

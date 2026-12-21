@@ -32,10 +32,70 @@ fn open_listener(out_port: i32&, out_error: i64&) -> u64 {
 
 fn test_init_and_cleanup() {
     var error: i64 = 0;
-    assert(tcp_init(error));
+    for i in 5 {
+        assert(tcp_init(error));
+        assert(error == TCP_ERROR_NONE);
+        assert(tcp_cleanup(error));
+        assert(error == TCP_ERROR_NONE);
+    }
+}
+
+fn test_shutdown_send() {
+    var error: i64 = 0;
+    var port:  i32 = 0;
+    let listener = open_listener(port, error);
+
+    assert(!tcp_shutdown_send(0, error));
+    assert(error == TCP_ERROR_INVALID_HANDLE);
+
+    var client: u64 = 0;
+    assert(tcp_connect(port, client, error));
+    var server: u64 = 0;
+    assert(tcp_accept(listener, server, error));
+
+    assert(tcp_shutdown_send(server, error));
     assert(error == TCP_ERROR_NONE);
-    assert(tcp_cleanup(error));
+
+    var buffer: u8[..16] = [];
+    buffer.resize(16, 0);
+    let received = tcp_recv(client, buffer[0..16], error);
     assert(error == TCP_ERROR_NONE);
+    assert(received == 0);
+
+    assert(tcp_close(client, error));
+    assert(tcp_close(server, error));
+    assert(tcp_close(listener, error));
+}
+
+fn test_timeout_configuration_and_receive_timeout() {
+    var error: i64 = 0;
+    var port:  i32 = 0;
+    let listener = open_listener(port, error);
+
+    assert(!tcp_set_timeouts(0, 100, 100, error));
+    assert(error == TCP_ERROR_INVALID_HANDLE);
+    assert(!tcp_set_timeouts(listener, -1, 100, error));
+    assert(error == TCP_ERROR_INVALID_TIMEOUT);
+    assert(!tcp_set_timeouts(listener, 100, -1, error));
+    assert(error == TCP_ERROR_INVALID_TIMEOUT);
+
+    var client: u64 = 0;
+    assert(tcp_connect(port, client, error));
+    var server: u64 = 0;
+    assert(tcp_accept(listener, server, error));
+
+    assert(tcp_set_timeouts(server, 100, 500, error));
+    assert(error == TCP_ERROR_NONE);
+
+    var buffer: u8[..16] = [];
+    buffer.resize(16, 0);
+    let received = tcp_recv(server, buffer[0..16], error);
+    assert(received == -1);
+    assert(error == TCP_ERROR_TIMEOUT);
+
+    assert(tcp_close(client, error));
+    assert(tcp_close(server, error));
+    assert(tcp_close(listener, error));
 }
 
 fn test_invalid_ports() {
@@ -314,6 +374,102 @@ fn test_server_client_disconnect() {
     assert(tcp_close(listener, error));
 }
 
+fn test_server_client_disconnect_mid_request() {
+    var error: i64 = 0;
+    var port:  i32 = 0;
+    let listener = open_listener(port, error);
+
+    var client: u64 = 0;
+    assert(tcp_connect(port, client, error));
+    assert(tcp_send(client, "GET / HTTP/1.1\r\nHost: local", error));
+    assert(tcp_close(client, error));
+
+    var server_error: i64 = 0;
+    assert(serve_http_once(listener, server_error));
+    assert(server_error == TCP_ERROR_NONE);
+
+    assert(tcp_close(listener, error));
+}
+
+fn test_server_oversized_request_with_unread_data() {
+    var error: i64 = 0;
+    var port:  i32 = 0;
+    let listener = open_listener(port, error);
+
+    var client: u64 = 0;
+    assert(tcp_connect(port, client, error));
+
+    var oversized: u8[>..] = [];
+    oversized.append("GET / HTTP/1.1\r\nHost: localhost\r\nX-Fill: ");
+    while oversized.len < MAX_HTTP_REQUEST_LEN + 4096 {
+        oversized.push(65);
+    }
+    assert(oversized.len == MAX_HTTP_REQUEST_LEN + 4096);
+    assert(tcp_send(client, oversized, error));
+
+    var server_error: i64 = 0;
+    assert(serve_http_once(listener, server_error));
+    assert(server_error == TCP_ERROR_NONE);
+
+    var response: u8[>..] = [];
+    assert(read_until_close(client, response, error));
+    assert(error == TCP_ERROR_NONE);
+    assert(starts_with(response, "HTTP/1.1 413 "));
+
+    assert(tcp_close(client, error));
+    assert(tcp_close(listener, error));
+}
+
+fn test_server_rapid_restart() {
+    var error: i64 = 0;
+    var port:  i32 = 0;
+    let first_listener = open_listener(port, error);
+
+    var client1: u64 = 0;
+    assert(tcp_connect(port, client1, error));
+    assert(tcp_send(
+        client1,
+        "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        error,
+    ));
+
+    var server_error: i64 = 0;
+    assert(serve_http_once(first_listener, server_error));
+    assert(server_error == TCP_ERROR_NONE);
+
+    var response1: u8[>..] = [];
+    assert(read_until_close(client1, response1, error));
+    assert(error == TCP_ERROR_NONE);
+    assert(starts_with(response1, "HTTP/1.1 200 OK\r\n"));
+
+    assert(tcp_close(client1, error));
+    assert(tcp_close(first_listener, error));
+
+    var second_listener: u64 = 0;
+    var second_port:     i32 = 0;
+    assert(tcp_listen(port, second_listener, second_port, error));
+    assert(error == TCP_ERROR_NONE);
+    assert(second_port == port);
+
+    var client2: u64 = 0;
+    assert(tcp_connect(port, client2, error));
+    assert(tcp_send(
+        client2,
+        "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        error,
+    ));
+    assert(serve_http_once(second_listener, server_error));
+    assert(server_error == TCP_ERROR_NONE);
+
+    var response2: u8[>..] = [];
+    assert(read_until_close(client2, response2, error));
+    assert(error == TCP_ERROR_NONE);
+    assert(starts_with(response2, "HTTP/1.1 200 OK\r\n"));
+
+    assert(tcp_close(client2, error));
+    assert(tcp_close(second_listener, error));
+}
+
 fn test_accept_failure() {
     var error: i64 = 0;
     var port:  i32 = 0;
@@ -349,6 +505,8 @@ fn main() {
     assert(error == TCP_ERROR_NONE);
 
     test_invalid_ports();
+    test_shutdown_send();
+    test_timeout_configuration_and_receive_timeout();
     test_bind_listen_and_bind_failure();
     test_accept_receive_send_close();
     test_large_send();
@@ -357,7 +515,10 @@ fn main() {
     test_server_malformed_request();
     test_server_oversized_request();
     test_server_oversized_body_declaration();
+    test_server_oversized_request_with_unread_data();
     test_server_client_disconnect();
+    test_server_client_disconnect_mid_request();
+    test_server_rapid_restart();
     test_accept_failure();
     test_invalid_handles();
 

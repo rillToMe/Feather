@@ -23,6 +23,12 @@ struct HttpHeader {
     value: u8[]
 }
 
+enum HttpHeaderError {
+    Ok,
+    InvalidName,
+    InvalidValue
+}
+
 struct HttpRequest {
     method: HttpMethod,
     target: u8[..MAX_HTTP_TARGET_LEN],
@@ -124,15 +130,73 @@ fn is_server_error_status(status: i32) -> bool {
     status >= 500 && status < 600
 }
 
+fn validate_header_name(name: const u8[:]) -> HttpHeaderError {
+    if name.len == 0 {
+        return HttpHeaderError.InvalidName;
+    }
+
+    var i = 0;
+    while i < name.len {
+        if !http_is_token_char(name[i]) {
+            return HttpHeaderError.InvalidName;
+        }
+        i += 1;
+    }
+
+    return HttpHeaderError.Ok;
+}
+
+fn validate_header_value(value: const u8[:]) -> HttpHeaderError {
+    var i = 0;
+    while i < value.len {
+        if !http_is_valid_value_byte(value[i]) {
+            return HttpHeaderError.InvalidValue;
+        }
+        i += 1;
+    }
+
+    return HttpHeaderError.Ok;
+}
+
+fn validate_header(name: const u8[:], value: const u8[:]) -> HttpHeaderError {
+    let name_error = validate_header_name(name);
+    if name_error != HttpHeaderError.Ok {
+        return name_error;
+    }
+
+    return validate_header_value(value);
+}
+
+fn validate_headers(headers: const HttpHeader[>..]&) -> HttpHeaderError {
+    for header in headers {
+        let error = validate_header(header.name, header.value);
+        if error != HttpHeaderError.Ok {
+            return error;
+        }
+    }
+
+    return HttpHeaderError.Ok;
+}
+
+fn validate_response_headers(response: const HttpResponse&) -> HttpHeaderError {
+    return validate_headers(response.headers);
+}
+
 fn add_header(
     headers: HttpHeader[>..]&,
     name: const u8[:],
     value: const u8[:]
-) {
+) -> HttpHeaderError {
+    let error = validate_header(name, value);
+    if error != HttpHeaderError.Ok {
+        return error;
+    }
+
     headers.push(HttpHeader {
         name: str(name),
         value: str(value)
     });
+    return HttpHeaderError.Ok;
 }
 
 fn get_header(
@@ -223,9 +287,15 @@ fn set_header(
     response: HttpResponse&,
     name: const u8[:],
     value: const u8[:]
-) {
+) -> HttpHeaderError {
+    let error = validate_header(name, value);
+    if error != HttpHeaderError.Ok {
+        return error;
+    }
+
     remove_header(response.headers, name);
     add_header(response.headers, name, value);
+    return HttpHeaderError.Ok;
 }
 
 fn http_write_bytes<B>(out: B&, bytes: const u8[:]) -> bool {
@@ -376,6 +446,10 @@ fn http_status_forbids_content_length(status: i32) -> bool {
 }
 
 fn serialize_request<B>(request: const HttpRequest&, out: B&) -> bool {
+    if validate_headers(request.headers) != HttpHeaderError.Ok {
+        return false;
+    }
+
     let start = out.len;
 
     if !http_write_bytes(out, http_method_name(request.method)) {
@@ -459,6 +533,10 @@ fn http_serialize_response<B>(
     version: HttpVersion,
     out: B&
 ) -> bool {
+    if validate_response_headers(response) != HttpHeaderError.Ok {
+        return false;
+    }
+
     let start = out.len;
 
     if !http_write_bytes(out, http_version_name(version)) {

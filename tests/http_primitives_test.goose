@@ -243,6 +243,39 @@ fn test_status_classification() {
     assert(!is_server_error_status(600));
 }
 
+fn test_header_validation() {
+    assert(validate_header_name("Content-Type") == HttpHeaderError.Ok);
+    assert(validate_header_name("X_Token!#$%&'*+-.^_`|~") == HttpHeaderError.Ok);
+    assert(validate_header_name("") == HttpHeaderError.InvalidName);
+    assert(validate_header_name("Bad Name") == HttpHeaderError.InvalidName);
+    assert(validate_header_name("Bad:Name") == HttpHeaderError.InvalidName);
+    assert(validate_header_name("Bad\r\nName") == HttpHeaderError.InvalidName);
+    assert(validate_header_name("Bad\x00Name") == HttpHeaderError.InvalidName);
+
+    assert(validate_header_value("") == HttpHeaderError.Ok);
+    assert(validate_header_value("text/plain; charset=utf-8") == HttpHeaderError.Ok);
+    assert(validate_header_value("tab\tvalue") == HttpHeaderError.Ok);
+    assert(validate_header_value("bad\rvalue") == HttpHeaderError.InvalidValue);
+    assert(validate_header_value("bad\nvalue") == HttpHeaderError.InvalidValue);
+    assert(validate_header_value("safe\r\nX-Injected: yes") == HttpHeaderError.InvalidValue);
+    assert(validate_header_value("bad\x00value") == HttpHeaderError.InvalidValue);
+
+    var headers: HttpHeader[>..] = [];
+    assert(add_header(headers, "X-Good", "value") == HttpHeaderError.Ok);
+    assert(headers.len == 1);
+    assert(add_header(headers, "Bad Name", "value") == HttpHeaderError.InvalidName);
+    assert(headers.len == 1);
+    assert(add_header(headers, "X-Good", "bad\r\nvalue") == HttpHeaderError.InvalidValue);
+    assert(headers.len == 1);
+
+    var response = new_response(200);
+    assert(set_header(response, "X-Keep", "kept") == HttpHeaderError.Ok);
+    assert(set_header(response, "Bad Name", "value") == HttpHeaderError.InvalidName);
+    assert(set_header(response, "X-Keep", "bad\r\nvalue") == HttpHeaderError.InvalidValue);
+    assert(response.headers.len == 1);
+    assert(get_header(response.headers, "X-Keep") == "kept");
+}
+
 fn main() {
     test_methods_and_versions();
     test_requests_and_headers();
@@ -257,5 +290,6 @@ fn main() {
     test_response_header_set();
     test_multiple_response_modifications();
     test_status_classification();
+    test_header_validation();
     print("All HTTP primitive tests passed");
 }
