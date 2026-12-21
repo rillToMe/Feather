@@ -47,6 +47,8 @@ goose run tests/http_serialization_test.goose --cc $cc
 goose run tests/http_parser_test.goose --cc $cc
 goose run tests/tcp_transport_test.goose --cc $cc
 goose run tests/router_test.goose --cc $cc
+goose build tests/router_curl_server.goose --cc $cc
+.\tests\router_curl_integration.ps1
 goose run examples/response_builder.goose --cc $cc
 goose run examples/http_serialization.goose --cc $cc
 goose build examples/tcp_hello_server.goose --cc $cc

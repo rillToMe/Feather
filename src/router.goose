@@ -4,6 +4,7 @@ let MAX_ROUTE_PARAMS = 8;
 let MAX_ROUTE_PARAM_NAME_LEN = 32;
 let MAX_ROUTE_PARAM_VALUE_LEN = MAX_HTTP_TARGET_LEN;
 let MAX_MIDDLEWARE = 16;
+let MAX_QUERY_PARAMS = 32;
 
 let ROUTE_ALLOW_GET = 1;
 let ROUTE_ALLOW_HEAD = 2;
@@ -24,6 +25,7 @@ enum RouterError {
 enum RouteMatchStatus {
     NotFound,
     MethodNotAllowed,
+    AutomaticOptions,
     Matched
 }
 
@@ -58,6 +60,22 @@ struct RouteParam {
 
 struct RouteParams {
     items: RouteParam[..MAX_ROUTE_PARAMS]
+}
+
+struct QueryParam {
+    name: u8[..MAX_HTTP_TARGET_LEN],
+    value: u8[..MAX_HTTP_TARGET_LEN],
+    has_value: bool
+}
+
+struct QueryParams {
+    items: QueryParam[..MAX_QUERY_PARAMS]
+}
+
+enum QueryParseStatus {
+    Ok,
+    MalformedEncoding,
+    TooManyParameters
 }
 
 struct Route<H> {
@@ -207,6 +225,85 @@ fn route_next_segment(s: const u8[:], pos: i64) -> RouteSegment {
     };
 }
 
+fn route_hex_value(c: u8) -> i64 {
+    if c >= 48 && c <= 57 { return c - 48; }
+    if c >= 65 && c <= 70 { return c - 55; }
+    if c >= 97 && c <= 102 { return c - 87; }
+    return -1;
+}
+
+fn route_decode_component<B>(input: const u8[:], plus_as_space: bool, out: B&) -> bool {
+    var i = 0;
+    while i < input.len {
+        let c = input[i];
+        if c == 37 {
+            if i + 2 >= input.len { return false; }
+            let high = route_hex_value(input[i + 1]);
+            let low = route_hex_value(input[i + 2]);
+            if high < 0 || low < 0 { return false; }
+            let decoded = (high * 16 + low) as u8;
+            if !plus_as_space && (decoded == 47 || decoded == 92) { return false; }
+            if decoded < 32 || decoded == 127 { return false; }
+            out.push(decoded);
+            i += 3;
+        } else {
+            if plus_as_space && c == 43 {
+                out.push(32);
+            } else {
+                out.push(c);
+            }
+            i += 1;
+        }
+    }
+    return true;
+}
+
+fn parse_query(target: const u8[:], out: QueryParams&) -> QueryParseStatus {
+    out.items.clear();
+    var start = target.len;
+    for i in target.len {
+        if target[i] == 63 {
+            start = i + 1;
+            break;
+        }
+    }
+    if start == target.len { return QueryParseStatus.Ok; }
+
+    var pos = start;
+    while pos <= target.len {
+        var end = pos;
+        while end < target.len && target[end] != 38 { end += 1; }
+        if end > pos {
+            if out.items.len >= MAX_QUERY_PARAMS {
+                out.items.clear();
+                return QueryParseStatus.TooManyParameters;
+            }
+            var equal = pos;
+            while equal < end && target[equal] != 61 { equal += 1; }
+            var param = QueryParam { name: "", value: "", has_value: equal < end };
+            if !route_decode_component(target[pos..equal], true, param.name) {
+                out.items.clear();
+                return QueryParseStatus.MalformedEncoding;
+            }
+            if equal < end && !route_decode_component(target[equal + 1..end], true, param.value) {
+                out.items.clear();
+                return QueryParseStatus.MalformedEncoding;
+            }
+            out.items.push(param);
+        }
+        if end == target.len { break; }
+        pos = end + 1;
+    }
+    return QueryParseStatus.Ok;
+}
+
+fn get_query_param(params: const QueryParams&, name: const u8[:]) -> const u8[:] {
+    for i in params.items.len {
+        if params.items[i].name == name { return params.items[i].value; }
+    }
+    return "";
+}
+
 fn route_patterns_equivalent(a: const u8[:], b: const u8[:]) -> bool {
     if a == "/" || b == "/" {
         return a == b;
@@ -273,7 +370,7 @@ fn route_match_pattern(
 
             var param = RouteParam { name: "", value: "" };
             param.name.append(pattern[ps.start + 1..ps.end]);
-            param.value.append(tseg);
+            if !route_decode_component(tseg, false, param.value) { return false; }
             candidate.items.push(param);
         } else if pseg != tseg {
             return false;
@@ -289,6 +386,23 @@ fn route_match_pattern(
 
         pp = ps.next;
         tp = ts.next;
+    }
+}
+
+fn route_pattern_precedes(a: const u8[:], b: const u8[:]) -> bool {
+    if a == "/" || b == "/" { return false; }
+    var ap = 1;
+    var bp = 1;
+    loop {
+        let aseg = route_next_segment(a, ap);
+        let bseg = route_next_segment(b, bp);
+        if aseg.start == aseg.end || bseg.start == bseg.end { return false; }
+        let a_param = a[aseg.start] == 58;
+        let b_param = b[bseg.start] == 58;
+        if a_param != b_param { return !a_param; }
+        if aseg.done || bseg.done { return false; }
+        ap = aseg.next;
+        bp = bseg.next;
     }
 }
 
@@ -369,52 +483,67 @@ fn match_route<H, M>(
     }
     let path = target[0..path_end];
 
-    var params = RouteParams { items: [] };
-    var allow: i64 = 0;
-    var matched = false;
-    var handler: H = default<H>();
-
+    var best_pattern: u8[..MAX_HTTP_TARGET_LEN] = [];
+    var best_params = RouteParams { items: [] };
     for existing in router.routes {
         var candidate = RouteParams { items: [] };
         if route_match_pattern(existing.pattern, path, candidate) {
-            allow |= http_method_bit(existing.method);
-            if existing.method == HttpMethod.Get {
-                allow |= ROUTE_ALLOW_HEAD;
-            }
-            if existing.method == method && !matched {
-                matched = true;
-                handler = existing.handler;
-                params = candidate;
+            if best_pattern.len == 0 || route_pattern_precedes(existing.pattern, best_pattern) {
+                best_pattern.clear();
+                best_pattern.append(existing.pattern);
+                best_params = candidate;
             }
         }
     }
 
-    if matched {
-        return RouteMatch<H> {
-            status: RouteMatchStatus.Matched,
-            handler: handler,
-            params: params,
-            allow: allow
-        };
-    }
-
-    if method == HttpMethod.Head {
+    if best_pattern.len > 0 {
+        var allow: i64 = ROUTE_ALLOW_OPTIONS;
+        var params = best_params;
+        var get_params = best_params;
+        var explicit_handler: H = default<H>();
+        var has_explicit = false;
+        var get_handler: H = default<H>();
+        var has_get = false;
         for existing in router.routes {
-            if existing.method == HttpMethod.Get {
-                var candidate = RouteParams { items: [] };
-                if route_match_pattern(existing.pattern, path, candidate) {
-                    return RouteMatch<H> {
-                        status: RouteMatchStatus.Matched,
-                        handler: existing.handler,
-                        params: candidate,
-                        allow: allow
-                    };
+            if route_patterns_equivalent(existing.pattern, best_pattern) {
+                allow |= http_method_bit(existing.method);
+                if existing.method == HttpMethod.Get {
+                    allow |= ROUTE_ALLOW_HEAD;
+                    get_handler = existing.handler;
+                    route_match_pattern(existing.pattern, path, get_params);
+                    has_get = true;
+                }
+                if existing.method == method {
+                    explicit_handler = existing.handler;
+                    route_match_pattern(existing.pattern, path, params);
+                    has_explicit = true;
                 }
             }
         }
-    }
-
-    if allow != 0 {
+        if method == HttpMethod.Options && !has_explicit {
+            return RouteMatch<H> {
+                status: RouteMatchStatus.AutomaticOptions,
+                handler: default<H>(),
+                params: params,
+                allow: allow
+            };
+        }
+        if method == HttpMethod.Head && !has_explicit && has_get {
+            return RouteMatch<H> {
+                status: RouteMatchStatus.Matched,
+                handler: get_handler,
+                params: get_params,
+                allow: allow
+            };
+        }
+        if has_explicit {
+            return RouteMatch<H> {
+                status: RouteMatchStatus.Matched,
+                handler: explicit_handler,
+                params: params,
+                allow: allow
+            };
+        }
         return RouteMatch<H> {
             status: RouteMatchStatus.MethodNotAllowed,
             handler: default<H>(),
@@ -426,9 +555,24 @@ fn match_route<H, M>(
     return RouteMatch<H> {
         status: RouteMatchStatus.NotFound,
         handler: default<H>(),
-        params: params,
+        params: RouteParams { items: [] },
         allow: 0
     };
+}
+
+fn build_options_response(allow: i64) -> HttpResponse {
+    var response = new_response(204);
+    var allow_text: u8[..128] = [];
+    append_allow_method(allow_text, allow, ROUTE_ALLOW_GET, "GET");
+    append_allow_method(allow_text, allow, ROUTE_ALLOW_HEAD, "HEAD");
+    append_allow_method(allow_text, allow, ROUTE_ALLOW_POST, "POST");
+    append_allow_method(allow_text, allow, ROUTE_ALLOW_PUT, "PUT");
+    append_allow_method(allow_text, allow, ROUTE_ALLOW_PATCH, "PATCH");
+    append_allow_method(allow_text, allow, ROUTE_ALLOW_DELETE, "DELETE");
+    append_allow_method(allow_text, allow, ROUTE_ALLOW_OPTIONS, "OPTIONS");
+    set_header(response, "Connection", "close");
+    set_header(response, "Allow", allow_text);
+    return response;
 }
 
 fn get_route_param(params: const RouteParams&, name: const u8[:]) -> const u8[:] {

@@ -154,6 +154,9 @@ fn test_static_param_and_root_routes() {
     assert(users_response.body == "users");
 
     var user_request = make_request(HttpMethod.Get, "/users/42?include=posts");
+    let user_match = match_route(app, HttpMethod.Get, user_request.target);
+    assert(user_match.status == RouteMatchStatus.Matched);
+    assert(get_route_param(user_match.params, "id") == "42");
     var user_response = new_response(200);
     assert(dispatch_request(app, user_request, user_response, test_handler, noop_middleware) == RouteOutcome.Handled);
     assert(user_response.body == "42");
@@ -174,6 +177,31 @@ fn test_multiple_route_parameters() {
     var response = new_response(200);
     assert(dispatch_request(app, request, response, test_handler, noop_middleware) == RouteOutcome.Handled);
     assert(response.body == "42");
+}
+
+fn test_query_and_path_decoding() {
+    var query: QueryParams = QueryParams { items: [] };
+    assert(parse_query("/x?a=one+two&flag&empty=&dup=first&dup=last&encoded=%2F&&", query) == QueryParseStatus.Ok);
+    assert(query.items.len == 6);
+    assert(get_query_param(query, "a") == "one two");
+    assert(get_query_param(query, "flag") == "");
+    assert(!query.items[1].has_value);
+    assert(query.items[2].has_value);
+    assert(query.items[2].value.len == 0);
+    assert(query.items[0].has_value);
+    assert(get_query_param(query, "dup") == "first");
+    assert(get_query_param(query, "encoded") == "/");
+    assert(parse_query("/x?bad=%2", query) == QueryParseStatus.MalformedEncoding);
+    assert(query.items.len == 0);
+    assert(parse_query("/x?bad=%GG", query) == QueryParseStatus.MalformedEncoding);
+
+    var app: Router<TestHandler, TestMiddleware> = new_router<TestHandler, TestMiddleware>();
+    assert(app.get("/files/:name", TestHandler.User) == RouterError.Ok);
+    let encoded = match_route(app, HttpMethod.Get, "/files/a%20b");
+    assert(encoded.status == RouteMatchStatus.Matched);
+    assert(get_route_param(encoded.params, "name") == "a b");
+    assert(match_route(app, HttpMethod.Get, "/files/a%2Fb").status == RouteMatchStatus.NotFound);
+    assert(match_route(app, HttpMethod.Get, "/files/a%GG").status == RouteMatchStatus.NotFound);
 }
 
 fn test_trailing_slash_policy() {
@@ -255,7 +283,14 @@ fn test_overlapping_prefixes_and_order() {
     var pr = make_request(HttpMethod.Get, "/users/me");
     var pout = new_response(200);
     assert(dispatch_request(param_first, pr, pout, test_handler, noop_middleware) == RouteOutcome.Handled);
-    assert(pout.body == "me");
+    assert(pout.body == "users");
+
+    var method_precedence: Router<TestHandler, TestMiddleware> = new_router<TestHandler, TestMiddleware>();
+    assert(method_precedence.post("/items/:id", TestHandler.CreateUser) == RouterError.Ok);
+    assert(method_precedence.get("/items/static", TestHandler.Users) == RouterError.Ok);
+    let selected = match_route(method_precedence, HttpMethod.Post, "/items/static");
+    assert(selected.status == RouteMatchStatus.MethodNotAllowed);
+    assert(selected.allow == (ROUTE_ALLOW_GET | ROUTE_ALLOW_HEAD | ROUTE_ALLOW_OPTIONS));
 
     var static_first: Router<TestHandler, TestMiddleware> = new_router<TestHandler, TestMiddleware>();
     assert(static_first.get("/users/me", TestHandler.Users) == RouterError.Ok);
@@ -299,13 +334,13 @@ fn test_not_found_and_method_not_allowed() {
     var get_response = new_response(200);
     assert(dispatch_request(post_only, get_request, get_response, test_handler, noop_middleware) == RouteOutcome.MethodNotAllowed);
     assert(get_response.status == 405);
-    assert(get_header(get_response.headers, "Allow") == "POST");
+    assert(get_header(get_response.headers, "Allow") == "POST, OPTIONS");
 
     var head_request = make_request(HttpMethod.Head, "/only");
     var head_response = new_response(200);
     assert(dispatch_request(post_only, head_request, head_response, test_handler, noop_middleware) == RouteOutcome.MethodNotAllowed);
     assert(head_response.status == 405);
-    assert(get_header(head_response.headers, "Allow") == "POST");
+    assert(get_header(head_response.headers, "Allow") == "POST, OPTIONS");
 
     var out: u8[..512] = [];
     assert(serialize_response(head_response, HttpMethod.Head, out));
@@ -348,6 +383,27 @@ fn test_head_behavior() {
     assert(get_response.body == "root");
 }
 
+fn test_head_method_parameter_names() {
+    var app: Router<TestHandler, TestMiddleware> = new_router<TestHandler, TestMiddleware>();
+    assert(app.head("/items/:id", TestHandler.HeadExplicit) == RouterError.Ok);
+    assert(app.get("/items/:name", TestHandler.Users) == RouterError.Ok);
+
+    let head_match = match_route(app, HttpMethod.Head, "/items/42");
+    assert(head_match.status == RouteMatchStatus.Matched);
+    assert(head_match.handler == TestHandler.HeadExplicit);
+    assert(get_route_param(head_match.params, "id") == "42");
+
+    let get_match = match_route(app, HttpMethod.Get, "/items/42");
+    assert(get_match.handler == TestHandler.Users);
+    assert(get_route_param(get_match.params, "name") == "42");
+
+    var fallback: Router<TestHandler, TestMiddleware> = new_router<TestHandler, TestMiddleware>();
+    assert(fallback.get("/items/:slug", TestHandler.Users) == RouterError.Ok);
+    let fallback_match = match_route(fallback, HttpMethod.Head, "/items/hello");
+    assert(fallback_match.status == RouteMatchStatus.Matched);
+    assert(get_route_param(fallback_match.params, "slug") == "hello");
+}
+
 fn test_options_behavior() {
     var app: Router<TestHandler, TestMiddleware> = new_router<TestHandler, TestMiddleware>();
     assert(app.options("/opt", TestHandler.Options) == RouterError.Ok);
@@ -362,9 +418,9 @@ fn test_options_behavior() {
 
     var other_request = make_request(HttpMethod.Options, "/get-only");
     var other_response = new_response(200);
-    assert(dispatch_request(app, other_request, other_response, test_handler, noop_middleware) == RouteOutcome.MethodNotAllowed);
-    assert(other_response.status == 405);
-    assert(get_header(other_response.headers, "Allow") == "GET, HEAD");
+    assert(dispatch_request(app, other_request, other_response, test_handler, noop_middleware) == RouteOutcome.Handled);
+    assert(other_response.status == 204);
+    assert(get_header(other_response.headers, "Allow") == "GET, HEAD, OPTIONS");
 }
 
 fn test_middleware_order_and_request_response_processing() {
@@ -462,6 +518,42 @@ fn test_middleware_early_response() {
     assert(response.status == 401);
     assert(response.body == "denied");
     assert(get_header(response.headers, "X-After") == "ran");
+}
+
+fn test_middleware_framework_error_responses() {
+    var app: Router<TestHandler, TestMiddleware> = new_router<TestHandler, TestMiddleware>();
+    assert(app.get("/known", TestHandler.Root) == RouterError.Ok);
+    assert(app.use(TestMiddleware.One) == RouterError.Ok);
+
+    fn error_response_middleware(
+        middleware: TestMiddleware,
+        phase:      MiddlewarePhase,
+        request:    HttpRequest&,
+        response:   HttpResponse&
+    ) -> MiddlewareAction {
+        if phase == MiddlewarePhase.Before {
+            set_header(response, "X-Before", "discarded");
+            set_body(response, "discarded");
+        } else {
+            set_header(response, "X-After", "kept");
+        }
+        return MiddlewareAction.Continue;
+    }
+
+    var missing_request = make_request(HttpMethod.Get, "/missing");
+    var missing_response = new_response(200);
+    assert(dispatch_request(app, missing_request, missing_response, test_handler, error_response_middleware) == RouteOutcome.NotFound);
+    assert(missing_response.status == 404);
+    assert(missing_response.body == "Not Found");
+    assert(get_header(missing_response.headers, "X-Before") == "");
+    assert(get_header(missing_response.headers, "X-After") == "kept");
+
+    var method_request = make_request(HttpMethod.Post, "/known");
+    var method_response = new_response(200);
+    assert(dispatch_request(app, method_request, method_response, test_handler, error_response_middleware) == RouteOutcome.MethodNotAllowed);
+    assert(method_response.status == 405);
+    assert(get_header(method_response.headers, "X-Before") == "");
+    assert(get_header(method_response.headers, "X-After") == "kept");
 }
 
 fn test_middleware_error_behavior() {
@@ -705,7 +797,7 @@ fn test_routed_server_over_tcp() {
     assert(read_until_close(trace_client, trace_response, error));
     assert(error == TCP_ERROR_NONE);
     assert(starts_with(trace_response, "HTTP/1.1 405 Method Not Allowed\r\n"));
-    assert(find(trace_response, "Allow: GET, HEAD\r\n") >= 0);
+    assert(find(trace_response, "Allow: GET, HEAD, OPTIONS\r\n") >= 0);
     assert(tcp_close(trace_client, error));
 
     var options_client: u64 = 0;
@@ -733,13 +825,16 @@ fn main() {
     test_all_methods();
     test_static_param_and_root_routes();
     test_multiple_route_parameters();
+    test_query_and_path_decoding();
     test_trailing_slash_policy();
     test_overlapping_prefixes_and_order();
     test_not_found_and_method_not_allowed();
     test_head_behavior();
+    test_head_method_parameter_names();
     test_options_behavior();
     test_middleware_order_and_request_response_processing();
     test_middleware_early_response();
+    test_middleware_framework_error_responses();
     test_middleware_error_behavior();
     test_duplicate_and_invalid_routes();
     test_middleware_capacity();

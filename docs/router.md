@@ -19,6 +19,7 @@ let MAX_ROUTE_PARAMS = 8;
 let MAX_ROUTE_PARAM_NAME_LEN = 32;
 let MAX_ROUTE_PARAM_VALUE_LEN = MAX_HTTP_TARGET_LEN;
 let MAX_MIDDLEWARE = 16;
+let MAX_QUERY_PARAMS = 32;
 
 enum RouterError {
     Ok,
@@ -71,6 +72,22 @@ struct RouteParams {
     items: RouteParam[..MAX_ROUTE_PARAMS]
 }
 
+struct QueryParam {
+    name: u8[..MAX_HTTP_TARGET_LEN],
+    value: u8[..MAX_HTTP_TARGET_LEN],
+    has_value: bool
+}
+
+struct QueryParams {
+    items: QueryParam[..MAX_QUERY_PARAMS]
+}
+
+enum QueryParseStatus {
+    Ok,
+    MalformedEncoding,
+    TooManyParameters
+}
+
 struct Route<H> {
     method: HttpMethod,
     pattern: u8[],
@@ -121,6 +138,8 @@ fn match_route<H, M>(
 ) -> RouteMatch<H>
 
 fn get_route_param(params: const RouteParams&, name: const u8[:]) -> const u8[:]
+fn parse_query(target: const u8[:], out: QueryParams&) -> QueryParseStatus
+fn get_query_param(params: const QueryParams&, name: const u8[:]) -> const u8[:]
 ```
 
 Dispatch and server integration:
@@ -181,8 +200,10 @@ Supported registration methods: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`,
 - Root: `/` matches only `/` (after query stripping).
 - Multiple parameters: `/teams/:team/users/:id`.
 - Trailing slash is distinct: `/users` and `/users/` are different patterns. A trailing slash is accepted on a pattern; matching does not normalize slashes. `/users//x`, `/users/42/`, and `/users/` do not match `/users/:id`.
-- Query strings are ignored for matching: `/users/42?include=posts` matches `/users/:id`. The query is not parsed and is not exposed as route parameters.
-- No wildcard, catch-all, optional segment, regex, or URL decoding is implemented. Target and pattern bytes are compared as received.
+- Query strings are ignored for matching: `/users/42?include=posts` matches `/users/:id`. `HttpRequest.target` keeps the raw request target.
+- Captured route parameters decode valid `%HH` sequences once. `+` stays `+`; malformed escapes, decoded `/` or `\\`, and decoded control bytes make the route fail to match.
+- `parse_query` reads the query portion separately. It decodes `%HH`, treats `+` as space, preserves repeated keys in input order, and `get_query_param` returns the first value. `has_value` distinguishes `flag` from `flag=`. Empty `&&` components are skipped. Malformed escapes return `MalformedEncoding`; more than 32 non-empty pairs return `TooManyParameters`. Errors clear the output.
+- No wildcard, catch-all, optional segment, or regex is implemented.
 - Patterns must start with `/`, be at most `MAX_HTTP_TARGET_LEN` (2048) bytes, contain printable non-space bytes, and not contain `?`.
 - Parameter names must be 1..32 ASCII letters, digits, or `_`. Duplicate parameter names in one pattern are rejected. A route has at most `MAX_ROUTE_PARAMS` (8) parameters.
 - Empty segments are rejected except for the root `/` and an optional single trailing slash on a non-root pattern.
@@ -192,17 +213,17 @@ Supported registration methods: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD`,
 
 ## Matching and outcomes
 
-`match_route` matches in registration order and returns the first route with the exact request method. For `HEAD`, an explicit `HEAD` route wins; otherwise a matching `GET` route is used. A `GET` route contributes both `GET` and `HEAD` to the computed `Allow` value.
+`match_route` chooses the most specific matching pattern, comparing segments left to right; a static segment outranks a parameter segment. Registration order does not affect precedence. Routes with the same path shape may register different methods. `HEAD` uses an explicit `HEAD` handler first, then a `GET` handler. A `GET` route contributes both `GET` and `HEAD` to `Allow`.
 
 Outcomes in `dispatch_request`:
 
 - Matched route: calls `HandlerF`. `HandlerResult.Ok` keeps the handler's response. `HandlerResult.Error` replaces the response with `500 Internal Server Error`.
 - No path match: `404 Not Found`, plain-text body `Not Found`.
-- Path matches another method: `405 Method Not Allowed`, plain-text body `Method Not Allowed`, with `Allow` listing the registered methods for the path. `Allow` order is `GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS`. A registered `GET` always adds `HEAD` to `Allow`.
+- Path matches another method: `405 Method Not Allowed`, plain-text body `Method Not Allowed`, with `Allow` listing methods on the most specific matching pattern. `Allow` order is `GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS`. A registered `GET` adds `HEAD`; automatic OPTIONS adds `OPTIONS`.
 - Middleware early stop: `RouteOutcome.MiddlewareStopped`; no handler runs.
 - Middleware or handler error: `RouteOutcome.Error`; the response is replaced with `500 Internal Server Error`.
 
-`OPTIONS` has no automatic framework response. Register an `OPTIONS` route to handle it; otherwise a path match returns `405` with `Allow`, and an unmatched path returns `404`.
+An explicit `OPTIONS` route runs normally. Otherwise, a matching path returns automatic `204 No Content` with its `Allow` header. An unmatched path returns `404`. Unsupported methods recognized by the HTTP parser (currently `CONNECT` and `TRACE`) receive `405` on a matching path; unknown method tokens receive parser-level `501` before middleware.
 
 `HEAD` response bodies are omitted by the existing serializer while `Content-Length` reflects the body the handler set. An explicit `HEAD` handler may set headers and a body; only headers and the computed length reach the wire. A `GET` route used as a `HEAD` fallback behaves the same way.
 
@@ -224,7 +245,7 @@ Middleware is a list of tags in registration order, up to `MAX_MIDDLEWARE` (16).
 
 A middleware `Stop` or `Error` in the `After` phase affects only postprocessing; it cannot undo a response already sent because the response is serialized after `dispatch_request` returns.
 
-Framework-generated `404`, `405`, and `500` responses replace the response value. Response headers or body set by earlier `Before` middleware on a response that later becomes one of those framework errors are discarded. Early responses (`Stop` in `Before`) and normal handler responses keep before-middleware changes. `After` middleware always sees the final response and can add headers or modify the body.
+Framework-generated `404`, `405`, automatic `OPTIONS`, and `500` responses replace the response value. Response headers or body set by earlier `Before` middleware on a response that later becomes one of those responses are discarded. Early responses (`Stop` in `Before`) and normal handler responses keep before-middleware changes. `After` middleware always sees the final response and can add headers or modify the body.
 
 There is no Express-style runtime `next()` function. Goose can pass compile-time function values through generic parameters, and a fixed chain can be written as nested generic functions with an adapter, but function values cannot be stored in a runtime middleware list. Feather therefore uses enum tags plus the `Before`/`After` contract. This is the simplest safe middleware contract supported by Goose.
 
@@ -281,20 +302,23 @@ fn main() {
 - Every supported method.
 - Static, parameter, root, and multi-parameter routes.
 - Trailing slash policy and query stripping.
-- Overlapping prefixes and registration-order behavior.
+- Overlapping prefixes and static-over-parameter precedence.
 - Not found, method not allowed, `Allow` formatting, and `HEAD` fallback.
-- Explicit `HEAD` and `OPTIONS` behavior.
+- Explicit `HEAD`, automatic and explicit `OPTIONS` behavior.
 - Middleware before/after order, request and response processing, early stop, before/after error behavior, and middleware capacity.
 - Duplicate registration and malformed patterns.
+- Query parsing, percent decoding, encoded separators, and malformed escapes.
+- 404/405 middleware response mutation behavior.
 - Routed TCP requests through `serve_routed_once` (GET, HEAD, POST, 405, OPTIONS).
+- Real curl integration checks in `tests/router_curl_integration.ps1` after building `tests/router_curl_server.goose`.
 - `listen` failure cleanup path.
 
 ## Known limitations
 
 - No concurrency, keep-alive, TLS, or HTTP/2.
 - Handler and middleware behavior is represented by tags plus dispatcher functions because Goose function values cannot be stored. Adding a new handler or middleware means extending the tag enum and dispatcher.
-- No runtime route removal, route introspection API beyond the public fields, or automatic `OPTIONS`.
-- No trailing-slash normalization, wildcard/catch-all routes, regex routes, URL decoding, query parsing, or fragment handling.
+- No runtime route removal or route introspection API beyond the public fields.
+- No trailing-slash normalization, wildcard/catch-all routes, regex routes, or fragment handling. Query parsing supports at most 32 pairs; malformed route parameter encoding produces 404 through ordinary route matching.
 - Route parameters are limited to 8 per route, 32-byte names, and target-length values. Parameter slices returned by `get_route_param` are valid only while the `RouteParams` value is alive; copy them into owned storage to keep them beyond dispatch.
 - `match_route` requires `default<H>()` for its no-match result; handler tag types should be default-constructible enums.
 - `404`/`405`/`500` framework responses replace prior before-middleware response changes as described above.

@@ -59,6 +59,8 @@ fn dispatch_request<H, M, HandlerF, MiddlewareF>(
                 outcome = RouteOutcome.Error;
                 response = build_internal_error_response();
             }
+        } else if matched.status == RouteMatchStatus.AutomaticOptions {
+            response = build_options_response(matched.allow);
         } else if matched.status == RouteMatchStatus.MethodNotAllowed {
             outcome = RouteOutcome.MethodNotAllowed;
             response = build_method_not_allowed_response(matched.allow);
