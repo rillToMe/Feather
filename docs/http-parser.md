@@ -1,6 +1,6 @@
 # Feather HTTP/1.1 Request Parser
 
-Safe HTTP/1.1 request parser implemented in Goose. It converts a read-only byte slice into an existing `HttpRequest`. No TCP, sockets, routing, or middleware are involved.
+Safe HTTP/1.1 request parser implemented in Goose. It converts a read-only byte slice into an existing `HttpRequest`. The parser itself does not use TCP, sockets, routing, or middleware; the minimal TCP server in `docs/tcp-transport.md` calls it.
 
 ## Public API
 
@@ -146,8 +146,9 @@ fn main() {
 
 Run the parser tests:
 
-```text
-goose run tests/http_parser_test.goose
+```powershell
+$cc = 'E:\Tools\msys2\clang64\bin\clang.exe'
+goose run tests/http_parser_test.goose --cc $cc
 ```
 
 ## Security decisions

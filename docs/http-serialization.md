@@ -1,6 +1,6 @@
 # Feather HTTP/1.1 Serialization
 
-HTTP/1.1 message serialization for `HttpRequest` and `HttpResponse`. Implemented in `src/http.goose` and re-exported through `src/feather.goose`. Serialization writes into caller-provided byte buffers; no TCP, routing, or middleware is involved.
+HTTP/1.1 message serialization for `HttpRequest` and `HttpResponse`. Implemented in `src/http.goose` and re-exported through `src/feather.goose`. Serialization writes into caller-provided byte buffers; serialization itself does not use TCP, routing, or middleware. The minimal TCP server in `docs/tcp-transport.md` calls it.
 
 ## Public API
 
@@ -147,9 +147,10 @@ fn main() {
 
 Run the checked-in example and tests:
 
-```text
-goose run examples/http_serialization.goose
-goose run tests/http_serialization_test.goose
+```powershell
+$cc = 'E:\Tools\msys2\clang64\bin\clang.exe'
+goose run examples/http_serialization.goose --cc $cc
+goose run tests/http_serialization_test.goose --cc $cc
 ```
 
 ## Known limitations

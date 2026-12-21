@@ -213,7 +213,7 @@ fn main() {
 - Status codes are not range-validated.
 - `HttpHeader[>..]` is a sequential array; direct indexing is not available. Use `get_header`, `has_header`, `remove_header`, or iterate over it.
 - `remove_header` rebuilds the header list using explicit copies because Goose has no array `.remove()` operation.
-- No TCP server, routing, or middleware is implemented yet.
+- A minimal synchronous Windows TCP transport and single-connection HTTP server exist; see `docs/tcp-transport.md`. No routing, middleware, TLS, HTTP/2, async runtime, or thread pool are implemented.
 - No HTTP response parser/deserializer yet.
 - The request parser supports `Content-Length` framing only; `Transfer-Encoding` and chunked encoding are rejected.
 - Obs-fold header continuations are rejected by the parser.
@@ -222,11 +222,13 @@ fn main() {
 
 ## Running checks and tests
 
-```text
+```powershell
+$cc = 'E:\Tools\msys2\clang64\bin\clang.exe'
 goose check src/feather.goose
-goose run tests/http_primitives_test.goose
-goose run tests/http_serialization_test.goose
-goose run tests/http_parser_test.goose
+goose run tests/http_primitives_test.goose --cc $cc
+goose run tests/http_serialization_test.goose --cc $cc
+goose run tests/http_parser_test.goose --cc $cc
+goose run tests/tcp_transport_test.goose --cc $cc
 ```
 
-All example programs under `examples/` can also be run with `goose run <file>`.
+All example programs under `examples/` can also be run with `goose run <file> --cc $cc`. The package includes native TCP transport C, so `goose run` and `goose build` require a C compiler; `goose check` does not compile C. See `docs/tcp-transport.md` for the Windows/CLANG64 build commands.
