@@ -1,38 +1,59 @@
 # Feather
 
-Experimental HTTP framework written primarily in Goose, with a small C Winsock transport backend. Includes validated HTTP/1.1 serialization, a router and middleware foundation, and a timeout-bounded, single-connection loopback server.
+Experimental HTTP/1.1 framework written primarily in Goose with a small C Winsock transport backend. Includes validated HTTP primitives, serialization, request parsing, deterministic routing, middleware, configurable server settings, and a timeout-bounded single-connection loopback-capable server.
+
+## Tested compatibility
+
+```text
+goose v2026.6 (runtime 7dae532b125a)
+clang version 23.1.8 (target x86_64-w64-windows-gnu, MSYS2 CLANG64)
+```
+
+Only this Goose compiler and Windows Winsock2 are tested. Compatibility with other Goose versions or platforms is not claimed.
+
+## Import pattern
+
+Feather's package root is `src/`. Use one entry-point import:
+
+```goose
+import feather from "../src";
+import std;
+
+fn main() {
+    var app: Router<MyHandler, MyMiddleware> = new_router<MyHandler, MyMiddleware>();
+    assert(app.get("/", MyHandler.Home) == RouterError.Ok);
+}
+```
+
+Goose has no privacy or re-export syntax. The entry imports `http`, `router`, `server`, `tcp`, and `app`; their public declarations are visible without qualification, while low-level transport and internal helper declarations are classified in `docs/public-api.md`. Do not rely on internal declarations.
 
 ## Layout
 
 ```text
 feather/
 ├── src/
-│   ├── feather.goose       # package entry point
+│   ├── feather.goose       # single package entry point
 │   ├── feather.build       # native transport build sidecar
-│   ├── http.goose          # HTTP primitives, response builder, serialization, parser
-│   ├── router.goose        # route patterns, parameters, matching, middleware types
-│   ├── app.goose           # request dispatch, middleware phases, routed server loop
-│   ├── tcp.goose           # Goose FFI transport declarations
-│   ├── tcp_transport.c     # Winsock socket backend
-│   ├── tcp_transport.h     # C ABI declarations
-│   └── server.goose        # request buffer, parser/serializer orchestration, minimal server
-├── examples/               # runnable Goose examples
-├── tests/                  # assert-based Goose and C tests
+│   ├── http.goose          # HTTP primitives, headers, parser, serializer, checked errors
+│   ├── router.goose        # route patterns, precedence, params, query parser, middleware types
+│   ├── app.goose           # dispatch, middleware lifecycle, configured routed server loop
+│   ├── server.goose        # ServerConfig, bounded connection lifecycle, hello server
+│   ├── tcp.goose           # Goose FFI transport declarations and error constants
+│   ├── tcp_transport.c     # Winsock socket backend only
+│   └── tcp_transport.h     # C ABI declarations
+├── examples/               # runnable Goose examples, including rest_api.goose
+├── tests/                  # assert-based Goose, C, and curl integration tests
 ├── docs/
-│   ├── goose-findings.md
-│   ├── http-parser.md
-│   ├── http-primitives.md
-│   ├── http-serialization.md
+│   ├── public-api.md       # API classification, ServerConfig, import and error contracts
+│   ├── architecture.md     # layers, dispatch flow, transport boundary, ownership
 │   ├── router.md
-│   └── tcp-transport.md
+│   ├── http-primitives.md
+│   ├── http-parser.md
+│   ├── http-serialization.md
+│   ├── tcp-transport.md
+│   └── goose-findings.md
 └── README.md
 ```
-
-## Requirements
-
-- Goose v2026.6 or compatible compiler on `PATH`.
-- Windows with Winsock2.
-- MSYS2 CLANG64 C compiler for the native transport. On this machine: `E:\Tools\msys2\clang64\bin\clang.exe`. Do not mix MSYS2 environments.
 
 ## Run
 
@@ -47,21 +68,45 @@ goose run tests/http_serialization_test.goose --cc $cc
 goose run tests/http_parser_test.goose --cc $cc
 goose run tests/tcp_transport_test.goose --cc $cc
 goose run tests/router_test.goose --cc $cc
-goose build tests/router_curl_server.goose --cc $cc
-.\tests\router_curl_integration.ps1
+goose run tests/api_test.goose --cc $cc
 goose run examples/response_builder.goose --cc $cc
 goose run examples/http_serialization.goose --cc $cc
+goose run examples/http_primitives.goose --cc $cc
+goose run examples/http_headers.goose --cc $cc
+goose run examples/header_remove.goose --cc $cc
+goose run examples/header_lookup.goose --cc $cc
+goose run examples/header_empty_value.goose --cc $cc
+goose run examples/header_case_insensitive.goose --cc $cc
+goose run examples/array_operations.goose --cc $cc
 goose build examples/tcp_hello_server.goose --cc $cc
 goose build examples/routed_server.goose --cc $cc
-.\examples\routed_server.exe 8080
+goose build examples/rest_api.goose --cc $cc
+.\examples\rest_api.exe 8080
 ```
 
-C-side transport test (partial send, receive/send timeouts, shutdown, disconnect, repeated init/cleanup):
+Curl integration tests:
 
 ```powershell
-& 'E:\Tools\msys2\clang64\bin\clang.exe' -std=c11 -O2 -Wall -Wextra -Werror `
+goose build tests/router_curl_server.goose --cc $cc
+.\tests\router_curl_integration.ps1
+.\tests\rest_api_curl_integration.ps1
+```
+
+C-side transport test (partial send, timeouts, shutdown, disconnect, repeated init/cleanup, IPv4 listen):
+
+```powershell
+& $cc -std=c11 -O2 -Wall -Wextra -Werror `
     tests/tcp_transport_c_test.c -lws2_32 -o tests/tcp_transport_c_test.exe
 .\tests\tcp_transport_c_test.exe
 ```
 
-See `docs/http-primitives.md` for the HTTP public API, `docs/http-serialization.md` for HTTP/1.1 serialization, `docs/http-parser.md` for HTTP/1.1 request parsing, `docs/router.md` for routing and middleware, `docs/tcp-transport.md` for the TCP transport and minimal server, and `docs/goose-findings.md` for verified Goose language/FFI behavior and limitations.
+## Highlights
+
+- Deterministic routing: static segments outrank parameters, duplicate shapes are rejected, trailing slash is significant, encoded separators cannot alter segmentation.
+- Automatic `OPTIONS` with `Allow`; explicit `OPTIONS` route overrides; `HEAD` falls back to `GET`; correct `404` versus `405`.
+- Enum-tag middleware with Before/After lifecycle and documented error response behavior.
+- Safe query parser with `%HH` decoding, `+` as space, repeated-key ordering, valueless keys, and malformed-escape reporting.
+- `ServerConfig` for bind address, port, timeouts, max request size, and max response size. Defaults: `127.0.0.1:8080`, 5000 ms timeouts, 16384-byte request/response ceilings.
+- Typed errors plus preserved transport diagnostics. `serialize_*_checked` distinguishes invalid headers from output-buffer limits.
+
+See `docs/public-api.md` for the full public API classification and `docs/architecture.md` for internals. `examples/rest_api.goose` is a complete in-memory REST example with GET/POST/PUT/DELETE users, query filtering, middleware, and framework 404/405 behavior.

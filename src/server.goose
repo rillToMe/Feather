@@ -4,12 +4,137 @@ import tcp;
 let MAX_HTTP_REQUEST_LEN = 16384;
 let MAX_HTTP_RESPONSE_LEN = 16384;
 let SERVER_ERROR_RESPONSE_TOO_LARGE = -5;
+let SERVER_ERROR_RESPONSE_INVALID = -7;
+let SERVER_ERROR_INVALID_BIND_ADDRESS = -8;
+let SERVER_ERROR_INVALID_PORT = -9;
+let SERVER_ERROR_INVALID_TIMEOUT = -10;
+let SERVER_ERROR_INVALID_REQUEST_LIMIT = -11;
+let SERVER_ERROR_INVALID_RESPONSE_LIMIT = -12;
 let SERVER_RECV_TIMEOUT_MS = 5000;
 let SERVER_SEND_TIMEOUT_MS = 5000;
 let SERVER_DRAIN_TIMEOUT_MS = 100;
 let MAX_HTTP_DRAIN_LEN = 65536;
 let MAX_HTTP_DRAIN_READS = 8;
 let HTTP_DRAIN_BUFFER_LEN = 8192;
+let MAX_SERVER_BIND_ADDRESS_LEN = 15;
+
+enum ServerConfigError {
+    Ok,
+    InvalidBindAddress,
+    InvalidPort,
+    InvalidTimeout,
+    InvalidRequestLimit,
+    InvalidResponseLimit
+}
+
+struct ServerConfig {
+    bind_address: u8[..MAX_SERVER_BIND_ADDRESS_LEN],
+    port: i32,
+    recv_timeout_ms: i32,
+    send_timeout_ms: i32,
+    max_request_len: i64,
+    max_response_len: i64
+}
+
+fn default_server_config() -> ServerConfig {
+    var config = ServerConfig {
+        bind_address: "",
+        port: 8080,
+        recv_timeout_ms: SERVER_RECV_TIMEOUT_MS,
+        send_timeout_ms: SERVER_SEND_TIMEOUT_MS,
+        max_request_len: MAX_HTTP_REQUEST_LEN,
+        max_response_len: MAX_HTTP_RESPONSE_LEN
+    };
+    config.bind_address.append("127.0.0.1");
+    return config;
+}
+
+fn parse_ipv4_address(text: const u8[:], out: u32&) -> bool {
+    out = 0;
+    if text.len == 0 || text.len > MAX_SERVER_BIND_ADDRESS_LEN {
+        return false;
+    }
+
+    var value: u32 = 0;
+    var octet: i64 = 0;
+    var digits: i64 = 0;
+    var parts: i64 = 0;
+    for i in text.len {
+        let c = text[i];
+        if c >= 48 && c <= 57 {
+            if digits == 0 && c == 48 && i + 1 < text.len {
+                let next = text[i + 1];
+                if next >= 48 && next <= 57 {
+                    return false;
+                }
+            }
+            if digits >= 3 {
+                return false;
+            }
+            octet = octet * 10 + (c - 48);
+            if octet > 255 {
+                return false;
+            }
+            digits += 1;
+        } else if c == 46 {
+            if digits == 0 || parts >= 3 {
+                return false;
+            }
+            value = value * 256 + (octet as u32);
+            parts += 1;
+            octet = 0;
+            digits = 0;
+        } else {
+            return false;
+        }
+    }
+
+    if digits == 0 || parts != 3 {
+        return false;
+    }
+    value = value * 256 + (octet as u32);
+    out = value;
+    return true;
+}
+
+fn validate_server_config(config: const ServerConfig&) -> ServerConfigError {
+    var address: u32 = 0;
+    if !parse_ipv4_address(config.bind_address, address) {
+        return ServerConfigError.InvalidBindAddress;
+    }
+    if config.port < 0 || config.port > 65535 {
+        return ServerConfigError.InvalidPort;
+    }
+    if config.recv_timeout_ms < 0 || config.send_timeout_ms < 0 {
+        return ServerConfigError.InvalidTimeout;
+    }
+    if config.max_request_len <= 0 || config.max_request_len > MAX_HTTP_REQUEST_LEN {
+        return ServerConfigError.InvalidRequestLimit;
+    }
+    if config.max_response_len <= 0 || config.max_response_len > MAX_HTTP_RESPONSE_LEN {
+        return ServerConfigError.InvalidResponseLimit;
+    }
+    return ServerConfigError.Ok;
+}
+
+fn server_config_error_code(error: ServerConfigError) -> i64 {
+    if error == ServerConfigError.InvalidBindAddress {
+        return SERVER_ERROR_INVALID_BIND_ADDRESS;
+    }
+    if error == ServerConfigError.InvalidPort {
+        return SERVER_ERROR_INVALID_PORT;
+    }
+    if error == ServerConfigError.InvalidTimeout {
+        return SERVER_ERROR_INVALID_TIMEOUT;
+    }
+    if error == ServerConfigError.InvalidRequestLimit {
+        return SERVER_ERROR_INVALID_REQUEST_LIMIT;
+    }
+    if error == ServerConfigError.InvalidResponseLimit {
+        return SERVER_ERROR_INVALID_RESPONSE_LIMIT;
+    }
+    return 0;
+}
 
 fn write_hello_response(response: HttpResponse&) {
     response.status = 200;
@@ -27,15 +152,21 @@ fn build_hello_response() -> HttpResponse {
 }
 
 fn send_http_response(
-    connection: u64,
-    response:   const HttpResponse&,
-    method:     HttpMethod,
-    out_error:  i64&,
+    connection:      u64,
+    response:        const HttpResponse&,
+    method:          HttpMethod,
+    max_response_len: i64,
+    out_error:       i64&,
 ) -> bool {
     out_error = 0;
 
-    var output: u8[..MAX_HTTP_RESPONSE_LEN] = [];
-    if !serialize_response(response, method, output) {
+    var output: u8[..] = [..max_response_len];
+    let serialized = serialize_response_checked(response, method, output);
+    if serialized == SerializeError.InvalidHeader {
+        out_error = SERVER_ERROR_RESPONSE_INVALID;
+        return false;
+    }
+    if serialized == SerializeError.BufferTooSmall {
         out_error = SERVER_ERROR_RESPONSE_TOO_LARGE;
         return false;
     }
@@ -63,15 +194,22 @@ fn parse_error_status(error: ParseError) -> i32 {
 }
 
 fn send_error_response(
-    connection: u64,
-    status:     i32,
-    out_error:  i64&,
+    connection:       u64,
+    status:           i32,
+    max_response_len: i64,
+    out_error:        i64&,
 ) -> bool {
     var response = new_response(status);
     set_header(response, "Content-Type", "text/plain");
     set_header(response, "Connection", "close");
     set_body(response, http_reason_phrase(status));
-    return send_http_response(connection, response, HttpMethod.Get, out_error);
+    return send_http_response(
+        connection,
+        response,
+        HttpMethod.Get,
+        max_response_len,
+        out_error,
+    );
 }
 
 fn finish_http_connection(connection: u64, drain: bool, out_error: i64&) {
@@ -110,14 +248,24 @@ fn finish_http_connection(connection: u64, drain: bool, out_error: i64&) {
     }
 }
 
-fn handle_http_connection_with<RespondF>(
+fn handle_http_connection_config_with<RespondF>(
     connection: u64,
+    config:     const ServerConfig&,
     out_error:  i64&,
 ) -> bool {
     out_error = 0;
 
-    var input: u8[..MAX_HTTP_REQUEST_LEN] = [];
-    input.resize(MAX_HTTP_REQUEST_LEN, 0);
+    let config_error = validate_server_config(config);
+    if config_error != ServerConfigError.Ok {
+        out_error = server_config_error_code(config_error);
+        var close_error: i64 = 0;
+        tcp_close(connection, close_error);
+        return false;
+    }
+
+    let request_limit = config.max_request_len;
+    var input: u8[..] = [..request_limit];
+    input.resize(request_limit, 0);
     var received: i64 = 0;
 
     var request = HttpRequest {
@@ -143,6 +291,7 @@ fn handle_http_connection_with<RespondF>(
                     connection,
                     response,
                     request.method,
+                    config.max_response_len,
                     out_error,
                 );
                 keep_going = false;
@@ -151,22 +300,32 @@ fn handle_http_connection_with<RespondF>(
             if result.status == ParseStatus.Error {
                 needs_drain = true;
                 let status = parse_error_status(result.error);
-                responded = send_error_response(connection, status, out_error);
+                responded = send_error_response(
+                    connection,
+                    status,
+                    config.max_response_len,
+                    out_error,
+                );
                 keep_going = false;
                 continue;
             }
         }
 
-        if received == MAX_HTTP_REQUEST_LEN {
+        if received == request_limit {
             needs_drain = true;
-            responded = send_error_response(connection, 413, out_error);
+            responded = send_error_response(
+                connection,
+                413,
+                config.max_response_len,
+                out_error,
+            );
             keep_going = false;
             continue;
         }
 
         let n = tcp_recv(
             connection,
-            input[received..MAX_HTTP_REQUEST_LEN],
+            input[received..request_limit],
             out_error,
         );
         if n <= 0 {
@@ -180,6 +339,19 @@ fn handle_http_connection_with<RespondF>(
     return responded;
 }
 
+fn handle_http_connection_with<RespondF>(
+    connection: u64,
+    out_error:  i64&,
+) -> bool {
+    let config = default_server_config();
+    return handle_http_connection_config_with(
+        connection,
+        config,
+        out_error,
+        RespondF,
+    );
+}
+
 fn handle_http_connection(connection: u64, out_error: i64&) -> bool {
     fn respond(request: HttpRequest&, response: HttpResponse&) {
         write_hello_response(response);
@@ -187,8 +359,18 @@ fn handle_http_connection(connection: u64, out_error: i64&) -> bool {
     return handle_http_connection_with(connection, out_error, respond);
 }
 
-fn serve_http_once(listener: u64, out_error: i64&) -> bool {
+fn serve_http_once_config(
+    listener:  u64,
+    config:    const ServerConfig&,
+    out_error: i64&,
+) -> bool {
     out_error = 0;
+
+    let config_error = validate_server_config(config);
+    if config_error != ServerConfigError.Ok {
+        out_error = server_config_error_code(config_error);
+        return false;
+    }
 
     var connection: u64 = 0;
     if !tcp_accept(listener, connection, out_error) {
@@ -198,8 +380,8 @@ fn serve_http_once(listener: u64, out_error: i64&) -> bool {
     var timeout_error: i64 = 0;
     if !tcp_set_timeouts(
         connection,
-        SERVER_RECV_TIMEOUT_MS,
-        SERVER_SEND_TIMEOUT_MS,
+        config.recv_timeout_ms,
+        config.send_timeout_ms,
         timeout_error,
     ) {
         var close_error: i64 = 0;
@@ -209,7 +391,20 @@ fn serve_http_once(listener: u64, out_error: i64&) -> bool {
     }
 
     var connection_error: i64 = 0;
-    handle_http_connection(connection, connection_error);
+    fn respond(request: HttpRequest&, response: HttpResponse&) {
+        write_hello_response(response);
+    }
+    handle_http_connection_config_with(
+        connection,
+        config,
+        connection_error,
+        respond,
+    );
     out_error = connection_error;
     return true;
+}
+
+fn serve_http_once(listener: u64, out_error: i64&) -> bool {
+    let config = default_server_config();
+    return serve_http_once_config(listener, config, out_error);
 }

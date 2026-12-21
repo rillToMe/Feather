@@ -31,6 +31,13 @@ uint8_t feather_tcp_listen(
     int32_t *out_port,
     int64_t *out_error
 );
+uint8_t feather_tcp_listen_ipv4(
+    uint32_t address_host_order,
+    int32_t port,
+    uint64_t *out_handle,
+    int32_t *out_port,
+    int64_t *out_error
+);
 uint8_t feather_tcp_accept(
     uint64_t listener,
     uint64_t *out_handle,

@@ -5,7 +5,7 @@ Minimal Windows TCP transport and single-connection HTTP/1.1 server for Feather.
 ## Scope
 
 - Windows Winsock2 backend.
-- Loopback (`127.0.0.1`) listeners and connections.
+- Numeric IPv4 listeners: default loopback (`127.0.0.1`) and configurable bind address through `ServerConfig`; client connect helper remains loopback.
 - Synchronous, blocking, one connection at a time.
 - Configurable Winsock receive/send timeouts on connected sockets.
 - Raw receive, send, half-close, and close operations.
@@ -95,6 +95,8 @@ enum {
 #define FEATHER_TCP_DEFAULT_TIMEOUT_MS 5000u
 ```
 
+The C header additionally declares `feather_tcp_listen_ipv4(address_host_order, port, out_handle, out_port, out_error)` for explicit IPv4 bind addresses. `feather_tcp_listen` delegates to the same implementation with `127.0.0.1`.
+
 Mapping between Goose and C:
 
 | Goose type | C type | Notes |
@@ -128,6 +130,13 @@ let TCP_DEFAULT_TIMEOUT_MS = 5000;
 fn tcp_init(out_error: i64&) -> bool
 fn tcp_cleanup(out_error: i64&) -> bool
 fn tcp_listen(
+    port: i32,
+    out_handle: u64&,
+    out_port: i32&,
+    out_error: i64&
+) -> bool
+fn tcp_listen_ipv4(
+    address: u32,
     port: i32,
     out_handle: u64&,
     out_port: i32&,
@@ -190,7 +199,7 @@ Winsock documents that after a send or receive timeout the connection state is i
 
 - `tcp_init`: calls `WSAStartup(MAKEWORD(2, 2), ...)` and verifies Winsock 2.2. Pair every call with `tcp_cleanup`. Repeated balanced init/cleanup pairs are supported.
 - `tcp_cleanup`: calls `WSACleanup`. Close all owned handles first; cleanup is only valid after owned sockets are closed.
-- `tcp_listen`: creates an IPv4 TCP socket, sets `SO_EXCLUSIVEADDRUSE`, binds `127.0.0.1`, calls `listen`, and queries the bound port with `getsockname`. Port `0` selects an ephemeral port and returns it through `out_port`. Ports outside `0..65535` fail with `TCP_ERROR_INVALID_PORT`. Bind, listen, or `getsockname` failures close the socket before returning and preserve the Winsock error code.
+- `tcp_listen`: binds `127.0.0.1`. Other IPv4 addresses use `tcp_listen_ipv4`, which takes host-order IPv4 bits (`0x7F000001` is `127.0.0.1`). Both create an IPv4 TCP socket, set `SO_EXCLUSIVEADDRUSE`, bind, call `listen`, and query the bound port with `getsockname`. Port `0` selects an ephemeral port and returns it through `out_port`. Ports outside `0..65535` fail with `TCP_ERROR_INVALID_PORT`. Bind, listen, or `getsockname` failures close the socket before returning and preserve the Winsock error code.
 - `tcp_accept`: blocks until a connection arrives, retrying `WSAEINTR`. Returns a new connection handle with the default receive/send timeouts applied. If applying timeouts fails, the accepted socket is closed and no handle is returned. Accept failures preserve the Winsock error code and leave the listener open.
 - `tcp_connect`: creates a loopback TCP client connection to `127.0.0.1:port`, applies the default receive/send timeouts, and returns a handle. It exists for tests and simple loopback clients. Port `0` and out-of-range ports are invalid. The connect call itself is blocking with no configurable timeout.
 - `tcp_set_timeouts`: configures `SO_RCVTIMEO` and `SO_SNDTIMEO` on a handle. Zero handle fails with `TCP_ERROR_INVALID_HANDLE`; negative values fail with `TCP_ERROR_INVALID_TIMEOUT`. Winsock `setsockopt` failures preserve the Winsock error code.
@@ -205,29 +214,38 @@ On Windows, `SO_REUSEADDR` permits another socket to bind an address/port alread
 
 ## Minimal HTTP server API
 
+Public configuration is documented in `docs/public-api.md`. Compatible defaults retain the original hello-server helpers:
+
 ```goose
 let MAX_HTTP_REQUEST_LEN = 16384;
 let MAX_HTTP_RESPONSE_LEN = 16384;
 let SERVER_ERROR_RESPONSE_TOO_LARGE = -5;
-let SERVER_RECV_TIMEOUT_MS = 5000;
-let SERVER_SEND_TIMEOUT_MS = 5000;
-let SERVER_DRAIN_TIMEOUT_MS = 100;
-let MAX_HTTP_DRAIN_LEN = 65536;
-let MAX_HTTP_DRAIN_READS = 8;
-let HTTP_DRAIN_BUFFER_LEN = 8192;
+let SERVER_ERROR_RESPONSE_INVALID = -7;
 
+struct ServerConfig {
+    bind_address: u8[..15],
+    port: i32,
+    recv_timeout_ms: i32,
+    send_timeout_ms: i32,
+    max_request_len: i64,
+    max_response_len: i64
+}
+
+fn default_server_config() -> ServerConfig
+fn validate_server_config(config: const ServerConfig&) -> ServerConfigError
 fn write_hello_response(response: HttpResponse&)
 fn build_hello_response() -> HttpResponse
 fn parse_error_status(error: ParseError) -> i32
-fn handle_http_connection_with<RespondF>(
-    connection: u64,
-    out_error: i64&
-) -> bool
+fn handle_http_connection_with<RespondF>(connection: u64, out_error: i64&) -> bool
+fn handle_http_connection_config_with<RespondF>(connection: u64, config: const ServerConfig&, out_error: i64&) -> bool
 fn handle_http_connection(connection: u64, out_error: i64&) -> bool
 fn serve_http_once(listener: u64, out_error: i64&) -> bool
+fn serve_http_once_config(listener: u64, config: const ServerConfig&, out_error: i64&) -> bool
 ```
 
-`handle_http_connection_with` accepts a compile-time response builder callable as `RespondF(request: HttpRequest&, response: HttpResponse&)`. It owns the connection lifecycle (receive, parse, timeout, error response, shutdown, drain, close) and calls `RespondF` only after a valid request parses. The routed server in `docs/router.md` uses this helper; `handle_http_connection` uses it with the fixed hello response.
+`ServerConfig` defaults are `127.0.0.1:8080`, 5000 ms receive/send timeouts, and 16384-byte request/response limits. Request buffers and response serialization buffers use Goose runtime limited-array capacity bounded by those limits. `handle_http_connection_config_with` validates config before using the connection and closes the connection on invalid config. `serve_http_once_config` validates before accepting.
+
+`handle_http_connection_with` accepts a compile-time response builder callable as `RespondF(request: HttpRequest&, response: HttpResponse&)`. It owns the connection lifecycle (receive, parse, timeout, error response, shutdown, drain, close) and calls `RespondF` only after a valid request parses. The default wrapper uses `default_server_config()`. The routed server uses the same config-aware helper.
 
 ### `write_hello_response` and `build_hello_response`
 
@@ -262,7 +280,7 @@ Return value:
 - `true`: a complete HTTP response, including an error response, was sent.
 - `false`: no response was sent (client disconnected before a complete request, receive error/timeout, send error, or response serialization failure).
 
-`out_error` is `0` for normal responses, parse-error responses, and a clean client disconnect before a complete request. It is set for Winsock receive/send/close failures (including `TCP_ERROR_TIMEOUT == 10060` on receive or send timeout) and to `SERVER_ERROR_RESPONSE_TOO_LARGE` when response serialization fails because the response does not fit `MAX_HTTP_RESPONSE_LEN` or contains an invalid header. A close failure is reported only when no earlier error was recorded.
+`out_error` is `0` for normal responses, parse-error responses, and a clean client disconnect before a complete request. It is set for Winsock receive/send/close failures (including `TCP_ERROR_TIMEOUT == 10060` on receive or send timeout), to `SERVER_ERROR_RESPONSE_TOO_LARGE` when the serialized response exceeds `config.max_response_len`, and to `SERVER_ERROR_RESPONSE_INVALID` when response header validation fails. A close failure is reported only when no earlier error was recorded.
 
 ### `serve_http_once`
 
@@ -367,12 +385,15 @@ Hello from Feather!
 - Timeout validation and real receive timeout (`WSAETIMEDOUT`).
 - Real send timeout (`WSAETIMEDOUT`) when the peer stops reading.
 - Client disconnect during response (hard reset observed by `tcp_send`).
+- Explicit `feather_tcp_listen_ipv4` validation and loopback accept/connect.
+
+`tests/api_test.goose` covers `ServerConfig` defaults/validation, `serialize_*_checked`, configured request/response limits, invalid-response mapping, configured timeouts, and invalid config errors from `listen_config` / `serve_routed_once_config`.
 
 `tests/http_primitives_test.goose` and `tests/http_serialization_test.goose` cover header-name validation, CR/LF injection rejection, and direct-header bypass attempts.
 
 ## Security decisions
 
-- Bind and connect only to `127.0.0.1`; no external interface exposure.
+- Default listener bind and client connect remain loopback (`127.0.0.1`). Explicit numeric IPv4 listener bind is available through `ServerConfig`; binding non-loopback is an explicit deployment choice.
 - Listener uses `SO_EXCLUSIVEADDRUSE` instead of `SO_REUSEADDR` to prevent port hijacking.
 - Bound received request bytes with a fixed-size buffer.
 - Check target, body, and total request limits before writing.
@@ -389,12 +410,12 @@ Hello from Feather!
 ## Known limitations
 
 - Windows/Winsock only. No POSIX backend.
-- Loopback only. No configurable bind address, IPv6, or DNS.
+- Numeric IPv4 bind addresses only; no IPv6, DNS, or hostnames. Default bind is loopback. `tcp_connect` remains a loopback-only test/simple-client helper.
 - Synchronous blocking I/O. Connected sockets have 5000 ms default receive/send timeouts, but `accept` on the listener has no timeout and blocks until a client connects. Timeouts are per `recv`/`send` call, not total request deadlines.
 - Single connection at a time. No async runtime, thread pool, or concurrency.
 - One request per connection. No keep-alive or pipelined request loop.
-- No TLS, HTTP/2, routing, or middleware.
-- Request and response buffer limits are compile-time constants (`16384` bytes each).
+- No TLS, HTTP/2, concurrency, or POSIX backend; routing and middleware live in `docs/router.md`.
+- Request and response buffer limits are configurable through `ServerConfig` within compile-time ceilings (`16384` bytes each). Defaults equal the ceilings.
 - The graceful drain after an over-limit or parse-error response is best effort and bounded to 64 KiB or 8 reads with a 100 ms timeout per read. If the client leaves more unread data, keeps sending, or resets the connection, `closesocket` can still produce a TCP reset and the client may not receive the complete `413` response.
 - `SO_REUSEADDR` is intentionally not set on Windows because it permits competing binds to an in-use port. `SO_EXCLUSIVEADDRUSE` is set instead; rapid restart after closing the listener works, but binding fails if another socket still owns the port.
 - `tcp_send` returns only success/failure; after a partial send failure, the caller does not learn how many bytes were sent.

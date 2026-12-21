@@ -33,6 +33,12 @@ enum HttpHeaderError {
     InvalidValue
 }
 
+enum SerializeError {
+    Ok,
+    BufferTooSmall,
+    InvalidHeader
+}
+
 struct HttpRequest {
     method: HttpMethod,
     target: u8[..MAX_HTTP_TARGET_LEN],
@@ -134,7 +140,15 @@ fn serialize_response<B>(response: const HttpResponse&, out: B&) -> bool
 fn serialize_response<B>(response: const HttpResponse&, version: HttpVersion, out: B&) -> bool
 fn serialize_response<B>(response: const HttpResponse&, method: HttpMethod, out: B&) -> bool
 fn serialize_response<B>(response: const HttpResponse&, method: HttpMethod, version: HttpVersion, out: B&) -> bool
+
+fn serialize_request_checked<B>(request: const HttpRequest&, out: B&) -> SerializeError
+fn serialize_response_checked<B>(response: const HttpResponse&, out: B&) -> SerializeError
+fn serialize_response_checked<B>(response: const HttpResponse&, version: HttpVersion, out: B&) -> SerializeError
+fn serialize_response_checked<B>(response: const HttpResponse&, method: HttpMethod, out: B&) -> SerializeError
+fn serialize_response_checked<B>(response: const HttpResponse&, method: HttpMethod, version: HttpVersion, out: B&) -> SerializeError
 ```
+
+The checked variants return `SerializeError.InvalidHeader` for invalid headers, `SerializeError.BufferTooSmall` when capacity is insufficient, and `SerializeError.Ok` on success; output remains unchanged on failure. The legacy `bool` overloads return `false` for either failure reason.
 
 Serialization writes wire bytes into a caller-provided limited byte buffer (`u8[..k]` or `u8[..]`). It computes `Content-Length`, uses CRLF delimiters, handles HEAD and bodyless statuses, and returns `false` without truncating or aborting when capacity is insufficient or a header name/value fails validation. Headers are validated before any bytes are written, so invalid headers never reach the output. On failure, output is restored to its original length. See `docs/http-serialization.md` for wire-format rules and examples.
 
@@ -228,7 +242,7 @@ fn main() {
 - Status codes are not range-validated.
 - `HttpHeader[>..]` is a sequential array; direct indexing is not available. Use `get_header`, `has_header`, `remove_header`, or iterate over it.
 - `remove_header` rebuilds the header list using explicit copies because Goose has no array `.remove()` operation.
-- A minimal synchronous Windows TCP transport and single-connection HTTP server exist; see `docs/tcp-transport.md`. No routing, middleware, TLS, HTTP/2, async runtime, or thread pool are implemented.
+- Serialize with `docs/http-serialization.md`; public API classification and cross-module error propagation are in `docs/public-api.md`. Feather also includes a configurable single-connection Windows TCP server and router documented in `docs/tcp-transport.md` and `docs/router.md`. No TLS, HTTP/2, concurrency, async runtime, or thread pool is implemented.
 - No HTTP response parser/deserializer yet.
 - The request parser supports `Content-Length` framing only; `Transfer-Encoding` and chunked encoding are rejected.
 - Obs-fold header continuations are rejected by the parser.

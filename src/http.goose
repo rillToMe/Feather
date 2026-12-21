@@ -29,6 +29,12 @@ enum HttpHeaderError {
     InvalidValue
 }
 
+enum SerializeError {
+    Ok,
+    BufferTooSmall,
+    InvalidHeader
+}
+
 struct HttpRequest {
     method: HttpMethod,
     target: u8[..MAX_HTTP_TARGET_LEN],
@@ -643,6 +649,57 @@ fn serialize_response<B>(
     out: B&
 ) -> bool {
     return http_serialize_response(response, method, version, out);
+}
+
+fn serialize_request_checked<B>(
+    request: const HttpRequest&,
+    out: B&
+) -> SerializeError {
+    if validate_headers(request.headers) != HttpHeaderError.Ok {
+        return SerializeError.InvalidHeader;
+    }
+    if !serialize_request(request, out) {
+        return SerializeError.BufferTooSmall;
+    }
+    return SerializeError.Ok;
+}
+
+fn serialize_response_checked<B>(
+    response: const HttpResponse&,
+    out: B&
+) -> SerializeError {
+    return serialize_response_checked(response, HttpMethod.Get, HttpVersion.Http11, out);
+}
+
+fn serialize_response_checked<B>(
+    response: const HttpResponse&,
+    version: HttpVersion,
+    out: B&
+) -> SerializeError {
+    return serialize_response_checked(response, HttpMethod.Get, version, out);
+}
+
+fn serialize_response_checked<B>(
+    response: const HttpResponse&,
+    method: HttpMethod,
+    out: B&
+) -> SerializeError {
+    return serialize_response_checked(response, method, HttpVersion.Http11, out);
+}
+
+fn serialize_response_checked<B>(
+    response: const HttpResponse&,
+    method: HttpMethod,
+    version: HttpVersion,
+    out: B&
+) -> SerializeError {
+    if validate_response_headers(response) != HttpHeaderError.Ok {
+        return SerializeError.InvalidHeader;
+    }
+    if !serialize_response(response, method, version, out) {
+        return SerializeError.BufferTooSmall;
+    }
+    return SerializeError.Ok;
 }
 
 fn http_parse_result(status: ParseStatus, error: ParseError, consumed: i64) -> ParseResult {

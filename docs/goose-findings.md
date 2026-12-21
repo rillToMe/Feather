@@ -147,6 +147,18 @@ Probes compiled and ran with the installed Goose v2026.6 compiler using CLANG64.
 - Returning a slice rooted in a loop variable; return a slice rooted in a container instead.
 - Generic parameter inference from a return type or empty argument list; pass explicit type arguments such as `new_router<Action, Mw>()`.
 
+## Public API, namespace, and configuration probes (Milestone 6)
+
+Probes compiled and run against the installed Goose v2026.6 compiler:
+
+- `import feather from "../src";` loads the package entry and transitive imports. Declarations from files without a `namespace` are visible unqualified.
+- A package with `namespace helper_ns;` keeps `helper_ns::value()` qualified. Importing the package entry makes that qualified name reachable from the root, but unqualified `value()` fails with `unknown function: value`.
+- `namespace h = helper_ns;` inside the package entry is file-local: the root using `h::value()` fails with `unknown function: h::value`.
+- Goose has no privacy, export list, or re-export syntax. Namespaces change qualification and type identity only; they cannot hide internal declarations from importers.
+- Function-value generic parameters can be forwarded through wrapper generic functions to nested dispatch/server helpers while preserving the tag-dispatcher architecture.
+- Runtime limited arrays compile and run: `var buf: u8[..] = [..cap];` with a runtime `i64` capacity supports `.cap`, `.resize`, slicing, and mutable slices passed to `tcp_recv`. Feather uses this for configurable request and response buffer ceilings.
+- `ServerConfig` validation and IPv4 parsing run in Goose; only the numeric host-order IPv4 value crosses FFI to C for `bind`.
+
 ## Compiler version and verification commands
 
 ```text

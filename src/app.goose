@@ -92,23 +92,52 @@ fn dispatch_request<H, M, HandlerF, MiddlewareF>(
     return outcome;
 }
 
-fn handle_routed_connection<H, M, HandlerF, MiddlewareF>(
+fn handle_routed_connection_config<H, M, HandlerF, MiddlewareF>(
     connection: u64,
     router:     const Router<H, M>&,
+    config:     const ServerConfig&,
     out_error:  i64&
 ) -> bool {
     fn respond(request: HttpRequest&, response: HttpResponse&) {
         dispatch_request(router, request, response, HandlerF, MiddlewareF);
     }
-    return handle_http_connection_with(connection, out_error, respond);
+    return handle_http_connection_config_with(
+        connection,
+        config,
+        out_error,
+        respond,
+    );
 }
 
-fn serve_routed_once<H, M, HandlerF, MiddlewareF>(
+fn handle_routed_connection<H, M, HandlerF, MiddlewareF>(
+    connection: u64,
+    router:     const Router<H, M>&,
+    out_error:  i64&
+) -> bool {
+    let config = default_server_config();
+    return handle_routed_connection_config(
+        connection,
+        router,
+        config,
+        out_error,
+        HandlerF,
+        MiddlewareF,
+    );
+}
+
+fn serve_routed_once_config<H, M, HandlerF, MiddlewareF>(
     listener:  u64,
     router:    const Router<H, M>&,
+    config:    const ServerConfig&,
     out_error: i64&
 ) -> bool {
     out_error = 0;
+
+    let config_error = validate_server_config(config);
+    if config_error != ServerConfigError.Ok {
+        out_error = server_config_error_code(config_error);
+        return false;
+    }
 
     var connection: u64 = 0;
     if !tcp_accept(listener, connection, out_error) {
@@ -118,8 +147,8 @@ fn serve_routed_once<H, M, HandlerF, MiddlewareF>(
     var timeout_error: i64 = 0;
     if !tcp_set_timeouts(
         connection,
-        SERVER_RECV_TIMEOUT_MS,
-        SERVER_SEND_TIMEOUT_MS,
+        config.recv_timeout_ms,
+        config.send_timeout_ms,
         timeout_error,
     ) {
         var close_error: i64 = 0;
@@ -129,9 +158,10 @@ fn serve_routed_once<H, M, HandlerF, MiddlewareF>(
     }
 
     var connection_error: i64 = 0;
-    handle_routed_connection(
+    handle_routed_connection_config(
         connection,
         router,
+        config,
         connection_error,
         HandlerF,
         MiddlewareF,
@@ -140,38 +170,97 @@ fn serve_routed_once<H, M, HandlerF, MiddlewareF>(
     return true;
 }
 
-fn listen<H, M, HandlerF, MiddlewareF>(
-    app:  const Router<H, M>&,
-    port: i32
+fn serve_routed_once<H, M, HandlerF, MiddlewareF>(
+    listener:  u64,
+    router:    const Router<H, M>&,
+    out_error: i64&
 ) -> bool {
+    let config = default_server_config();
+    return serve_routed_once_config(
+        listener,
+        router,
+        config,
+        out_error,
+        HandlerF,
+        MiddlewareF,
+    );
+}
+
+fn listen_config<H, M, HandlerF, MiddlewareF>(
+    app:       const Router<H, M>&,
+    config:    const ServerConfig&,
+    out_error: i64&
+) -> bool {
+    out_error = 0;
+
+    let config_error = validate_server_config(config);
+    if config_error != ServerConfigError.Ok {
+        out_error = server_config_error_code(config_error);
+        return false;
+    }
+
+    var address: u32 = 0;
+    if !parse_ipv4_address(config.bind_address, address) {
+        out_error = SERVER_ERROR_INVALID_BIND_ADDRESS;
+        return false;
+    }
+
     var error: i64 = 0;
     if !tcp_init(error) {
+        out_error = error;
         return false;
     }
 
     var listener: u64 = 0;
     var bound_port: i32 = 0;
-    if !tcp_listen(port, listener, bound_port, error) {
-        tcp_cleanup(error);
+    if !tcp_listen_ipv4(
+        address,
+        config.port,
+        listener,
+        bound_port,
+        error,
+    ) {
+        var listen_error = error;
+        var cleanup_error: i64 = 0;
+        tcp_cleanup(cleanup_error);
+        out_error = listen_error;
         return false;
     }
 
     var ok = true;
-    while true {
+    loop {
         var connection_error: i64 = 0;
-        if !serve_routed_once(
+        if !serve_routed_once_config(
             listener,
             app,
+            config,
             connection_error,
             HandlerF,
             MiddlewareF,
         ) {
             ok = false;
+            out_error = connection_error;
             break;
         }
     }
 
-    tcp_close(listener, error);
-    tcp_cleanup(error);
+    var close_error: i64 = 0;
+    if !tcp_close(listener, close_error) && out_error == 0 {
+        out_error = close_error;
+    }
+    var cleanup_error: i64 = 0;
+    if !tcp_cleanup(cleanup_error) && out_error == 0 {
+        out_error = cleanup_error;
+    }
     return ok;
+}
+
+fn listen<H, M, HandlerF, MiddlewareF>(
+    app:  const Router<H, M>&,
+    port: i32
+) -> bool {
+    var config = default_server_config();
+    config.port = port;
+    var error: i64 = 0;
+    return listen_config(app, config, error, HandlerF, MiddlewareF);
 }

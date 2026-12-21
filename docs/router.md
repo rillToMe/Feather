@@ -157,15 +157,35 @@ fn handle_routed_connection<H, M, HandlerF, MiddlewareF>(
     out_error:  i64&
 ) -> bool
 
+fn handle_routed_connection_config<H, M, HandlerF, MiddlewareF>(
+    connection: u64,
+    router:     const Router<H, M>&,
+    config:     const ServerConfig&,
+    out_error:  i64&
+) -> bool
+
 fn serve_routed_once<H, M, HandlerF, MiddlewareF>(
     listener:  u64,
     router:    const Router<H, M>&,
     out_error: i64&
 ) -> bool
 
+fn serve_routed_once_config<H, M, HandlerF, MiddlewareF>(
+    listener:  u64,
+    router:    const Router<H, M>&,
+    config:    const ServerConfig&,
+    out_error: i64&
+) -> bool
+
 fn listen<H, M, HandlerF, MiddlewareF>(
     app:  const Router<H, M>&,
     port: i32
+) -> bool
+
+fn listen_config<H, M, HandlerF, MiddlewareF>(
+    app:       const Router<H, M>&,
+    config:    const ServerConfig&,
+    out_error: i64&
 ) -> bool
 ```
 
@@ -251,9 +271,9 @@ There is no Express-style runtime `next()` function. Goose can pass compile-time
 
 ## Server integration
 
-`handle_routed_connection` delegates receive, parse, timeout, parse-error response, shutdown, bounded drain, and close behavior to `handle_http_connection_with` in `src/server.goose`. It supplies a response builder that calls `dispatch_request`.
+`handle_routed_connection` delegates receive, parse, timeout, parse-error response, shutdown, bounded drain, and close behavior to `handle_http_connection_with` in `src/server.goose`. The config version uses `ServerConfig` request/response limits through `handle_http_connection_config_with`; defaults preserve the original limits and timeouts. It supplies a response builder that calls `dispatch_request`.
 
-`serve_routed_once` accepts one connection, applies server receive/send timeouts, handles one request, closes the connection exactly once, and returns. It returns `false` only when `accept` fails. `listen` initializes Winsock, binds the port, loops `serve_routed_once`, and closes the listener and cleans up Winsock when accept fails or the loop returns. `listen` has no graceful shutdown or signal handling.
+`serve_routed_once` accepts one connection, applies default server receive/send timeouts, handles one request, closes the connection exactly once, and returns. `serve_routed_once_config` validates `ServerConfig` before accepting, applies configured timeouts, and enforces configured request/response size ceilings. Both return `false` when configuration validation or `accept` fails; connection handling errors are reported through `out_error`. `listen_config` validates config, parses numeric IPv4 bind address, binds with `tcp_listen_ipv4`, loops `serve_routed_once_config`, and closes/cleans up while preserving the first fatal error. `listen` is the default-config compatibility wrapper returning only `bool`. There is no graceful shutdown or signal handling. See `docs/public-api.md` for `ServerConfig` fields and error codes.
 
 ## Usage example
 
@@ -289,11 +309,16 @@ fn main() {
     assert(app.get("/", Handler.Home) == RouterError.Ok);
     assert(app.get("/users/:id", Handler.User) == RouterError.Ok);
     assert(app.use(Middleware.Log) == RouterError.Ok);
-    app.listen(8080, handle, middleware);
+    var config = default_server_config();
+    config.port = 8080;
+    var error: i64 = 0;
+    if !app.listen_config(config, error, handle, middleware) {
+        print("Server error: ", error);
+    }
 }
 ```
 
-`examples/routed_server.goose` is a runnable server with static, parameter, POST, HEAD, and OPTIONS routes plus middleware. It manually initializes the transport so it can print the actual bound port; `app.listen(port, handler, middleware)` is the convenience wrapper.
+`examples/routed_server.goose` is a runnable server with static, parameter, POST, HEAD, and OPTIONS routes plus middleware. `examples/rest_api.goose` demonstrates an in-memory REST API with `ServerConfig`, query parsing, middleware, CRUD routes, and 404/405 behavior.
 
 ## Tests
 
@@ -324,4 +349,4 @@ fn main() {
 - `404`/`405`/`500` framework responses replace prior before-middleware response changes as described above.
 - `listen` blocks forever until accept fails and does not handle OS shutdown signals.
 - Parse errors are handled before routing by the server and use the server's parser error status mapping (`400`, `413`, `414`, `501`, `505`).
-- Response serialization still uses `MAX_HTTP_RESPONSE_LEN`; an oversized response or invalid response header returns `SERVER_ERROR_RESPONSE_TOO_LARGE` from the server path.
+- Response serialization uses `config.max_response_len`, bounded by `MAX_HTTP_RESPONSE_LEN`; oversized responses return `SERVER_ERROR_RESPONSE_TOO_LARGE` and invalid response headers return `SERVER_ERROR_RESPONSE_INVALID`.

@@ -361,6 +361,44 @@ static int test_client_disconnect_during_response(void) {
     return failed;
 }
 
+static int test_listen_ipv4(void) {
+    int64_t error = 0;
+    uint64_t listener = 0;
+    uint64_t client = 0;
+    uint64_t server = 0;
+    int32_t port = 0;
+    int32_t bound_port = 0;
+    int failed = 0;
+
+    if (feather_tcp_listen_ipv4(0x7F000001u, -1, &listener, &bound_port, &error)) {
+        fprintf(stderr, "ipv4 listen accepted invalid port\n");
+        failed = 1;
+    } else if (error != FEATHER_TCP_ERROR_INVALID_PORT || listener != 0 || bound_port != 0) {
+        return failed_send_result("ipv4 invalid port listen", error);
+    }
+
+    if (!feather_tcp_listen_ipv4(0x7F000001u, 0, &listener, &port, &error) || error != 0) {
+        return failed_send_result("ipv4 listen", error);
+    }
+    if (!feather_tcp_connect(port, &client, &error)) {
+        failed = failed_send_result("ipv4 connect", error);
+    }
+    if (!failed && !feather_tcp_accept(listener, &server, &error)) {
+        failed = failed_send_result("ipv4 accept", error);
+    }
+
+    if (server != 0) {
+        feather_tcp_close(server, &error);
+    }
+    if (client != 0) {
+        feather_tcp_close(client, &error);
+    }
+    if (listener != 0) {
+        feather_tcp_close(listener, &error);
+    }
+    return failed;
+}
+
 int main(void) {
     int64_t error = 0;
     int failed = 0;
@@ -378,6 +416,7 @@ int main(void) {
     failed += test_receive_timeout();
     failed += test_send_timeout();
     failed += test_client_disconnect_during_response();
+    failed += test_listen_ipv4();
 
     if (!feather_tcp_cleanup(&error)) {
         fprintf(stderr, "WSACleanup failed: %lld\n", (long long)error);

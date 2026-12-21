@@ -24,7 +24,15 @@ fn serialize_response<B>(
     version: HttpVersion,
     out: B&
 ) -> bool
+
+fn serialize_request_checked<B>(request: const HttpRequest&, out: B&) -> SerializeError
+fn serialize_response_checked<B>(response: const HttpResponse&, out: B&) -> SerializeError
+fn serialize_response_checked<B>(response: const HttpResponse&, version: HttpVersion, out: B&) -> SerializeError
+fn serialize_response_checked<B>(response: const HttpResponse&, method: HttpMethod, out: B&) -> SerializeError
+fn serialize_response_checked<B>(response: const HttpResponse&, method: HttpMethod, version: HttpVersion, out: B&) -> SerializeError
 ```
+
+The `bool` overloads remain compatible and return `true` only for `SerializeError.Ok`. `serialize_*_checked` distinguish `InvalidHeader` from `BufferTooSmall`; see `docs/public-api.md`.
 
 - `serialize_request` uses `request.method`, `request.target`, `request.version`, `request.headers`, and `request.body`.
 - `serialize_response(response, out)` defaults to HTTP/1.1 and a non-HEAD request method.

@@ -29,13 +29,14 @@ static int feather_tcp_is_valid_port(int32_t port, int allow_zero) {
 
 typedef int (WSAAPI *feather_tcp_send_fn)(SOCKET, const char *, int, int);
 
-static void feather_tcp_fill_loopback(
+static void feather_tcp_fill_ipv4(
     struct sockaddr_in *address,
+    uint32_t address_host_order,
     int32_t port
 ) {
     memset(address, 0, sizeof(*address));
     address->sin_family = AF_INET;
-    address->sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    address->sin_addr.s_addr = htonl(address_host_order);
     address->sin_port = htons((u_short)port);
 }
 
@@ -140,7 +141,8 @@ uint8_t feather_tcp_cleanup(int64_t *out_error) {
     return 1;
 }
 
-uint8_t feather_tcp_listen(
+static uint8_t feather_tcp_listen_at(
+    uint32_t address_host_order,
     int32_t port,
     uint64_t *out_handle,
     int32_t *out_port,
@@ -179,7 +181,7 @@ uint8_t feather_tcp_listen(
     }
 
     struct sockaddr_in address;
-    feather_tcp_fill_loopback(&address, port);
+    feather_tcp_fill_ipv4(&address, address_host_order, port);
 
     if (bind(
         listener,
@@ -220,6 +222,37 @@ uint8_t feather_tcp_listen(
     *out_handle = feather_tcp_encode_socket(listener);
     *out_port = (int32_t)ntohs(address.sin_port);
     return 1;
+}
+
+uint8_t feather_tcp_listen(
+    int32_t port,
+    uint64_t *out_handle,
+    int32_t *out_port,
+    int64_t *out_error
+) {
+    return feather_tcp_listen_at(
+        (uint32_t)INADDR_LOOPBACK,
+        port,
+        out_handle,
+        out_port,
+        out_error
+    );
+}
+
+uint8_t feather_tcp_listen_ipv4(
+    uint32_t address_host_order,
+    int32_t port,
+    uint64_t *out_handle,
+    int32_t *out_port,
+    int64_t *out_error
+) {
+    return feather_tcp_listen_at(
+        address_host_order,
+        port,
+        out_handle,
+        out_port,
+        out_error
+    );
 }
 
 uint8_t feather_tcp_accept(
@@ -286,7 +319,7 @@ uint8_t feather_tcp_connect(
     }
 
     struct sockaddr_in address;
-    feather_tcp_fill_loopback(&address, port);
+    feather_tcp_fill_ipv4(&address, (uint32_t)INADDR_LOOPBACK, port);
 
     if (connect(
         connection,

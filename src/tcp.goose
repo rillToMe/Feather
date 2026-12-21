@@ -15,6 +15,13 @@ extern fn tcp_listen(
     out_port:   i32&,
     out_error:  i64&,
 ) -> bool = "feather_tcp_listen";
+extern fn tcp_listen_ipv4(
+    address:    u32,
+    port:       i32,
+    out_handle: u64&,
+    out_port:   i32&,
+    out_error:  i64&,
+) -> bool = "feather_tcp_listen_ipv4";
 extern fn tcp_accept(
     listener:   u64,
     out_handle: u64&,
