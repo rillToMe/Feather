@@ -76,6 +76,48 @@ Evidence came from the installed documentation (`docs/reference.md`, `docs/goose
 - Growing a limited array with `resize(n, fill)` requires the fill value; `resize(n)` without a fill value fails at runtime with `resize growth requires a fill value`.
 - A limited array can be resized to capacity with `resize(MAX, 0)`, sliced mutably as `buffer[start..MAX]`, and passed as a mutable `u8[:]` slice to C, which writes directly into the caller's storage. The array length is unchanged by the C call; the Goose layer tracks received byte counts.
 
+## Routing and middleware capability audit (Milestone 5)
+
+Probes compiled and ran with the installed Goose v2026.6 compiler using CLANG64.
+
+### Function values and callbacks
+
+- Function values are compile-time generic parameters. `fn apply<F>(x: i64) -> i64 { return F(x); }` works when called as `apply(1, inc)` with a named function or `apply(3) { it + 4 }` with a trailing block. Named block parameters (`{ x => ... }`) and multiple block parameters (`{ a, b => ... }`) work.
+- Writing a function value as an ordinary parameter (`fn apply<F>(x: i64, f: F)`) fails with `function value types are compile-time only and cannot be stored`. Function values cannot be stored in variables, struct fields, arrays, or returned:
+  - `let f = inc;` fails with `function values are compile-time only and cannot be stored (§7.6)`.
+  - `struct S { f: fn(i64) -> i64 }`, `var fs: fn(i64) -> i64[2]`, and `fn make() -> fn(i64) -> i64` fail with `function value types are compile-time only and cannot be stored`.
+  - There are no runtime function pointers or closures-as-objects.
+- Blocks and nested functions capture enclosing locals. A block can read and write an enclosing `var`; a nested `fn` can read and write enclosing locals and can be passed as a static function value. A nested function may also capture a generic function-value parameter and a reference parameter; a nested `respond` function captured the router and handler/middleware dispatchers and was passed to a generic server helper.
+- Function values do not escape. Returning a nested function value is rejected by the compiler. Returning the result of calling a nested function (`return get();`) works.
+- Recursive higher-order functions work when marked `recursive fn`: `recursive fn walk<F>(n: i64) -> i64 { ... walk(n - 1, F) }` compiled and ran. Nested recursive functions also work.
+
+### Chaining and multiple function values
+
+- One generic function can receive one function value per unbound generic parameter by passing function values after the regular arguments: `fn run<A, B, H>(...)` called as `run(ctx, mw1, mw2, handler)` works when each value is forwarded to a distinct generic parameter.
+- Passing multiple function values to a single generic parameter fails with `N function value(s) for K unbound generic parameter(s)` or `no matching overload`. A call like `run(3, mw, h)` where `run<G>` forwards to `mw` and `h` fails; the same applies to `A(x, B, H)` inside a generic function.
+- Chaining two middleware functions works with a nested adapter function:
+  `fn tail(c: Ctx&) -> i64 { return B(c, H); }` followed by `A(ctx, tail)`. The verified chain executed before/after code in order (`mw1` before, `mw2` before, handler, `mw2` after, `mw1` after).
+- A middleware written as `fn mw<Next>(ctx: Ctx&) -> i64 { ... let r = Next(ctx); ... }` can call `Next` and run code before and after it. Early return without calling `Next` works. This is compile-time HOF chaining, not a runtime `next()` function.
+
+### Router data and dispatch design
+
+- Generic structs work: `struct Route<H>`, `struct Router<H, M>`, and `struct RouteMatch<H>` compiled and ran. A generic struct with a resizable final field can be returned by value (`new_router<H, M>()`), passed by `const Router<H, M>&`, iterated, and copied with `copy(...)`.
+- Generic parameters that cannot be inferred from arguments require explicit type arguments: `new_router<Action, Mw>()` works; `new_router()` fails with `cannot infer all generic parameters (use explicit <...>)`.
+- `default<H>()` works for a C-like enum and was used to build a no-match `RouteMatch<H>`.
+- A resizable field must be the final field of an ordinary struct. `Router<H, M>` therefore stores `middleware: M[..MAX_MIDDLEWARE]` before `routes: Route<H>[>..]`. Putting `routes` first fails with `resizable field routes of struct Router must be the final field; use root struct for independently stored fields`.
+- UFCS works for router methods (`app.get(...)`, `app.use(...)`, `app.listen(...)`) and method names `get`, `post`, `put`, `patch`, `delete`, `head`, `options`, `use`, and `listen` compile as ordinary functions.
+- Enum tags can be stored in arrays and structs and dispatched with `match` or `if` chains. This is the supported replacement for stored callbacks: `Route<H>` stores a handler tag and `Router<H, M>` stores middleware tags.
+- Handlers can access application state in two verified ways:
+  - The dispatcher or handler is a nested function that captures enclosing locals and mutates them (`state.hits += 1`).
+  - State or a context struct is passed by reference through the dispatcher signature.
+  Stored handler tags carry no closure environment, so the dispatcher is responsible for passing request, params, response, and any state it captures or receives.
+
+### References and lifetimes
+
+- Returning a slice rooted in a `for` loop variable fails: `returning a reference rooted in p, which dies with this function`. Returning a slice rooted in a container via indexed access (`return params.items[i].value;`) or `for &p in ...` works.
+- `RouteParams` with fixed limited arrays copies implicitly. `Route` patterns are stored as owned `u8[]` via `str(pattern)`, so registration does not retain references into caller buffers.
+- `get_route_param` returns a `const u8[:]` rooted in the `RouteParams` container; it is valid while that container is alive and must be copied if retained beyond dispatch.
+
 ## Native C FFI and build
 
 - `extern fn name(args) -> T = "c_symbol";` binds a Goose declaration to a C symbol. The older `extern "symbol" fn ...` form is deprecated. `goose check` typechecks extern declarations without compiling or linking the C.
@@ -100,6 +142,10 @@ Evidence came from the installed documentation (`docs/reference.md`, `docs/goose
 - Returning, passing, or nesting a `root struct` by value.
 - Multiple resizable fields in an ordinary struct.
 - Referencing a resizable field nested after a variable-size field through a reference parameter.
+- Storing function values in variables, struct fields, or arrays, returning them, or declaring `fn(...)` fields/types.
+- Passing more than one function value to a single generic function parameter; use one generic parameter per function value or an enum-tag dispatcher.
+- Returning a slice rooted in a loop variable; return a slice rooted in a container instead.
+- Generic parameter inference from a return type or empty argument list; pass explicit type arguments such as `new_router<Action, Mw>()`.
 
 ## Compiler version and verification commands
 
@@ -110,4 +156,4 @@ goose run <file.goose> --cc <clang64-path>
 goose build <file.goose> --cc <clang64-path>
 ```
 
-All `src/`, `examples/`, and `tests/` Goose files were checked with `goose check`, and examples/tests were run with `goose run` using the CLANG64 compiler. The C transport test was compiled and run with CLANG64.
+All `src/`, `examples/`, and `tests/` Goose files were checked with `goose check`, and examples/tests were run with `goose run` using the CLANG64 compiler. The C transport test was compiled and run with CLANG64. Router and middleware probes were compiled and run in an isolated temporary directory; the resulting tests are in `tests/router_test.goose`.

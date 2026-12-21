@@ -1,6 +1,6 @@
 # Feather
 
-Experimental HTTP framework written primarily in Goose, with a small C Winsock transport backend. Includes validated HTTP/1.1 serialization and a timeout-bounded, single-connection loopback server.
+Experimental HTTP framework written primarily in Goose, with a small C Winsock transport backend. Includes validated HTTP/1.1 serialization, a router and middleware foundation, and a timeout-bounded, single-connection loopback server.
 
 ## Layout
 
@@ -10,6 +10,8 @@ feather/
 │   ├── feather.goose       # package entry point
 │   ├── feather.build       # native transport build sidecar
 │   ├── http.goose          # HTTP primitives, response builder, serialization, parser
+│   ├── router.goose        # route patterns, parameters, matching, middleware types
+│   ├── app.goose           # request dispatch, middleware phases, routed server loop
 │   ├── tcp.goose           # Goose FFI transport declarations
 │   ├── tcp_transport.c     # Winsock socket backend
 │   ├── tcp_transport.h     # C ABI declarations
@@ -21,6 +23,7 @@ feather/
 │   ├── http-parser.md
 │   ├── http-primitives.md
 │   ├── http-serialization.md
+│   ├── router.md
 │   └── tcp-transport.md
 └── README.md
 ```
@@ -43,10 +46,12 @@ goose run tests/http_primitives_test.goose --cc $cc
 goose run tests/http_serialization_test.goose --cc $cc
 goose run tests/http_parser_test.goose --cc $cc
 goose run tests/tcp_transport_test.goose --cc $cc
+goose run tests/router_test.goose --cc $cc
 goose run examples/response_builder.goose --cc $cc
 goose run examples/http_serialization.goose --cc $cc
 goose build examples/tcp_hello_server.goose --cc $cc
-.\examples\tcp_hello_server.exe 8080
+goose build examples/routed_server.goose --cc $cc
+.\examples\routed_server.exe 8080
 ```
 
 C-side transport test (partial send, receive/send timeouts, shutdown, disconnect, repeated init/cleanup):
@@ -57,4 +62,4 @@ C-side transport test (partial send, receive/send timeouts, shutdown, disconnect
 .\tests\tcp_transport_c_test.exe
 ```
 
-See `docs/http-primitives.md` for the HTTP public API, `docs/http-serialization.md` for HTTP/1.1 serialization, `docs/http-parser.md` for HTTP/1.1 request parsing, `docs/tcp-transport.md` for the TCP transport and minimal server, and `docs/goose-findings.md` for verified Goose language/FFI behavior and limitations.
+See `docs/http-primitives.md` for the HTTP public API, `docs/http-serialization.md` for HTTP/1.1 serialization, `docs/http-parser.md` for HTTP/1.1 request parsing, `docs/router.md` for routing and middleware, `docs/tcp-transport.md` for the TCP transport and minimal server, and `docs/goose-findings.md` for verified Goose language/FFI behavior and limitations.

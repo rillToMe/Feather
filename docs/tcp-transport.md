@@ -11,7 +11,7 @@ Minimal Windows TCP transport and single-connection HTTP/1.1 server for Feather.
 - Raw receive, send, half-close, and close operations.
 - Minimal HTTP server that reads one request, parses it with `parse_request`, builds a basic response, serializes it with `serialize_response`, sends it, half-closes, best-effort drains unread request bytes, and closes the connection.
 
-No routing, middleware, TLS, HTTP/2, async runtime, thread pool, keep-alive, or pipelining are implemented.
+This transport and minimal server do not implement routing, middleware, TLS, HTTP/2, async runtime, thread pool, keep-alive, or pipelining. The router and middleware layer is documented in `docs/router.md`; it uses the same connection lifecycle through `handle_http_connection_with`.
 
 ## Files
 
@@ -216,12 +216,20 @@ let MAX_HTTP_DRAIN_LEN = 65536;
 let MAX_HTTP_DRAIN_READS = 8;
 let HTTP_DRAIN_BUFFER_LEN = 8192;
 
+fn write_hello_response(response: HttpResponse&)
 fn build_hello_response() -> HttpResponse
+fn parse_error_status(error: ParseError) -> i32
+fn handle_http_connection_with<RespondF>(
+    connection: u64,
+    out_error: i64&
+) -> bool
 fn handle_http_connection(connection: u64, out_error: i64&) -> bool
 fn serve_http_once(listener: u64, out_error: i64&) -> bool
 ```
 
-### `build_hello_response`
+`handle_http_connection_with` accepts a compile-time response builder callable as `RespondF(request: HttpRequest&, response: HttpResponse&)`. It owns the connection lifecycle (receive, parse, timeout, error response, shutdown, drain, close) and calls `RespondF` only after a valid request parses. The routed server in `docs/router.md` uses this helper; `handle_http_connection` uses it with the fixed hello response.
+
+### `write_hello_response` and `build_hello_response`
 
 Builds the fixed basic response using the existing response API:
 
@@ -291,7 +299,7 @@ TCP reset remains unavoidable in some cases: if the client leaves more unread re
 
 ## Request buffer management
 
-`handle_http_connection` owns one inline `u8[..MAX_HTTP_REQUEST_LEN]` buffer. It is resized to capacity with zero fill, then each receive targets the unused tail slice `input[received..MAX_HTTP_REQUEST_LEN]`. Received bytes are never appended beyond the fixed capacity. `parse_request` reads only `input[..received]`.
+`handle_http_connection_with` (and its wrappers `handle_http_connection` and the routed server handler) owns one inline `u8[..MAX_HTTP_REQUEST_LEN]` buffer. It is resized to capacity with zero fill, then each receive targets the unused tail slice `input[received..MAX_HTTP_REQUEST_LEN]`. Received bytes are never appended beyond the fixed capacity. `parse_request` reads only `input[..received]`.
 
 The parser still enforces its own target and body limits (`MAX_HTTP_TARGET_LEN = 2048`, `MAX_HTTP_BODY_LEN = 8192`). The server buffer limit bounds total request-line plus header plus body bytes.
 
