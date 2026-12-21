@@ -154,7 +154,7 @@ goose run tests/http_serialization_test.goose
 
 ## Known limitations
 
-- No parser/deserializer yet.
+- No response parser/deserializer yet.
 - No header name/value validation; CR/LF or other invalid header bytes are not rejected before serialization.
 - No status code range validation; invalid status values are formatted as-is and receive `Unknown` unless mapped.
 - `Content-Length` is computed from the in-memory body length; no chunked transfer encoding.

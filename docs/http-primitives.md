@@ -123,6 +123,43 @@ fn serialize_response<B>(response: const HttpResponse&, method: HttpMethod, vers
 
 Serialization writes wire bytes into a caller-provided limited byte buffer (`u8[..k]` or `u8[..]`). It computes `Content-Length`, uses CRLF delimiters, handles HEAD and bodyless statuses, and returns `false` without truncating or aborting when capacity is insufficient. On failure, output is restored to its original length. See `docs/http-serialization.md` for wire-format rules and examples.
 
+## HTTP/1.1 request parser
+
+```goose
+enum ParseStatus { Ok, Incomplete, Error }
+
+enum ParseError {
+    NoError,
+    MalformedLineEnding,
+    MalformedRequestLine,
+    UnsupportedMethod,
+    UnsupportedVersion,
+    TargetTooLong,
+    MalformedHeader,
+    InvalidHeaderName,
+    InvalidHeaderValue,
+    MissingHost,
+    DuplicateHost,
+    InvalidHost,
+    InvalidContentLength,
+    ContentLengthOverflow,
+    ConflictingContentLength,
+    BodyTooLarge,
+    UnsupportedTransferEncoding,
+    ConflictingFraming
+}
+
+struct ParseResult {
+    status: ParseStatus,
+    error: ParseError,
+    consumed: i64
+}
+
+fn parse_request(input: const u8[:], request: HttpRequest&) -> ParseResult
+```
+
+`parse_request` parses one HTTP/1.1 or HTTP/1.0 request from a read-only byte slice into an existing `HttpRequest`. It returns `Ok` with the exact byte count consumed, `Incomplete` when more input is required, or `Error` with a specific `ParseError` for malformed, ambiguous, unsupported, or oversized input. It validates CRLF line endings, methods, versions, header names/values, `Host`, `Content-Length`, and rejects `Transfer-Encoding` and `Content-Length` plus `Transfer-Encoding` combinations. Extra bytes after the parsed request are left unconsumed. See `docs/http-parser.md` for full rules and security decisions.
+
 ## Examples
 
 ### Header handling
@@ -171,14 +208,16 @@ fn main() {
 
 ## Known limitations
 
-- Request targets are limited to `MAX_HTTP_TARGET_LEN` bytes and request/response bodies to `MAX_HTTP_BODY_LEN` bytes; exceeding a limited array capacity aborts at runtime.
-- Header names and values are not validated against HTTP token/field rules (for example, CR/LF injection checks are not implemented yet).
+- Request targets are limited to `MAX_HTTP_TARGET_LEN` bytes and request/response bodies to `MAX_HTTP_BODY_LEN` bytes; exceeding a limited array capacity aborts at runtime. The parser checks lengths before appending and returns `TargetTooLong` / `BodyTooLarge` instead.
+- Header names and values passed to the header API or serialization are not validated against HTTP token/field rules; incoming request headers are validated by `parse_request`.
 - Status codes are not range-validated.
 - `HttpHeader[>..]` is a sequential array; direct indexing is not available. Use `get_header`, `has_header`, `remove_header`, or iterate over it.
 - `remove_header` rebuilds the header list using explicit copies because Goose has no array `.remove()` operation.
 - No TCP server, routing, or middleware is implemented yet.
-- No HTTP parser/deserializer yet.
-- Header names/values are not validated before serialization; CR/LF injection is not rejected.
+- No HTTP response parser/deserializer yet.
+- The request parser supports `Content-Length` framing only; `Transfer-Encoding` and chunked encoding are rejected.
+- Obs-fold header continuations are rejected by the parser.
+- Header names/values are not validated before serialization; CR/LF injection is not rejected on output.
 - Serialization output capacity is chosen by the caller and must be a limited byte array (`u8[..k]` or `u8[..]`).
 
 ## Running checks and tests
@@ -187,6 +226,7 @@ fn main() {
 goose check src/feather.goose
 goose run tests/http_primitives_test.goose
 goose run tests/http_serialization_test.goose
+goose run tests/http_parser_test.goose
 ```
 
 All example programs under `examples/` can also be run with `goose run <file>`.

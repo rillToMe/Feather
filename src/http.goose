@@ -37,6 +37,73 @@ struct HttpResponse {
     headers: HttpHeader[>..]
 }
 
+enum ParseStatus {
+    Ok,
+    Incomplete,
+    Error
+}
+
+enum ParseError {
+    NoError,
+    MalformedLineEnding,
+    MalformedRequestLine,
+    UnsupportedMethod,
+    UnsupportedVersion,
+    TargetTooLong,
+    MalformedHeader,
+    InvalidHeaderName,
+    InvalidHeaderValue,
+    MissingHost,
+    DuplicateHost,
+    InvalidHost,
+    InvalidContentLength,
+    ContentLengthOverflow,
+    ConflictingContentLength,
+    BodyTooLarge,
+    UnsupportedTransferEncoding,
+    ConflictingFraming
+}
+
+struct ParseResult {
+    status: ParseStatus,
+    error: ParseError,
+    consumed: i64
+}
+
+enum HttpLineStatus {
+    Ok,
+    Incomplete,
+    Malformed
+}
+
+struct HttpLineScan {
+    status: HttpLineStatus,
+    line_end: i64,
+    next: i64
+}
+
+struct HttpMethodParse {
+    status: ParseStatus,
+    error: ParseError,
+    method: HttpMethod
+}
+
+struct HttpRequestLineParse {
+    status: ParseStatus,
+    error: ParseError,
+    method: HttpMethod,
+    version: HttpVersion,
+    target_start: i64,
+    target_end: i64,
+    next: i64
+}
+
+struct HttpContentLengthParse {
+    status: ParseStatus,
+    error: ParseError,
+    value: i64
+}
+
 fn is_informational_status(status: i32) -> bool {
     status >= 100 && status < 200
 }
@@ -498,4 +565,468 @@ fn serialize_response<B>(
     out: B&
 ) -> bool {
     return http_serialize_response(response, method, version, out);
+}
+
+fn http_parse_result(status: ParseStatus, error: ParseError, consumed: i64) -> ParseResult {
+    return ParseResult {
+        status: status,
+        error: error,
+        consumed: consumed
+    };
+}
+
+fn http_parse_ok(consumed: i64) -> ParseResult {
+    return http_parse_result(ParseStatus.Ok, ParseError.NoError, consumed);
+}
+
+fn http_parse_incomplete() -> ParseResult {
+    return http_parse_result(ParseStatus.Incomplete, ParseError.NoError, 0);
+}
+
+fn http_parse_error(error: ParseError) -> ParseResult {
+    return http_parse_result(ParseStatus.Error, error, 0);
+}
+
+fn http_is_ows(c: u8) -> bool {
+    return c == 32 || c == 9;
+}
+
+fn http_is_token_char(c: u8) -> bool {
+    if c >= 48 && c <= 57 {
+        return true;
+    }
+    if c >= 65 && c <= 90 {
+        return true;
+    }
+    if c >= 97 && c <= 122 {
+        return true;
+    }
+    if c == 33 || c == 35 || c == 36 || c == 37 || c == 38 || c == 39 {
+        return true;
+    }
+    if c == 42 || c == 43 || c == 45 || c == 46 || c == 94 || c == 95 || c == 96 {
+        return true;
+    }
+    if c == 123 || c == 124 || c == 125 || c == 126 {
+        return true;
+    }
+    return false;
+}
+
+fn http_is_valid_value_byte(c: u8) -> bool {
+    if c == 9 {
+        return true;
+    }
+    if c >= 32 && c <= 126 {
+        return true;
+    }
+    return c >= 128;
+}
+
+fn http_scan_line(input: const u8[:], start: i64) -> HttpLineScan {
+    var i = start;
+    while i < input.len {
+        let c = input[i];
+        if c == 13 {
+            if i + 1 >= input.len {
+                return HttpLineScan {
+                    status: HttpLineStatus.Incomplete,
+                    line_end: 0,
+                    next: 0
+                };
+            }
+            if input[i + 1] == 10 {
+                return HttpLineScan {
+                    status: HttpLineStatus.Ok,
+                    line_end: i,
+                    next: i + 2
+                };
+            }
+            return HttpLineScan {
+                status: HttpLineStatus.Malformed,
+                line_end: 0,
+                next: 0
+            };
+        }
+        if c == 10 {
+            return HttpLineScan {
+                status: HttpLineStatus.Malformed,
+                line_end: 0,
+                next: 0
+            };
+        }
+        i += 1;
+    }
+    return HttpLineScan {
+        status: HttpLineStatus.Incomplete,
+        line_end: 0,
+        next: 0
+    };
+}
+
+fn http_method_parse_error(error: ParseError) -> HttpMethodParse {
+    return HttpMethodParse {
+        status: ParseStatus.Error,
+        error: error,
+        method: HttpMethod.Get
+    };
+}
+
+fn http_method_parse_ok(method: HttpMethod) -> HttpMethodParse {
+    return HttpMethodParse {
+        status: ParseStatus.Ok,
+        error: ParseError.NoError,
+        method: method
+    };
+}
+
+fn http_parse_method(token: const u8[:]) -> HttpMethodParse {
+    if token.len == 0 {
+        return http_method_parse_error(ParseError.MalformedRequestLine);
+    }
+
+    var i = 0;
+    while i < token.len {
+        if !http_is_token_char(token[i]) {
+            return http_method_parse_error(ParseError.MalformedRequestLine);
+        }
+        i += 1;
+    }
+
+    if token == "GET" {
+        return http_method_parse_ok(HttpMethod.Get);
+    }
+    if token == "HEAD" {
+        return http_method_parse_ok(HttpMethod.Head);
+    }
+    if token == "POST" {
+        return http_method_parse_ok(HttpMethod.Post);
+    }
+    if token == "PUT" {
+        return http_method_parse_ok(HttpMethod.Put);
+    }
+    if token == "DELETE" {
+        return http_method_parse_ok(HttpMethod.Delete);
+    }
+    if token == "CONNECT" {
+        return http_method_parse_ok(HttpMethod.Connect);
+    }
+    if token == "OPTIONS" {
+        return http_method_parse_ok(HttpMethod.Options);
+    }
+    if token == "TRACE" {
+        return http_method_parse_ok(HttpMethod.Trace);
+    }
+    if token == "PATCH" {
+        return http_method_parse_ok(HttpMethod.Patch);
+    }
+    return http_method_parse_error(ParseError.UnsupportedMethod);
+}
+
+fn http_request_line_error(error: ParseError) -> HttpRequestLineParse {
+    return HttpRequestLineParse {
+        status: ParseStatus.Error,
+        error: error,
+        method: HttpMethod.Get,
+        version: HttpVersion.Http11,
+        target_start: 0,
+        target_end: 0,
+        next: 0
+    };
+}
+
+fn http_request_line_incomplete() -> HttpRequestLineParse {
+    return HttpRequestLineParse {
+        status: ParseStatus.Incomplete,
+        error: ParseError.NoError,
+        method: HttpMethod.Get,
+        version: HttpVersion.Http11,
+        target_start: 0,
+        target_end: 0,
+        next: 0
+    };
+}
+
+fn http_parse_request_line(input: const u8[:]) -> HttpRequestLineParse {
+    let scan = http_scan_line(input, 0);
+    if scan.status == HttpLineStatus.Incomplete {
+        return http_request_line_incomplete();
+    }
+    if scan.status == HttpLineStatus.Malformed {
+        return http_request_line_error(ParseError.MalformedLineEnding);
+    }
+
+    let line_end = scan.line_end;
+    if line_end == 0 {
+        return http_request_line_error(ParseError.MalformedRequestLine);
+    }
+
+    var first = -1;
+    var second = -1;
+    var third = -1;
+    var i = 0;
+    while i < line_end {
+        if input[i] == 32 {
+            if first < 0 {
+                first = i;
+            } else if second < 0 {
+                second = i;
+            } else if third < 0 {
+                third = i;
+            }
+        }
+        i += 1;
+    }
+
+    if first <= 0 {
+        return http_request_line_error(ParseError.MalformedRequestLine);
+    }
+    if second <= first + 1 {
+        return http_request_line_error(ParseError.MalformedRequestLine);
+    }
+    if third >= 0 {
+        return http_request_line_error(ParseError.MalformedRequestLine);
+    }
+
+    let method_token = input[0..first];
+    let method_parse = http_parse_method(method_token);
+    if method_parse.status != ParseStatus.Ok {
+        return http_request_line_error(method_parse.error);
+    }
+
+    let target_start = first + 1;
+    let target_end = second;
+    let target_len = target_end - target_start;
+    if target_len > MAX_HTTP_TARGET_LEN {
+        return http_request_line_error(ParseError.TargetTooLong);
+    }
+
+    var ti = target_start;
+    while ti < target_end {
+        let c = input[ti];
+        if c < 33 || c > 126 {
+            return http_request_line_error(ParseError.MalformedRequestLine);
+        }
+        ti += 1;
+    }
+
+    let version_start = second + 1;
+    if version_start >= line_end {
+        return http_request_line_error(ParseError.MalformedRequestLine);
+    }
+
+    let version_token = input[version_start..line_end];
+    var version = HttpVersion.Http11;
+    if version_token == "HTTP/1.1" {
+        version = HttpVersion.Http11;
+    } else if version_token == "HTTP/1.0" {
+        version = HttpVersion.Http10;
+    } else {
+        return http_request_line_error(ParseError.UnsupportedVersion);
+    }
+
+    return HttpRequestLineParse {
+        status: ParseStatus.Ok,
+        error: ParseError.NoError,
+        method: method_parse.method,
+        version: version,
+        target_start: target_start,
+        target_end: target_end,
+        next: scan.next
+    };
+}
+
+fn http_parse_content_length(value: const u8[:]) -> HttpContentLengthParse {
+    if value.len == 0 {
+        return HttpContentLengthParse {
+            status: ParseStatus.Error,
+            error: ParseError.InvalidContentLength,
+            value: 0
+        };
+    }
+
+    var result: i64 = 0;
+    var i = 0;
+    while i < value.len {
+        let c = value[i];
+        if c < 48 || c > 57 {
+            return HttpContentLengthParse {
+                status: ParseStatus.Error,
+                error: ParseError.InvalidContentLength,
+                value: 0
+            };
+        }
+
+        let digit = (c - 48) as i64;
+        if result > 922337203685477580 || (result == 922337203685477580 && digit > 7) {
+            return HttpContentLengthParse {
+                status: ParseStatus.Error,
+                error: ParseError.ContentLengthOverflow,
+                value: 0
+            };
+        }
+
+        result = result * 10 + digit;
+        i += 1;
+    }
+
+    return HttpContentLengthParse {
+        status: ParseStatus.Ok,
+        error: ParseError.NoError,
+        value: result
+    };
+}
+
+fn parse_request(input: const u8[:], request: HttpRequest&) -> ParseResult {
+    let line = http_parse_request_line(input);
+    if line.status != ParseStatus.Ok {
+        return http_parse_result(line.status, line.error, 0);
+    }
+
+    let target_len = line.target_end - line.target_start;
+    if target_len > MAX_HTTP_TARGET_LEN {
+        return http_parse_error(ParseError.TargetTooLong);
+    }
+
+    var parsed = HttpRequest {
+        method: line.method,
+        target: "",
+        version: line.version,
+        body: "",
+        headers: []
+    };
+    parsed.target.append(input[line.target_start..line.target_end]);
+
+    var pos = line.next;
+    var content_length: i64 = 0;
+    var have_content_length = false;
+    var have_transfer_encoding = false;
+    var host_count = 0;
+    var done = false;
+
+    while !done {
+        let scan = http_scan_line(input, pos);
+        if scan.status == HttpLineStatus.Incomplete {
+            return http_parse_incomplete();
+        }
+        if scan.status == HttpLineStatus.Malformed {
+            return http_parse_error(ParseError.MalformedLineEnding);
+        }
+
+        let line_end = scan.line_end;
+        if line_end == pos {
+            pos = scan.next;
+            done = true;
+            continue;
+        }
+
+        var colon = -1;
+        var i = pos;
+        while i < line_end && colon < 0 {
+            if input[i] == 58 {
+                colon = i;
+            }
+            i += 1;
+        }
+
+        if colon < 0 {
+            return http_parse_error(ParseError.MalformedHeader);
+        }
+        if input[pos] == 32 || input[pos] == 9 {
+            return http_parse_error(ParseError.MalformedHeader);
+        }
+
+        let name_start = pos;
+        let name_end = colon;
+        if name_end == name_start {
+            return http_parse_error(ParseError.InvalidHeaderName);
+        }
+
+        var ni = name_start;
+        while ni < name_end {
+            if !http_is_token_char(input[ni]) {
+                return http_parse_error(ParseError.InvalidHeaderName);
+            }
+            ni += 1;
+        }
+
+        var value_start = colon + 1;
+        while value_start < line_end && http_is_ows(input[value_start]) {
+            value_start += 1;
+        }
+
+        var value_end = line_end;
+        while value_end > value_start && http_is_ows(input[value_end - 1]) {
+            value_end -= 1;
+        }
+
+        var vi = value_start;
+        while vi < value_end {
+            if !http_is_valid_value_byte(input[vi]) {
+                return http_parse_error(ParseError.InvalidHeaderValue);
+            }
+            vi += 1;
+        }
+
+        let name = input[name_start..name_end];
+        let value = input[value_start..value_end];
+
+        if header_name_equals(name, "Content-Length") {
+            let cl = http_parse_content_length(value);
+            if cl.status != ParseStatus.Ok {
+                return http_parse_result(cl.status, cl.error, 0);
+            }
+            if have_content_length {
+                if cl.value != content_length {
+                    return http_parse_error(ParseError.ConflictingContentLength);
+                }
+            } else {
+                content_length = cl.value;
+                have_content_length = true;
+            }
+            if cl.value > MAX_HTTP_BODY_LEN {
+                return http_parse_error(ParseError.BodyTooLarge);
+            }
+        } else if header_name_equals(name, "Transfer-Encoding") {
+            have_transfer_encoding = true;
+        } else if header_name_equals(name, "Host") {
+            if value.len == 0 {
+                return http_parse_error(ParseError.InvalidHost);
+            }
+            host_count += 1;
+            if host_count > 1 {
+                return http_parse_error(ParseError.DuplicateHost);
+            }
+        }
+
+        add_header(parsed.headers, name, value);
+        pos = scan.next;
+    }
+
+    if have_transfer_encoding && have_content_length {
+        return http_parse_error(ParseError.ConflictingFraming);
+    }
+    if have_transfer_encoding {
+        return http_parse_error(ParseError.UnsupportedTransferEncoding);
+    }
+    if line.version == HttpVersion.Http11 && host_count == 0 {
+        return http_parse_error(ParseError.MissingHost);
+    }
+
+    if content_length > MAX_HTTP_BODY_LEN || content_length > parsed.body.cap {
+        return http_parse_error(ParseError.BodyTooLarge);
+    }
+
+    let available = input.len - pos;
+    if available < content_length {
+        return http_parse_incomplete();
+    }
+
+    let body_end = pos + content_length;
+    if content_length > 0 {
+        parsed.body.append(input[pos..body_end]);
+    }
+
+    request = copy(parsed);
+    return http_parse_ok(body_end);
 }

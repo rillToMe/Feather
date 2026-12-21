@@ -19,7 +19,12 @@ Evidence came from the installed documentation (`docs/reference.md`, `docs/goose
 - Generic functions can use `out.cap`, `out.len`, `out.append(...)`, and `out.resize(...)`. `.cap` is only available on limited arrays, so a generic function that uses `out.cap` instantiates for `u8[..k]` and `u8[..]` but not for grow-only `u8[>..]`.
 - Function overloading by parameter count and parameter types works, including multiple generic `serialize_response` overloads with `HttpMethod` and `HttpVersion` parameters.
 - A function can return a struct with a fixed-size prefix and a resizable final field; `make_get_request() -> HttpRequest` worked.
-- `const T&` parameters can read structs containing resizable fields without copying.
+- `const T&` parameters can read structs containing resizable fields without copying. Whole-value assignment through a reference works for such structs (`request = copy(parsed)`), which lets the parser build a local `HttpRequest` and publish it only on success.
+- `const u8[:]` slices support indexing (`input[i]`), range slicing (`input[a..b]`), and open-ended slicing (`input[a..]`). Slices taken from an input slice work as `const u8[:]` arguments and can be appended into limited byte arrays.
+- C-like enums with many variants compile and compare with `==` / `!=`; structs containing only scalars and C-like enums return by value and copy implicitly.
+- `i64` maximum literal `9223372036854775807` is accepted and usable in arithmetic overflow guards.
+- `while` loops support `continue`, `&&` short-circuit conditions, and early `return`.
+- `for i in NAME` works where `NAME` is a top-level integer constant.
 - Top-level `let NAME = value;` constants can be used as compile-time array capacities (`u8[..MAX_HTTP_BODY_LEN]`).
 
 ### Array family
