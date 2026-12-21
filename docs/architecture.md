@@ -2,9 +2,9 @@
 
 ## Scope
 
-Feather is a sequential, single-connection HTTP/1.1 framework written primarily in Goose with a small C Winsock transport. It intentionally has no concurrency, keep-alive, pipelining, TLS, HTTP/2, POSIX backend, async runtime, or thread pool.
+Feather is a sequential, single-connection HTTP/1.1 framework written primarily in Goose with a small C Winsock transport. It intentionally has no concurrency, keep-alive, pipelining, TLS, HTTP/2, POSIX backend, async runtime, or thread pool. A request deadline bounds the complete request-reading process, and each response closes its connection.
 
-Verified toolchain for Milestone 6:
+Verified toolchain for the current server hardening baseline:
 
 ```text
 goose v2026.6 (runtime 7dae532b125a)
@@ -73,9 +73,9 @@ Framework-generated `404`, `405`, automatic `OPTIONS`, and `500` responses repla
 
 `src/server.goose` owns:
 
-- `ServerConfig` defaults and validation.
+- `ServerConfig` defaults and validation, including the total request deadline.
 - Runtime-sized bounded request buffer and response serialization buffer.
-- Request receive/parse loop and per-connection timeout application.
+- Request receive/parse loop, per-connection socket timeout application, and absolute request deadline checks.
 - Parse-error to HTTP status mapping (`400`, `413`, `414`, `501`, `505`).
 - Serialization failure mapping (`-5` too large, `-7` invalid response header).
 - Bounded best-effort drain, send-side shutdown, and exactly-one close.
@@ -83,13 +83,21 @@ Framework-generated `404`, `405`, automatic `OPTIONS`, and `500` responses repla
 
 `src/app.goose` layers routing over the same connection lifecycle in `handle_http_connection_config_with`. `listen_config` validates configuration, parses numeric IPv4 bind address, initializes Winsock, listens, loops on `serve_routed_once_config`, then closes listener and cleans Winsock. `listen(port, ...)` is a compatibility convenience wrapper using default config.
 
-`ServerConfig` can configure bind address, port, receive/send timeout, max request size, and max response size. All six settings are honored by the server path:
+`ServerConfig` can configure bind address, port, receive/send timeouts, total request deadline, max request size, and max response size. All seven settings are honored by the server path:
 
 - Bind address is parsed as canonical numeric IPv4 and passed to C as host-order `u32`; C converts to network order for `bind`.
-- Port, timeout, and limits are validated by Goose before any socket work.
+- Port, timeouts, deadline, and limits are validated by Goose before any socket work. Negative timeout or deadline values are rejected; zero disables the corresponding timeout or deadline.
 - Request buffer uses Goose runtime limited array `u8[..] = [..max_request_len]`.
 - Response buffer uses runtime capacity and `serialize_response_checked`, so small limits return `SERVER_ERROR_RESPONSE_TOO_LARGE` rather than truncating.
-- Timeouts are set on accepted connections via Winsock. No accept timeout exists.
+- Per-operation timeouts are set on accepted connections via Winsock `SO_RCVTIMEO`/`SO_SNDTIMEO`. No accept timeout exists.
+
+### Request deadline and cleanup
+
+`handle_http_connection_config_with` validates the config, applies per-operation socket timeouts, then starts one absolute monotonic request deadline (`tcp_now_ms()` uses `GetTickCount64`) when `config.request_timeout_ms > 0`. Invalid config or timeout-setup failure closes the accepted connection once and returns before the receive loop. The deadline covers only request reception: request line, headers, and body across all receives up to parse completion, limit detection, timeout, or disconnect. It does not cover waiting in `accept`, handler or middleware execution, response serialization, send, drain, or close.
+
+Each receive waits at most until the earlier of the request deadline and a fresh per-receive deadline `now + config.recv_timeout_ms` (when receive timeout is enabled). `tcp_recv_until` performs the bounded wait with Winsock `select` and then `recv`, so progress on an incomplete request does not reset the total deadline. When the absolute deadline expires, receive returns `-1` with `WSAETIMEDOUT` (`TCP_ERROR_TIMEOUT == 10060`), even if data is already buffered.
+
+Every path after config validation and timeout setup reaches `finish_http_connection` exactly once. It calls `tcp_shutdown_send`. If unread request bytes remain (`needs_drain`), shutdown succeeded, and setting the drain timeout (`SERVER_DRAIN_TIMEOUT_MS`, 100 ms) succeeded, it drains at most `MAX_HTTP_DRAIN_LEN` (64 KiB) or `MAX_HTTP_DRAIN_READS` (8) reads. It then closes the connection exactly once. Shutdown and drain-setup errors are not surfaced, preserving earlier `out_error` semantics; a close error is stored only when no earlier error exists. Timeout and early-disconnect paths never attempt a response. Parse-error, over-limit, and extra-byte paths use drain before close after sending their response.
 
 C code remains limited to socket lifecycle and data movement. It has no HTTP parsing, routing, middleware, or allocations.
 
@@ -108,14 +116,22 @@ C code remains limited to socket lifecycle and data movement. It has no HTTP par
 - Serializers have compatibility `bool` wrappers and checked `SerializeError` variants; server uses checked variants to distinguish invalid headers from buffer limits.
 - Router registration returns `RouterError`; match returns a status and computed `Allow`; dispatch returns `RouteOutcome`.
 - TCP uses `i64` output codes preserving Winsock values plus negative validation constants.
-- Server startup via `listen_config` exposes config codes and preserves transport init/listen/accept/close/cleanup errors. Legacy `listen` only exposes `bool`.
+- Server startup via `listen_config` exposes config codes and preserves transport init/listen/accept/close/cleanup errors; negative `request_timeout_ms` returns `SERVER_ERROR_INVALID_REQUEST_TIMEOUT` (`-13`). Legacy `listen` only exposes `bool`.
+- Request deadline expiry or receive timeout sets `out_error` to `TCP_ERROR_TIMEOUT` (`10060`), sends no response, and closes the connection once. `serve_*_once_config` still returns `true` because the connection was accepted and closed; `listen_config` continues serving later connections. Handler/middleware and response send are not bounded by the request deadline.
 - `listen` loops across per-connection errors by design; use `serve_routed_once_config` or `serve_http_once_config` when the caller needs per-connection error codes.
 
 ## Security and resource limits
 
 - Loopback default bind; configurable numeric IPv4 is explicit.
 - `SO_EXCLUSIVEADDRUSE` prevents competing binds on Windows.
-- Fixed stack ceilings for request/response (`16384` bytes), body (`8192`), target (`2048`), route params (`8`), query params (`32`), middleware (`16`).
+- One absolute request deadline (`request_timeout_ms`, default 5000 ms) covers request line, headers, and body across all receives; progress does not extend it. Effective receive wait is also bounded by `recv_timeout_ms` when non-zero. Setting either timeout to `0` disables that bound; setting both to `0` makes receive blocking.
+- Fixed stack ceilings for request/response (`16384` bytes), body (`8192`), target (`2048`), route params (`8`), query params (`32`), middleware (`16`). Header count and each header's size are bounded indirectly by the total request buffer limit.
 - Parser rejects ambiguous framing, invalid headers, malformed line endings, and oversized requests before response generation.
 - Serializer validates headers before writing and leaves output unchanged on failure.
 - No dynamic C allocation; handles are opaque nonzero tokens closed once.
+
+## Verified behavior and unverified edges
+
+Tests cover deadline expiry for silent, incomplete request-line, incomplete-header, incomplete-body, trickling, and disconnecting clients; recovery of the next request; exact and over-limit request/response boundaries; header count/size behavior within the request budget; serializer failures with zero response bytes; shutdown/drain/close cleanup; and repeated Winsock init/cleanup. Only the listed Goose version, CLANG64 compiler, and Windows Winsock2 on loopback are tested.
+
+Unverified or absent: POSIX and other Winsock versions; accept timeouts and signal-driven shutdown; total handler/middleware runtime or aggregate response-send duration (only per-call socket send timeouts apply); deterministic OS injection of `WSAEINTR` or mid-write network failure on the server path (failed-send and peer-reset paths are covered by C transport tests).

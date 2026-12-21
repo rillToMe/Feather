@@ -458,6 +458,24 @@ fn test_all_methods() {
     assert(request.method == HttpMethod.Patch);
 }
 
+fn test_header_count_within_server_budget() {
+    var input: u8[>..] = [];
+    input.append("GET /many HTTP/1.1\r\nHost: localhost\r\n");
+    for i in 128 {
+        input.append("X-Repeat: 0123456789abcdef0123456789abcdef\r\n");
+    }
+    input.append("\r\n");
+    assert(input.len > 4096);
+
+    var request = empty_request();
+    let result = parse_request(input, request);
+    assert(result.status == ParseStatus.Ok);
+    assert(result.consumed == input.len);
+    assert(request.headers.len == 129);
+    assert(get_header(request.headers, "X-Repeat") == "0123456789abcdef0123456789abcdef");
+    assert(get_header(request.headers, "Host") == "localhost");
+}
+
 fn main() {
     test_basic_get();
     test_http_10();
@@ -485,6 +503,7 @@ fn main() {
     test_incomplete_headers();
     test_incomplete_body();
     test_extra_bytes_after_request();
+    test_header_count_within_server_budget();
     test_all_methods();
     print("All HTTP parser tests passed");
 }

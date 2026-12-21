@@ -54,10 +54,17 @@ uint8_t feather_tcp_set_timeouts(
     int32_t send_timeout_ms,
     int64_t *out_error
 );
+int64_t feather_tcp_now_ms(void);
 uint8_t feather_tcp_shutdown_send(uint64_t handle, int64_t *out_error);
 int64_t feather_tcp_recv(
     uint64_t connection,
     feather_tcp_slice_u8 buffer,
+    int64_t *out_error
+);
+int64_t feather_tcp_recv_until(
+    uint64_t connection,
+    feather_tcp_slice_u8 buffer,
+    int64_t deadline_ms,
     int64_t *out_error
 );
 uint8_t feather_tcp_send(

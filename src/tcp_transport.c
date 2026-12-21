@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include <string.h>
 #include <winsock2.h>
+#include <windows.h>
 
 static uint64_t feather_tcp_encode_socket(SOCKET socket_handle) {
     return (uint64_t)(uintptr_t)socket_handle + 1u;
@@ -375,6 +376,10 @@ uint8_t feather_tcp_set_timeouts(
     );
 }
 
+int64_t feather_tcp_now_ms(void) {
+    return (int64_t)GetTickCount64();
+}
+
 uint8_t feather_tcp_shutdown_send(uint64_t handle, int64_t *out_error) {
     if (out_error == NULL) {
         return 0;
@@ -426,6 +431,86 @@ int64_t feather_tcp_recv(
         if (received == SOCKET_ERROR) {
             int error_code = WSAGetLastError();
             if (error_code == WSAEINTR) {
+                continue;
+            }
+            *out_error = (int64_t)error_code;
+            return -1;
+        }
+        return (int64_t)received;
+    }
+}
+
+static uint8_t feather_tcp_wait_readable(
+    SOCKET socket_handle,
+    int64_t deadline_ms,
+    int64_t *out_error
+) {
+    for (;;) {
+        int64_t now = (int64_t)GetTickCount64();
+        if (now >= deadline_ms) {
+            *out_error = WSAETIMEDOUT;
+            return 0;
+        }
+
+        int64_t remaining_ms = deadline_ms - now;
+        struct timeval timeout;
+        timeout.tv_sec = (long)(remaining_ms / 1000);
+        timeout.tv_usec = (long)((remaining_ms % 1000) * 1000);
+
+        fd_set readfds;
+        FD_ZERO(&readfds);
+        FD_SET(socket_handle, &readfds);
+
+        int selected = select(0, &readfds, NULL, NULL, &timeout);
+        if (selected > 0) {
+            return 1;
+        }
+        if (selected == 0) {
+            if ((int64_t)GetTickCount64() >= deadline_ms) {
+                *out_error = WSAETIMEDOUT;
+                return 0;
+            }
+            continue;
+        }
+        int error_code = WSAGetLastError();
+        if (error_code == WSAEINTR) {
+            continue;
+        }
+        *out_error = (int64_t)error_code;
+        return 0;
+    }
+}
+
+int64_t feather_tcp_recv_until(
+    uint64_t connection_handle,
+    feather_tcp_slice_u8 buffer,
+    int64_t deadline_ms,
+    int64_t *out_error
+) {
+    if (out_error == NULL) {
+        return -1;
+    }
+    *out_error = FEATHER_TCP_ERROR_NONE;
+
+    if (connection_handle == 0) {
+        *out_error = FEATHER_TCP_ERROR_INVALID_HANDLE;
+        return -1;
+    }
+    if (buffer.len <= 0 || buffer.data == NULL) {
+        *out_error = FEATHER_TCP_ERROR_INVALID_ARGUMENT;
+        return -1;
+    }
+
+    SOCKET connection = feather_tcp_decode_handle(connection_handle);
+    int chunk = buffer.len > INT_MAX ? INT_MAX : (int)buffer.len;
+    for (;;) {
+        if (!feather_tcp_wait_readable(connection, deadline_ms, out_error)) {
+            return -1;
+        }
+        int received = recv(connection, (char *)buffer.data, chunk, 0);
+        if (received == SOCKET_ERROR) {
+            int error_code = WSAGetLastError();
+            if (error_code == WSAEINTR || error_code == WSAEWOULDBLOCK) {
                 continue;
             }
             *out_error = (int64_t)error_code;

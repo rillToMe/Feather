@@ -187,6 +187,7 @@ let MAX_HTTP_RESPONSE_LEN = 16384;
 let MAX_SERVER_BIND_ADDRESS_LEN = 15;
 let SERVER_RECV_TIMEOUT_MS = 5000;
 let SERVER_SEND_TIMEOUT_MS = 5000;
+let SERVER_REQUEST_TIMEOUT_MS = 5000;
 let SERVER_ERROR_RESPONSE_TOO_LARGE = -5;
 let SERVER_ERROR_RESPONSE_INVALID = -7;
 let SERVER_ERROR_INVALID_BIND_ADDRESS = -8;
@@ -194,10 +195,11 @@ let SERVER_ERROR_INVALID_PORT = -9;
 let SERVER_ERROR_INVALID_TIMEOUT = -10;
 let SERVER_ERROR_INVALID_REQUEST_LIMIT = -11;
 let SERVER_ERROR_INVALID_RESPONSE_LIMIT = -12;
+let SERVER_ERROR_INVALID_REQUEST_TIMEOUT = -13;
 
 enum ServerConfigError {
     Ok, InvalidBindAddress, InvalidPort, InvalidTimeout,
-    InvalidRequestLimit, InvalidResponseLimit
+    InvalidRequestLimit, InvalidResponseLimit, InvalidRequestTimeout
 }
 
 struct ServerConfig {
@@ -205,6 +207,7 @@ struct ServerConfig {
     port: i32,
     recv_timeout_ms: i32,
     send_timeout_ms: i32,
+    request_timeout_ms: i32 = SERVER_REQUEST_TIMEOUT_MS,
     max_request_len: i64,
     max_response_len: i64,
 }
@@ -236,12 +239,17 @@ fn serve_http_once_config(listener: u64, config: const ServerConfig&, out_error:
 | --- | --- | --- |
 | `bind_address` | `"127.0.0.1"` | Canonical numeric IPv4 dotted decimal, 0-255 per octet, no leading zeros, 1-15 bytes. No DNS or IPv6. |
 | `port` | `8080` | `0..65535`; `0` requests an ephemeral port in transport APIs. |
-| `recv_timeout_ms` | `5000` | Non-negative; `0` disables the socket receive timeout. |
-| `send_timeout_ms` | `5000` | Non-negative; `0` disables the socket send timeout. |
+| `recv_timeout_ms` | `5000` | Non-negative; `0` disables the per-receive socket timeout. |
+| `send_timeout_ms` | `5000` | Non-negative; `0` disables the per-send socket timeout. |
+| `request_timeout_ms` | `5000` | Non-negative; `0` disables the total request-reading deadline. |
 | `max_request_len` | `16384` | `1..MAX_HTTP_REQUEST_LEN`; bounds the inline receive buffer. |
 | `max_response_len` | `16384` | `1..MAX_HTTP_RESPONSE_LEN`; bounds the serialization output buffer. |
 
-Config limits are actually enforced: request buffers use runtime limited-array capacity, `413` is sent at `max_request_len`, responses use checked serialization with capacity `max_response_len`, and configured timeouts are applied per accepted connection. Limits remain capped by `MAX_HTTP_REQUEST_LEN` / `MAX_HTTP_RESPONSE_LEN` to keep stack buffers bounded; POSIX, TLS, DNS, IPv6, and accept timeouts are not implemented. `ServerConfig.bind_address` accepts numeric IPv4 only, including loopback and `0.0.0.0`; binding outside loopback is a deployment choice, not enabled by default.
+`request_timeout_ms` has a struct field default (`= SERVER_REQUEST_TIMEOUT_MS`), so named `ServerConfig` literals that omit it still receive the default; `default_server_config()` sets it explicitly. Negative values fail `validate_server_config` with `ServerConfigError.InvalidRequestTimeout` and `listen_config` with `SERVER_ERROR_INVALID_REQUEST_TIMEOUT` (`-13`).
+
+The request deadline is a single absolute monotonic deadline (`tcp_now_ms()` uses `GetTickCount64`) started after the accepted connection passes config validation and socket timeout setup, before the first request read. It covers the complete request-reading phase: request line, headers, and body across all receives. Each receive also waits at most `recv_timeout_ms` when non-zero, so the effective wait is the smaller bound; progress on an incomplete request never extends the total deadline. Expiry stops reading, sends no HTTP response, closes the connection once, and reports `TCP_ERROR_TIMEOUT` (`10060`) through `out_error`; the server loop continues with the next connection. The deadline does not cover blocking `accept`, handler/middleware execution, serialization, response send, drain, or close. Setting `request_timeout_ms = 0` disables the total deadline; setting `recv_timeout_ms = 0` disables the per-receive bound; both `0` makes receive blocking until data, EOF, or error.
+
+Config limits are actually enforced: request buffers use runtime limited-array capacity and `413` is sent when the buffer fills without a complete request, responses use checked serialization with capacity `max_response_len`, and configured timeouts are applied per accepted connection. Limits remain capped by `MAX_HTTP_REQUEST_LEN` / `MAX_HTTP_RESPONSE_LEN` to keep stack buffers bounded; POSIX, TLS, DNS, IPv6, and accept timeouts are not implemented. `ServerConfig.bind_address` accepts numeric IPv4 only, including loopback and `0.0.0.0`; binding outside loopback is a deployment choice, not enabled by default.
 
 Usage:
 
@@ -254,6 +262,7 @@ var config = default_server_config();
 config.port = 8080;
 config.recv_timeout_ms = 3000;
 config.send_timeout_ms = 3000;
+config.request_timeout_ms = 3000;
 
 var error: i64 = 0;
 if !app.listen_config(config, error, handle, middleware) {
@@ -267,7 +276,7 @@ if !app.listen_config(config, error, handle, middleware) {
 
 These declarations are visible because Goose has no privacy or re-export hiding. They support embedding, examples, and tests; prefer the public API above.
 
-- Low-level transport (`src/tcp.goose`): `TCP_ERROR_NONE`, `TCP_ERROR_INVALID_PORT`, `TCP_ERROR_INVALID_HANDLE`, `TCP_ERROR_INVALID_ARGUMENT`, `TCP_ERROR_SEND_FAILED`, `TCP_ERROR_INVALID_TIMEOUT`, `TCP_ERROR_TIMEOUT`, `TCP_DEFAULT_TIMEOUT_MS`, `tcp_init`, `tcp_cleanup`, `tcp_listen`, `tcp_listen_ipv4`, `tcp_accept`, `tcp_connect`, `tcp_set_timeouts`, `tcp_shutdown_send`, `tcp_recv`, `tcp_send`, `tcp_close`. These are Winsock transport internals and test/client helpers, not the application API.
+- Low-level transport (`src/tcp.goose`): `TCP_ERROR_NONE`, `TCP_ERROR_INVALID_PORT`, `TCP_ERROR_INVALID_HANDLE`, `TCP_ERROR_INVALID_ARGUMENT`, `TCP_ERROR_SEND_FAILED`, `TCP_ERROR_INVALID_TIMEOUT`, `TCP_ERROR_TIMEOUT`, `TCP_DEFAULT_TIMEOUT_MS`, `tcp_init`, `tcp_cleanup`, `tcp_listen`, `tcp_listen_ipv4`, `tcp_accept`, `tcp_connect`, `tcp_set_timeouts`, `tcp_now_ms`, `tcp_shutdown_send`, `tcp_recv`, `tcp_recv_until`, `tcp_send`, `tcp_close`. These are Winsock transport internals and test/client helpers, not the application API.
 - Server hello/test helpers: `write_hello_response`, `build_hello_response`.
 
 ## Internal implementation details
@@ -277,7 +286,7 @@ Do not call these from applications; they may change without notice.
 - `src/http.goose`: `http_write_bytes`, `http_write_i64`, `http_write_header`, `http_method_name`, `http_version_name`, `http_reason_phrase`, `http_status_is_bodyless`, `http_status_forbids_content_length`, `http_serialize_response`, `http_parse_result`, `http_parse_ok`, `http_parse_incomplete`, `http_parse_error`, `http_is_ows`, `http_is_token_char`, `http_is_valid_value_byte`, `http_scan_line`, `http_method_parse_error`, `http_method_parse_ok`, `http_parse_method`, `http_request_line_error`, `http_request_line_incomplete`, `http_parse_request_line`, `http_parse_content_length`, `ascii_lower`, `header_name_equals`; types `HttpLineStatus`, `HttpLineScan`, `HttpMethodParse`, `HttpRequestLineParse`, `HttpContentLengthParse`.
 - `src/router.goose`: `RouteSegment`, `is_supported_route_method`, `http_method_bit`, `is_route_param_name_char`, `validate_route_pattern`, `route_next_segment`, `route_hex_value`, `route_decode_component`, `route_patterns_equivalent`, `route_match_pattern`, `route_pattern_precedes`, `append_allow_method`, `build_options_response`, `build_not_found_response`, `build_method_not_allowed_response`.
 - `src/app.goose`: `build_internal_error_response`.
-- `src/server.goose`: `parse_ipv4_address`, `server_config_error_code`, `send_http_response`, `parse_error_status`, `send_error_response`, `finish_http_connection`, `SERVER_DRAIN_TIMEOUT_MS`, `MAX_HTTP_DRAIN_LEN`, `MAX_HTTP_DRAIN_READS`, `HTTP_DRAIN_BUFFER_LEN`.
+- `src/server.goose`: `parse_ipv4_address`, `server_config_error_code`, `send_http_response`, `parse_error_status`, `send_error_response`, `finish_http_connection`, `receive_http_bytes`, `SERVER_DRAIN_TIMEOUT_MS`, `MAX_HTTP_DRAIN_LEN`, `MAX_HTTP_DRAIN_READS`, `HTTP_DRAIN_BUFFER_LEN`.
 - `src/tcp.goose` declarations bind C transport symbols in `src/tcp_transport.c`; C remains limited to socket/transport operations.
 
 ## Deprecated API
@@ -294,16 +303,23 @@ None in Feather's own declarations. The legacy `bool` serializers and `listen(po
 | Router registration | `RouterError` | `InvalidPattern`, `DuplicateRoute`, `UnsupportedMethod`, `TooManyMiddleware`; failed registration leaves routes/middleware unchanged. |
 | Route match | `RouteMatchStatus` + `allow` bitmask | `Matched`, `AutomaticOptions`, `MethodNotAllowed`, `NotFound`; computed `allow` never advertises unregistered methods and adds `HEAD` for `GET` and `OPTIONS` for automatic OPTIONS. |
 | Dispatch and middleware | `HandlerResult`, `MiddlewareAction`, `RouteOutcome` | Handlers signal success/error; middleware signals Continue/Stop/Error in Before/After; dispatch returns Handled, NotFound, MethodNotAllowed, MiddlewareStopped, or Error. Error responses are `500`. |
-| Server config/startup | `ServerConfigError` + `i64 out_error` | `validate_server_config` gives a specific config error. `listen_config` returns `false` and sets negative `SERVER_ERROR_*` config codes or preserves transport init/listen/accept/close/cleanup error codes. First failure wins; cleanup errors are not hidden. |
+| Server config/startup | `ServerConfigError` + `i64 out_error` | `validate_server_config` gives a specific config error, including `InvalidRequestTimeout` for negative `request_timeout_ms`. `listen_config` returns `false` and sets negative `SERVER_ERROR_*` config codes (including `SERVER_ERROR_INVALID_REQUEST_TIMEOUT = -13`) or preserves transport init/listen/accept/close/cleanup error codes. First failure wins; cleanup errors are not hidden. |
 | TCP transport | `i64 out_error` | `0` success; positive Winsock codes (for example `TCP_ERROR_TIMEOUT == 10060`) or negative Feather validation codes preserved from C. `listen` discards this detail by design; `listen_config` and `serve_*_once` expose it. |
-| Server connection | `bool` + `i64 out_error` | Serialization failures set `SERVER_ERROR_RESPONSE_TOO_LARGE` or `SERVER_ERROR_RESPONSE_INVALID`; timeout/send/recv errors preserve transport codes. Parse errors become HTTP `400/413/414/501/505` responses before routing. |
+| Server connection | `bool` + `i64 out_error` | Serialization failures set `SERVER_ERROR_RESPONSE_TOO_LARGE` or `SERVER_ERROR_RESPONSE_INVALID`; timeout/send/recv errors preserve transport codes. A request deadline or receive timeout sets `TCP_ERROR_TIMEOUT`, sends no response, and closes once. Parse errors become HTTP `400/413/414/501/505` responses before routing. |
+
+## Verification scope
+
+`tests/api_test.goose`, `tests/tcp_transport_test.goose`, `tests/tcp_transport_c_test.c`, and `tests/server_reliability_integration.ps1` verify request-deadline defaults/validation, silent and incomplete slow clients, trickle timeout and within-deadline trickle success, disconnect cleanup, exact and over-limit request/response boundaries, serializer failures with zero bytes, parse-error responses, and recovery of subsequent connections. Only Windows Winsock2 on loopback with the listed toolchain is tested.
+
+Unverified or absent: POSIX/other Winsock versions; non-loopback network faults; aggregate handler/middleware or response-send deadlines (the request deadline covers reception only); accept timeout or signal shutdown; deterministic `WSAEINTR` and mid-write failure injection on the server path (the send loop and peer-reset paths are tested in C). Timeout expiry closes without a `408` response.
 
 ## Known limitations
 
 - No concurrency, keep-alive, pipelining, TLS, HTTP/2, or POSIX backend.
 - SDK exposes all declarations because Goose lacks privacy/re-export controls; classification is documentation-enforced.
 - Handler/middleware tags need enum dispatcher functions; adding a handler or middleware requires extending the enum and dispatcher.
-- Numeric IPv4 bind address only; listener `accept` remains blocking without an accept timeout. Socket timeouts apply per `recv`/`send` call.
+- Numeric IPv4 bind address only; listener `accept` remains blocking without an accept timeout. `request_timeout_ms` bounds request reception only, not handler/middleware runtime, response send, drain, or close; Winsock `SO_RCVTIMEO`/`SO_SNDTIMEO` bound individual receive/send calls rather than aggregate phases. Expiry closes the connection without a `408` response.
+- `request_timeout_ms = 0` disables the total request deadline and `recv_timeout_ms = 0` disables the per-receive timeout; with both `0`, receive blocks until data, EOF, or error.
 - `max_request_len`/`max_response_len` cannot exceed compile-time stack ceilings (`16384` bytes each). Bodies remain limited to `MAX_HTTP_BODY_LEN` (8192) and targets to `MAX_HTTP_TARGET_LEN` (2048).
 - Route parameters are limited to 8 per route, 32-byte names, and target-length values. Query parser supports at most 32 pairs.
 - Malformed encoded route parameters produce `404` through ordinary route matching; malformed query encoding returns `QueryParseStatus.MalformedEncoding` to the handler.

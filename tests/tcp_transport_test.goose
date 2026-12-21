@@ -98,6 +98,65 @@ fn test_timeout_configuration_and_receive_timeout() {
     assert(tcp_close(listener, error));
 }
 
+fn test_receive_until_deadline() {
+    var error: i64 = 0;
+    var port:  i32 = 0;
+    let listener = open_listener(port, error);
+
+    var buffer: u8[..16] = [];
+    buffer.resize(16, 0);
+
+    let now1 = tcp_now_ms();
+    let now2 = tcp_now_ms();
+    assert(now2 >= now1);
+
+    var client: u64 = 0;
+    assert(tcp_connect(port, client, error));
+    var server: u64 = 0;
+    assert(tcp_accept(listener, server, error));
+
+    assert(tcp_recv_until(0, buffer[0..16], tcp_now_ms() + 100, error) == -1);
+    assert(error == TCP_ERROR_INVALID_HANDLE);
+    assert(tcp_recv_until(server, buffer[0..0], tcp_now_ms() + 100, error) == -1);
+    assert(error == TCP_ERROR_INVALID_ARGUMENT);
+
+    let started = tcp_now_ms();
+    let timed_out = tcp_recv_until(server, buffer[0..16], started + 60, error);
+    let elapsed = tcp_now_ms() - started;
+    assert(timed_out == -1);
+    assert(error == TCP_ERROR_TIMEOUT);
+    assert(elapsed >= 40);
+    assert(elapsed < 1500);
+
+    assert(tcp_send(client, "ping", error));
+    let ready = tcp_recv_until(server, buffer[0..16], tcp_now_ms() + 500, error);
+    assert(ready == 4);
+    assert(error == TCP_ERROR_NONE);
+    assert(buffer[0..4] == "ping");
+
+    assert(tcp_send(client, "abcdefgh", error));
+    let part = tcp_recv_until(server, buffer[0..3], tcp_now_ms() + 500, error);
+    assert(part == 3);
+    assert(error == TCP_ERROR_NONE);
+    assert(buffer[0..3] == "abc");
+    let rest = tcp_recv_until(server, buffer[0..16], tcp_now_ms() + 500, error);
+    assert(rest == 5);
+    assert(error == TCP_ERROR_NONE);
+    assert(buffer[0..5] == "defgh");
+
+    let expired = tcp_recv_until(server, buffer[0..16], tcp_now_ms() - 1, error);
+    assert(expired == -1);
+    assert(error == TCP_ERROR_TIMEOUT);
+
+    assert(tcp_close(client, error));
+    let closed = tcp_recv_until(server, buffer[0..16], tcp_now_ms() + 500, error);
+    assert(closed == 0);
+    assert(error == TCP_ERROR_NONE);
+
+    assert(tcp_close(server, error));
+    assert(tcp_close(listener, error));
+}
+
 fn test_invalid_ports() {
     var listener: u64 = 99;
     var port:     i32 = 99;
@@ -507,6 +566,7 @@ fn main() {
     test_invalid_ports();
     test_shutdown_send();
     test_timeout_configuration_and_receive_timeout();
+    test_receive_until_deadline();
     test_bind_listen_and_bind_failure();
     test_accept_receive_send_close();
     test_large_send();

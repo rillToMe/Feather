@@ -1,6 +1,6 @@
 # Feather
 
-Experimental HTTP/1.1 framework written primarily in Goose with a small C Winsock transport backend. Includes validated HTTP primitives, serialization, request parsing, deterministic routing, middleware, configurable server settings, and a timeout-bounded single-connection loopback-capable server.
+Experimental HTTP/1.1 framework written primarily in Goose with a small C Winsock transport backend. Includes validated HTTP primitives, serialization, request parsing, deterministic routing, middleware, configurable server settings including a total request-reading deadline, and a timeout-bounded single-connection loopback-capable server.
 
 ## Tested compatibility
 
@@ -92,7 +92,17 @@ goose build tests/router_curl_server.goose --cc $cc
 .\tests\rest_api_curl_integration.ps1
 ```
 
-C-side transport test (partial send, timeouts, shutdown, disconnect, repeated init/cleanup, IPv4 listen):
+Server reliability integration test (slow clients, total request deadline, request/response limits, parse/serialization cleanup):
+
+```powershell
+goose check tests/reliability_server.goose
+goose build tests/reliability_server.goose --cc $cc
+.\tests\server_reliability_integration.ps1
+```
+
+The script uses port `18083`, starts the built server itself, and stops it when finished.
+
+C-side transport test (partial send, failed send, timeouts, absolute receive deadline, shutdown, disconnect, repeated init/cleanup, IPv4 listen):
 
 ```powershell
 & $cc -std=c11 -O2 -Wall -Wextra -Werror `
@@ -106,7 +116,16 @@ C-side transport test (partial send, timeouts, shutdown, disconnect, repeated in
 - Automatic `OPTIONS` with `Allow`; explicit `OPTIONS` route overrides; `HEAD` falls back to `GET`; correct `404` versus `405`.
 - Enum-tag middleware with Before/After lifecycle and documented error response behavior.
 - Safe query parser with `%HH` decoding, `+` as space, repeated-key ordering, valueless keys, and malformed-escape reporting.
-- `ServerConfig` for bind address, port, timeouts, max request size, and max response size. Defaults: `127.0.0.1:8080`, 5000 ms timeouts, 16384-byte request/response ceilings.
-- Typed errors plus preserved transport diagnostics. `serialize_*_checked` distinguishes invalid headers from output-buffer limits.
+- `ServerConfig` for bind address, port, receive/send timeouts, total request-reading deadline, max request size, and max response size. Defaults: `127.0.0.1:8080`, 5000 ms socket timeouts and request deadline, 16384-byte request/response ceilings.
+- Slow-client hardening: one absolute monotonic request deadline covers request line, headers, and body across all receives; progress does not extend it. Silent, incomplete, trickling, and disconnecting clients are closed cleanly without response, and the next connection is served normally.
+- Checked serialization and bounded buffers: `serialize_*_checked` distinguishes invalid headers from output-buffer limits; serializer failures send zero bytes. `413` is returned when the request buffer fills without a complete request.
+- Typed errors plus preserved transport diagnostics: invalid config maps to negative `SERVER_ERROR_*` codes (including `SERVER_ERROR_INVALID_REQUEST_TIMEOUT = -13`), while Winsock codes such as `TCP_ERROR_TIMEOUT == 10060` are preserved through `out_error`.
+- Cleanup lifecycle: accepted sockets are shut down, optionally drained within fixed bounds (64 KiB / 8 reads / 100 ms per read) when needed, and closed exactly once on success, parse error, timeout, disconnect, serialization failure, and send failure. Repeated Winsock init/cleanup is supported.
 
-See `docs/public-api.md` for the full public API classification and `docs/architecture.md` for internals. `examples/rest_api.goose` is a complete in-memory REST example with GET/POST/PUT/DELETE users, query filtering, middleware, and framework 404/405 behavior.
+See `docs/public-api.md` for the full public API classification, `docs/tcp-transport.md` for timeout/deadline and cleanup details, and `docs/architecture.md` for internals. `examples/rest_api.goose` is a complete in-memory REST example with GET/POST/PUT/DELETE users, query filtering, middleware, and framework 404/405 behavior.
+
+## Verified scope and unverified behavior
+
+Verified on Windows Winsock2 loopback with the toolchain listed above: Goose checks and suites, C transport tests under `-Wall -Wextra -Werror`, router/REST curl integration, and the server reliability integration script. Timing assertions have generous bounds and depend on host scheduling.
+
+Unverified or out of scope: POSIX and other Winsock versions; non-loopback network conditions; total handler/middleware runtime or aggregate response-send duration (the request deadline covers reception only; socket send timeout is per send call); blocking `accept` timeout; signal-driven shutdown; deterministic `WSAEINTR`/mid-write server-path injection (failed-send loop and peer-reset behavior are tested directly in C). Timeout expiry closes without a `408` response. Setting `request_timeout_ms = 0` disables the total deadline, and `recv_timeout_ms = 0` disables the per-receive timeout; both `0` leave blocking receive.

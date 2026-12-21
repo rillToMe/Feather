@@ -10,8 +10,10 @@ let SERVER_ERROR_INVALID_PORT = -9;
 let SERVER_ERROR_INVALID_TIMEOUT = -10;
 let SERVER_ERROR_INVALID_REQUEST_LIMIT = -11;
 let SERVER_ERROR_INVALID_RESPONSE_LIMIT = -12;
+let SERVER_ERROR_INVALID_REQUEST_TIMEOUT = -13;
 let SERVER_RECV_TIMEOUT_MS = 5000;
 let SERVER_SEND_TIMEOUT_MS = 5000;
+let SERVER_REQUEST_TIMEOUT_MS = 5000;
 let SERVER_DRAIN_TIMEOUT_MS = 100;
 let MAX_HTTP_DRAIN_LEN = 65536;
 let MAX_HTTP_DRAIN_READS = 8;
@@ -24,7 +26,8 @@ enum ServerConfigError {
     InvalidPort,
     InvalidTimeout,
     InvalidRequestLimit,
-    InvalidResponseLimit
+    InvalidResponseLimit,
+    InvalidRequestTimeout
 }
 
 struct ServerConfig {
@@ -32,6 +35,7 @@ struct ServerConfig {
     port: i32,
     recv_timeout_ms: i32,
     send_timeout_ms: i32,
+    request_timeout_ms: i32 = SERVER_REQUEST_TIMEOUT_MS,
     max_request_len: i64,
     max_response_len: i64
 }
@@ -42,6 +46,7 @@ fn default_server_config() -> ServerConfig {
         port: 8080,
         recv_timeout_ms: SERVER_RECV_TIMEOUT_MS,
         send_timeout_ms: SERVER_SEND_TIMEOUT_MS,
+        request_timeout_ms: SERVER_REQUEST_TIMEOUT_MS,
         max_request_len: MAX_HTTP_REQUEST_LEN,
         max_response_len: MAX_HTTP_RESPONSE_LEN
     };
@@ -108,6 +113,9 @@ fn validate_server_config(config: const ServerConfig&) -> ServerConfigError {
     if config.recv_timeout_ms < 0 || config.send_timeout_ms < 0 {
         return ServerConfigError.InvalidTimeout;
     }
+    if config.request_timeout_ms < 0 {
+        return ServerConfigError.InvalidRequestTimeout;
+    }
     if config.max_request_len <= 0 || config.max_request_len > MAX_HTTP_REQUEST_LEN {
         return ServerConfigError.InvalidRequestLimit;
     }
@@ -132,6 +140,9 @@ fn server_config_error_code(error: ServerConfigError) -> i64 {
     }
     if error == ServerConfigError.InvalidResponseLimit {
         return SERVER_ERROR_INVALID_RESPONSE_LIMIT;
+    }
+    if error == ServerConfigError.InvalidRequestTimeout {
+        return SERVER_ERROR_INVALID_REQUEST_TIMEOUT;
     }
     return 0;
 }
@@ -213,32 +224,35 @@ fn send_error_response(
 }
 
 fn finish_http_connection(connection: u64, drain: bool, out_error: i64&) {
-    var ignored: i64 = 0;
-    tcp_shutdown_send(connection, ignored);
+    var shutdown_error: i64 = 0;
+    let shutdown_ok = tcp_shutdown_send(connection, shutdown_error);
 
-    if drain {
-        tcp_set_timeouts(
+    if drain && shutdown_ok {
+        var timeout_error: i64 = 0;
+        let timeout_ok = tcp_set_timeouts(
             connection,
             SERVER_DRAIN_TIMEOUT_MS,
             SERVER_SEND_TIMEOUT_MS,
-            ignored,
+            timeout_error,
         );
-        var drain_buffer: u8[..HTTP_DRAIN_BUFFER_LEN] = [];
-        drain_buffer.resize(HTTP_DRAIN_BUFFER_LEN, 0);
-        var drained: i64 = 0;
-        var drain_reads = 0;
-        while drained < MAX_HTTP_DRAIN_LEN && drain_reads < MAX_HTTP_DRAIN_READS {
-            var recv_error: i64 = 0;
-            let n = tcp_recv(
-                connection,
-                drain_buffer[0..HTTP_DRAIN_BUFFER_LEN],
-                recv_error,
-            );
-            drain_reads += 1;
-            if n <= 0 {
-                break;
+        if timeout_ok {
+            var drain_buffer: u8[..HTTP_DRAIN_BUFFER_LEN] = [];
+            drain_buffer.resize(HTTP_DRAIN_BUFFER_LEN, 0);
+            var drained: i64 = 0;
+            var drain_reads = 0;
+            while drained < MAX_HTTP_DRAIN_LEN && drain_reads < MAX_HTTP_DRAIN_READS {
+                var recv_error: i64 = 0;
+                let n = tcp_recv(
+                    connection,
+                    drain_buffer[0..HTTP_DRAIN_BUFFER_LEN],
+                    recv_error,
+                );
+                drain_reads += 1;
+                if n <= 0 {
+                    break;
+                }
+                drained += n;
             }
-            drained += n;
         }
     }
 
@@ -246,6 +260,26 @@ fn finish_http_connection(connection: u64, drain: bool, out_error: i64&) {
     if !tcp_close(connection, close_error) && out_error == 0 {
         out_error = close_error;
     }
+}
+
+fn receive_http_bytes(
+    connection:          u64,
+    config:              const ServerConfig&,
+    request_deadline_ms: i64,
+    buffer:              u8[:],
+    out_error:           i64&,
+) -> i64 {
+    var deadline_ms = request_deadline_ms;
+    if config.recv_timeout_ms > 0 {
+        let op_deadline_ms = tcp_now_ms() + config.recv_timeout_ms;
+        if deadline_ms == 0 || op_deadline_ms < deadline_ms {
+            deadline_ms = op_deadline_ms;
+        }
+    }
+    if deadline_ms > 0 {
+        return tcp_recv_until(connection, buffer, deadline_ms, out_error);
+    }
+    return tcp_recv(connection, buffer, out_error);
 }
 
 fn handle_http_connection_config_with<RespondF>(
@@ -261,6 +295,24 @@ fn handle_http_connection_config_with<RespondF>(
         var close_error: i64 = 0;
         tcp_close(connection, close_error);
         return false;
+    }
+
+    var timeout_error: i64 = 0;
+    if !tcp_set_timeouts(
+        connection,
+        config.recv_timeout_ms,
+        config.send_timeout_ms,
+        timeout_error,
+    ) {
+        var close_error: i64 = 0;
+        tcp_close(connection, close_error);
+        out_error = timeout_error;
+        return false;
+    }
+
+    var request_deadline_ms: i64 = 0;
+    if config.request_timeout_ms > 0 {
+        request_deadline_ms = tcp_now_ms() + config.request_timeout_ms;
     }
 
     let request_limit = config.max_request_len;
@@ -323,8 +375,10 @@ fn handle_http_connection_config_with<RespondF>(
             continue;
         }
 
-        let n = tcp_recv(
+        let n = receive_http_bytes(
             connection,
+            config,
+            request_deadline_ms,
             input[received..request_limit],
             out_error,
         );
@@ -375,19 +429,6 @@ fn serve_http_once_config(
     var connection: u64 = 0;
     if !tcp_accept(listener, connection, out_error) {
         return false;
-    }
-
-    var timeout_error: i64 = 0;
-    if !tcp_set_timeouts(
-        connection,
-        config.recv_timeout_ms,
-        config.send_timeout_ms,
-        timeout_error,
-    ) {
-        var close_error: i64 = 0;
-        tcp_close(connection, close_error);
-        out_error = timeout_error;
-        return true;
     }
 
     var connection_error: i64 = 0;

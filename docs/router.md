@@ -32,6 +32,7 @@ enum RouterError {
 enum RouteMatchStatus {
     NotFound,
     MethodNotAllowed,
+    AutomaticOptions,
     Matched
 }
 
@@ -273,7 +274,7 @@ There is no Express-style runtime `next()` function. Goose can pass compile-time
 
 `handle_routed_connection` delegates receive, parse, timeout, parse-error response, shutdown, bounded drain, and close behavior to `handle_http_connection_with` in `src/server.goose`. The config version uses `ServerConfig` request/response limits through `handle_http_connection_config_with`; defaults preserve the original limits and timeouts. It supplies a response builder that calls `dispatch_request`.
 
-`serve_routed_once` accepts one connection, applies default server receive/send timeouts, handles one request, closes the connection exactly once, and returns. `serve_routed_once_config` validates `ServerConfig` before accepting, applies configured timeouts, and enforces configured request/response size ceilings. Both return `false` when configuration validation or `accept` fails; connection handling errors are reported through `out_error`. `listen_config` validates config, parses numeric IPv4 bind address, binds with `tcp_listen_ipv4`, loops `serve_routed_once_config`, and closes/cleans up while preserving the first fatal error. `listen` is the default-config compatibility wrapper returning only `bool`. There is no graceful shutdown or signal handling. See `docs/public-api.md` for `ServerConfig` fields and error codes.
+`serve_routed_once` accepts one connection, applies default server receive/send timeouts and the default total request deadline, handles one request, closes the connection exactly once, and returns. `serve_routed_once_config` validates `ServerConfig` before accepting, applies configured socket timeouts and total request-read deadline, and enforces configured request/response size ceilings. A deadline expiry or receive timeout closes the connection without a response and reports `TCP_ERROR_TIMEOUT` through `out_error`; the next call starts with a fresh deadline. Both return `false` when configuration validation or `accept` fails; connection handling errors are reported through `out_error`. `listen_config` validates config, parses numeric IPv4 bind address, binds with `tcp_listen_ipv4`, loops `serve_routed_once_config`, and closes/cleans up while preserving the first fatal error. `listen` is the default-config compatibility wrapper returning only `bool`. There is no graceful shutdown or signal handling. See `docs/public-api.md` for `ServerConfig` fields and error codes.
 
 ## Usage example
 

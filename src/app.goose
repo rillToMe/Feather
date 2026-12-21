@@ -144,19 +144,6 @@ fn serve_routed_once_config<H, M, HandlerF, MiddlewareF>(
         return false;
     }
 
-    var timeout_error: i64 = 0;
-    if !tcp_set_timeouts(
-        connection,
-        config.recv_timeout_ms,
-        config.send_timeout_ms,
-        timeout_error,
-    ) {
-        var close_error: i64 = 0;
-        tcp_close(connection, close_error);
-        out_error = timeout_error;
-        return true;
-    }
-
     var connection_error: i64 = 0;
     handle_routed_connection_config(
         connection,

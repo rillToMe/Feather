@@ -211,6 +211,130 @@ static int test_receive_timeout(void) {
     return failed;
 }
 
+static int test_recv_until_deadline(void) {
+    int64_t error = 0;
+    uint64_t listener = 0;
+    uint64_t client = 0;
+    uint64_t server = 0;
+    int32_t port = 0;
+    uint8_t buffer[8];
+    int failed = 0;
+    int64_t now1 = feather_tcp_now_ms();
+    int64_t now2 = feather_tcp_now_ms();
+
+    if (now2 < now1) {
+        return failed_send_result("now ms monotonic", now2 - now1);
+    }
+    if (!feather_tcp_listen(0, &listener, &port, &error)) {
+        return failed_send_result("recv_until listen", error);
+    }
+    if (!feather_tcp_connect(port, &client, &error)) {
+        failed = failed_send_result("recv_until connect", error);
+    }
+    if (!failed && !feather_tcp_accept(listener, &server, &error)) {
+        failed = failed_send_result("recv_until accept", error);
+    }
+    if (!failed) {
+        feather_tcp_slice_u8 slice = make_slice(buffer, (int64_t)sizeof(buffer));
+        int64_t received = feather_tcp_recv_until(
+            0,
+            slice,
+            feather_tcp_now_ms() + 100,
+            &error
+        );
+        if (received != -1 || error != FEATHER_TCP_ERROR_INVALID_HANDLE) {
+            fprintf(stderr, "recv_until invalid handle got n=%lld error=%lld\n", (long long)received, (long long)error);
+            failed = 1;
+        }
+        if (!failed) {
+            received = feather_tcp_recv_until(
+                server,
+                make_slice(buffer, 0),
+                feather_tcp_now_ms() + 100,
+                &error
+            );
+            if (received != -1 || error != FEATHER_TCP_ERROR_INVALID_ARGUMENT) {
+                fprintf(stderr, "recv_until invalid buffer got n=%lld error=%lld\n", (long long)received, (long long)error);
+                failed = 1;
+            }
+        }
+        if (!failed) {
+            int64_t started = feather_tcp_now_ms();
+            received = feather_tcp_recv_until(server, slice, started + 60, &error);
+            int64_t elapsed = feather_tcp_now_ms() - started;
+            if (received != -1 || error != WSAETIMEDOUT || elapsed < 40 || elapsed > 1500) {
+                fprintf(stderr, "recv_until timeout got n=%lld error=%lld elapsed=%lld\n",
+                    (long long)received, (long long)error, (long long)elapsed);
+                failed = 1;
+            }
+        }
+        const uint8_t payload[] = { 'p', 'i', 'n', 'g' };
+        if (!failed && !feather_tcp_send(client, make_slice(payload, 4), &error)) {
+            failed = failed_send_result("recv_until send", error);
+        }
+        if (!failed) {
+            received = feather_tcp_recv_until(server, slice, feather_tcp_now_ms() + 500, &error);
+            if (received != 4 || error != FEATHER_TCP_ERROR_NONE ||
+                memcmp(buffer, payload, 4) != 0) {
+                fprintf(stderr, "recv_until data got n=%lld error=%lld\n",
+                    (long long)received, (long long)error);
+                failed = 1;
+            }
+        }
+        const uint8_t second_payload[] = { 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h' };
+        if (!failed && !feather_tcp_send(client, make_slice(second_payload, 8), &error)) {
+            failed = failed_send_result("recv_until second send", error);
+        }
+        if (!failed) {
+            received = feather_tcp_recv_until(server, make_slice(buffer, 3), feather_tcp_now_ms() + 500, &error);
+            if (received != 3 || error != FEATHER_TCP_ERROR_NONE ||
+                memcmp(buffer, second_payload, 3) != 0) {
+                fprintf(stderr, "recv_until partial slice got n=%lld error=%lld\n",
+                    (long long)received, (long long)error);
+                failed = 1;
+            }
+        }
+        if (!failed) {
+            received = feather_tcp_recv_until(server, slice, feather_tcp_now_ms() + 500, &error);
+            if (received != 5 || error != FEATHER_TCP_ERROR_NONE ||
+                memcmp(buffer, second_payload + 3, 5) != 0) {
+                fprintf(stderr, "recv_until remainder got n=%lld error=%lld\n",
+                    (long long)received, (long long)error);
+                failed = 1;
+            }
+        }
+        if (!failed) {
+            received = feather_tcp_recv_until(server, slice, feather_tcp_now_ms() - 1, &error);
+            if (received != -1 || error != WSAETIMEDOUT) {
+                fprintf(stderr, "recv_until expired deadline got n=%lld error=%lld\n",
+                    (long long)received, (long long)error);
+                failed = 1;
+            }
+        }
+        if (!failed) {
+            feather_tcp_close(client, &error);
+            client = 0;
+            received = feather_tcp_recv_until(server, slice, feather_tcp_now_ms() + 500, &error);
+            if (received != 0 || error != FEATHER_TCP_ERROR_NONE) {
+                fprintf(stderr, "recv_until eof got n=%lld error=%lld\n",
+                    (long long)received, (long long)error);
+                failed = 1;
+            }
+        }
+    }
+
+    if (server != 0) {
+        feather_tcp_close(server, &error);
+    }
+    if (client != 0) {
+        feather_tcp_close(client, &error);
+    }
+    if (listener != 0) {
+        feather_tcp_close(listener, &error);
+    }
+    return failed;
+}
+
 static int test_send_timeout(void) {
     int64_t error = 0;
     int failed = 0;
@@ -414,6 +538,7 @@ int main(void) {
     failed += test_shutdown_send();
     failed += test_set_timeouts_validation();
     failed += test_receive_timeout();
+    failed += test_recv_until_deadline();
     failed += test_send_timeout();
     failed += test_client_disconnect_during_response();
     failed += test_listen_ipv4();

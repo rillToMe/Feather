@@ -97,6 +97,7 @@ fn test_server_config_defaults_and_validation() {
     assert(config.port == 8080);
     assert(config.recv_timeout_ms == SERVER_RECV_TIMEOUT_MS);
     assert(config.send_timeout_ms == SERVER_SEND_TIMEOUT_MS);
+    assert(config.request_timeout_ms == SERVER_REQUEST_TIMEOUT_MS);
     assert(config.max_request_len == MAX_HTTP_REQUEST_LEN);
     assert(config.max_response_len == MAX_HTTP_RESPONSE_LEN);
     assert(validate_server_config(config) == ServerConfigError.Ok);
@@ -136,6 +137,12 @@ fn test_server_config_defaults_and_validation() {
     assert(validate_server_config(config) == ServerConfigError.Ok);
 
     config = default_server_config();
+    config.request_timeout_ms = -1;
+    assert(validate_server_config(config) == ServerConfigError.InvalidRequestTimeout);
+    config.request_timeout_ms = 0;
+    assert(validate_server_config(config) == ServerConfigError.Ok);
+
+    config = default_server_config();
     config.max_request_len = 0;
     assert(validate_server_config(config) == ServerConfigError.InvalidRequestLimit);
     config.max_request_len = MAX_HTTP_REQUEST_LEN + 1;
@@ -171,6 +178,11 @@ fn test_listen_config_validation() {
     config.recv_timeout_ms = -1;
     assert(!app.listen_config(config, error, api_handler, api_middleware));
     assert(error == SERVER_ERROR_INVALID_TIMEOUT);
+
+    config = default_server_config();
+    config.request_timeout_ms = -1;
+    assert(!app.listen_config(config, error, api_handler, api_middleware));
+    assert(error == SERVER_ERROR_INVALID_REQUEST_TIMEOUT);
 
     config = default_server_config();
     config.max_request_len = 0;
@@ -286,6 +298,18 @@ fn test_config_serving_limits() {
     assert(server_error == TCP_ERROR_TIMEOUT);
     assert(tcp_close(silent_client, error));
 
+    var recovery_client: u64 = 0;
+    assert(tcp_connect(port, recovery_client, error));
+    assert(tcp_send(recovery_client, "GET /big HTTP/1.1\r\nHost: localhost\r\n\r\n", error));
+    var recovery_config = default_server_config();
+    server_error = 0;
+    assert(serve_routed_once_config(listener, app, recovery_config, server_error, api_handler, api_middleware));
+    assert(server_error == TCP_ERROR_NONE);
+    var recovery_response: u8[>..] = [];
+    assert(read_until_close(recovery_client, recovery_response, error));
+    assert(starts_with(recovery_response, "HTTP/1.1 200 OK\r\n"));
+    assert(tcp_close(recovery_client, error));
+
     assert(tcp_close(listener, error));
     assert(tcp_cleanup(error));
 }
@@ -309,11 +333,247 @@ fn test_config_invalid_rejected_before_accept() {
     assert(tcp_cleanup(error));
 }
 
+fn test_server_config_literal_defaults() {
+    var config = ServerConfig {
+        bind_address: "",
+        port: 8080,
+        recv_timeout_ms: SERVER_RECV_TIMEOUT_MS,
+        send_timeout_ms: SERVER_SEND_TIMEOUT_MS,
+        max_request_len: MAX_HTTP_REQUEST_LEN,
+        max_response_len: MAX_HTTP_RESPONSE_LEN
+    };
+    config.bind_address.append("127.0.0.1");
+    assert(config.request_timeout_ms == SERVER_REQUEST_TIMEOUT_MS);
+    assert(validate_server_config(config) == ServerConfigError.Ok);
+}
+
+fn serve_routed_ok(
+    listener: u64,
+    app:      const Router<ApiHandler, ApiMiddleware>&,
+    port:     i32,
+) {
+    var error: i64 = 0;
+    var client: u64 = 0;
+    assert(tcp_connect(port, client, error));
+    assert(tcp_send(client, "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n", error));
+    var server_error: i64 = 0;
+    let config = default_server_config();
+    assert(serve_routed_once_config(
+        listener,
+        app,
+        config,
+        server_error,
+        api_handler,
+        api_middleware,
+    ));
+    assert(server_error == TCP_ERROR_NONE);
+    var response: u8[>..] = [];
+    assert(read_until_close(client, response, error));
+    assert(error == TCP_ERROR_NONE);
+    assert(starts_with(response, "HTTP/1.1 200 OK\r\n"));
+    assert(find(response, "\r\n\r\nok") >= 0);
+    assert(tcp_close(client, error));
+}
+
+fn assert_slow_request_cleanup(
+    listener: u64,
+    app:      const Router<ApiHandler, ApiMiddleware>&,
+    port:     i32,
+    config:   const ServerConfig&,
+    payload:  const u8[:],
+    expect_timeout: bool,
+) {
+    var error: i64 = 0;
+    var client: u64 = 0;
+    assert(tcp_connect(port, client, error));
+    if payload.len > 0 {
+        assert(tcp_send(client, payload, error));
+    }
+    var server_error: i64 = 0;
+    let started = tcp_now_ms();
+    assert(serve_routed_once_config(listener, app, config, server_error, api_handler, api_middleware));
+    let elapsed = tcp_now_ms() - started;
+    if expect_timeout {
+        assert(server_error == TCP_ERROR_TIMEOUT);
+        assert(elapsed >= 40);
+        assert(elapsed < 2000);
+    } else {
+        assert(server_error == TCP_ERROR_NONE);
+    }
+    assert(tcp_close(client, error));
+    serve_routed_ok(listener, app, port);
+}
+
+fn test_total_request_deadline_and_slow_clients() {
+    var app: Router<ApiHandler, ApiMiddleware> = new_router<ApiHandler, ApiMiddleware>();
+    assert(app.get("/", ApiHandler.Ok) == RouterError.Ok);
+
+    var error: i64 = 0;
+    assert(tcp_init(error));
+    var port: i32 = 0;
+    let listener = open_listener(port, error);
+
+    var config = default_server_config();
+    config.request_timeout_ms = 80;
+    config.recv_timeout_ms = 3000;
+    config.max_request_len = 256;
+    config.max_response_len = 256;
+
+    assert_slow_request_cleanup(listener, app, port, config, "", true);
+    assert_slow_request_cleanup(listener, app, port, config, "GET /", true);
+    assert_slow_request_cleanup(listener, app, port, config, "GET / HTTP/1.1\r\nHost: localhost\r\n", true);
+    assert_slow_request_cleanup(listener, app, port, config, "POST / HTTP/1.1\r\nHost: localhost\r\nContent-Length: 5\r\n\r\nhe", true);
+
+    var client: u64 = 0;
+    assert(tcp_connect(port, client, error));
+    assert(tcp_send(client, "GET / HTTP/1.1\r\nHost: local", error));
+    assert(tcp_close(client, error));
+    var server_error: i64 = 0;
+    assert(serve_routed_once_config(listener, app, config, server_error, api_handler, api_middleware));
+    assert(server_error == TCP_ERROR_NONE);
+    serve_routed_ok(listener, app, port);
+
+    assert(tcp_close(listener, error));
+    assert(tcp_cleanup(error));
+}
+
+fn test_header_count_and_request_limit_boundaries() {
+    var error: i64 = 0;
+    assert(tcp_init(error));
+    var port: i32 = 0;
+    let listener = open_listener(port, error);
+
+    var config = default_server_config();
+    config.max_request_len = 512;
+    config.max_response_len = 512;
+
+    var exact: u8[>..] = [];
+    exact.append("GET / HTTP/1.1\r\nHost: localhost\r\nX-Pad: ");
+    while exact.len < config.max_request_len - 4 {
+        exact.push(65);
+    }
+    exact.append("\r\n\r\n");
+    assert(exact.len == config.max_request_len);
+    var client: u64 = 0;
+    assert(tcp_connect(port, client, error));
+    assert(tcp_send(client, exact, error));
+    var server_error: i64 = 0;
+    assert(serve_http_once_config(listener, config, server_error));
+    assert(server_error == TCP_ERROR_NONE);
+    var response: u8[>..] = [];
+    assert(read_until_close(client, response, error));
+    assert(starts_with(response, "HTTP/1.1 200 OK\r\n"));
+    assert(tcp_close(client, error));
+
+    var many: u8[>..] = [];
+    many.append("GET / HTTP/1.1\r\nHost: localhost\r\n");
+    for i in 16 {
+        many.append("X-Test: value\r\n");
+    }
+    many.append("\r\n");
+    assert(many.len < config.max_request_len);
+    client = 0;
+    assert(tcp_connect(port, client, error));
+    assert(tcp_send(client, many, error));
+    server_error = 0;
+    assert(serve_http_once_config(listener, config, server_error));
+    assert(server_error == TCP_ERROR_NONE);
+    var many_response: u8[>..] = [];
+    assert(read_until_close(client, many_response, error));
+    assert(starts_with(many_response, "HTTP/1.1 200 OK\r\n"));
+    assert(tcp_close(client, error));
+
+    var too_many: u8[>..] = [];
+    too_many.append("GET / HTTP/1.1\r\nHost: localhost\r\n");
+    for i in 64 {
+        too_many.append("X-Test: value\r\n");
+    }
+    too_many.append("\r\n");
+    assert(too_many.len > config.max_request_len);
+    client = 0;
+    assert(tcp_connect(port, client, error));
+    assert(tcp_send(client, too_many, error));
+    server_error = 0;
+    assert(serve_http_once_config(listener, config, server_error));
+    assert(server_error == TCP_ERROR_NONE);
+    var too_many_response: u8[>..] = [];
+    assert(read_until_close(client, too_many_response, error));
+    assert(starts_with(too_many_response, "HTTP/1.1 413 Content Too Large\r\n"));
+    assert(tcp_close(client, error));
+
+    var huge_header: u8[>..] = [];
+    huge_header.append("GET / HTTP/1.1\r\nHost: localhost\r\nX-Large: ");
+    while huge_header.len < config.max_request_len + 128 {
+        huge_header.push(66);
+    }
+    huge_header.append("\r\n\r\n");
+    client = 0;
+    assert(tcp_connect(port, client, error));
+    assert(tcp_send(client, huge_header, error));
+    server_error = 0;
+    assert(serve_http_once_config(listener, config, server_error));
+    assert(server_error == TCP_ERROR_NONE);
+    var huge_response: u8[>..] = [];
+    assert(read_until_close(client, huge_response, error));
+    assert(starts_with(huge_response, "HTTP/1.1 413 Content Too Large\r\n"));
+    assert(tcp_close(client, error));
+
+    assert(tcp_close(listener, error));
+    assert(tcp_cleanup(error));
+}
+
+fn test_response_limit_boundary_and_no_truncation() {
+    let hello = build_hello_response();
+    var probe: u8[..256] = [];
+    assert(serialize_response_checked(hello, probe) == SerializeError.Ok);
+    assert(probe.len > 1);
+
+    var error: i64 = 0;
+    assert(tcp_init(error));
+    var port: i32 = 0;
+    let listener = open_listener(port, error);
+
+    var config = default_server_config();
+    config.max_response_len = probe.len - 1;
+    var client: u64 = 0;
+    assert(tcp_connect(port, client, error));
+    assert(tcp_send(client, "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n", error));
+    var server_error: i64 = 0;
+    assert(serve_http_once_config(listener, config, server_error));
+    assert(server_error == SERVER_ERROR_RESPONSE_TOO_LARGE);
+    var empty_response: u8[>..] = [];
+    assert(read_until_close(client, empty_response, error));
+    assert(empty_response.len == 0);
+    assert(tcp_close(client, error));
+
+    config.max_response_len = probe.len;
+    client = 0;
+    assert(tcp_connect(port, client, error));
+    assert(tcp_send(client, "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n", error));
+    server_error = 0;
+    assert(serve_http_once_config(listener, config, server_error));
+    assert(server_error == TCP_ERROR_NONE);
+    var exact_response: u8[>..] = [];
+    assert(read_until_close(client, exact_response, error));
+    assert(exact_response.len == probe.len);
+    for i in probe.len {
+        assert(exact_response[i] == probe[i]);
+    }
+    assert(tcp_close(client, error));
+
+    assert(tcp_close(listener, error));
+    assert(tcp_cleanup(error));
+}
+
 fn main() {
     test_checked_serialization_errors();
     test_server_config_defaults_and_validation();
+    test_server_config_literal_defaults();
     test_listen_config_validation();
     test_config_serving_limits();
     test_config_invalid_rejected_before_accept();
+    test_total_request_deadline_and_slow_clients();
+    test_header_count_and_request_limit_boundaries();
+    test_response_limit_boundary_and_no_truncation();
     print("All API tests passed");
 }
