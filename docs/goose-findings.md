@@ -15,15 +15,20 @@ Evidence came from the installed documentation (`docs/reference.md`, `docs/goose
 - Structs and fixed-mode enums work as documented. Enum variants compare with `==` / `!=`.
 - Functions are free functions. UFCS (`value.function(...)`) works, but there are no methods or `impl` blocks.
 - `assert(condition)` aborts on failure; `print(...)` renders values; `format(out, ...)` and `str(...)` build text/byte arrays.
+- `format(out, value)` appends the decimal text of an integer to a growing limited byte array (verified with `var temp: u8[..32] = []; format(temp, 12345);`).
+- Generic functions can use `out.cap`, `out.len`, `out.append(...)`, and `out.resize(...)`. `.cap` is only available on limited arrays, so a generic function that uses `out.cap` instantiates for `u8[..k]` and `u8[..]` but not for grow-only `u8[>..]`.
+- Function overloading by parameter count and parameter types works, including multiple generic `serialize_response` overloads with `HttpMethod` and `HttpVersion` parameters.
+- A function can return a struct with a fixed-size prefix and a resizable final field; `make_get_request() -> HttpRequest` worked.
+- `const T&` parameters can read structs containing resizable fields without copying.
 - Top-level `let NAME = value;` constants can be used as compile-time array capacities (`u8[..MAX_HTTP_BODY_LEN]`).
 
 ### Array family
 
 - `T[k]`: fixed length, fixed size.
 - `T[]`: variable size, fixed length after construction. It is frozen: fields or locals of this type cannot be reassigned, and `.clear()` is not available on `u8[]`.
-- `T[..k]`: limited array with compile-time capacity `k`, inline and fixed-size. It supports `push`, `append`, `clear`, `pop`, `len`, `cap`, and whole assignment if the new length fits capacity. Exceeding capacity aborts at runtime with `limited array capacity exceeded`.
-- `T[..]`: limited array with runtime-chosen capacity; variable-size class because its capacity metadata is constructed at runtime.
-- `T[>..]`: grow-only resizable array. It supports `push`, `append`, `pop`, `pop_n`, `resize`, and `clear` where the compiler proves no live reference/slice into it would be invalidated.
+- `T[..k]`: limited array with compile-time capacity `k`, inline and fixed-size. It supports `push`, `append`, `clear`, `pop`, `len`, `cap`, `resize`, and whole assignment if the new length fits capacity. Exceeding capacity aborts at runtime with `limited array capacity exceeded`.
+- `T[..]`: limited array with runtime-chosen capacity (`var buf: u8[..] = [..64];`); variable-size class because its capacity metadata is constructed at runtime. `.cap` returns the chosen capacity; `push`, `append`, `clear`, `resize`, and `len` work.
+- `T[>..]`: grow-only resizable array. It supports `push`, `append`, `pop`, `pop_n`, `resize`, and `clear` where the compiler proves no live reference/slice into it would be invalidated. `.cap` is not available on `T[>..]` (error: `.cap is not available on u8[>..]`); `append` grows the array instead of rejecting at a fixed ceiling.
 - `T[>..<]`: grow-shrink resizable array; references into it may live only in variables, not in stored fields or elements.
 - Arrays of variable-size elements are sequential: they can be iterated and appended, but cannot be indexed or `pop`ped. `HttpHeader[>..]` is sequential because `HttpHeader` contains `u8[]` fields.
 - `.remove()` is not an array member. Header removal uses a temporary array plus explicit `copy(...)`.

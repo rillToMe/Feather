@@ -110,6 +110,19 @@ The alternatives were rejected:
 
 `body: u8[..MAX_HTTP_BODY_LEN]` is fixed-size and inline, supports `clear()` and `append()` in place, keeps the struct's prefix fixed-size, and leaves `headers: HttpHeader[>..]` as the sole resizable final field. This makes `set_body`, `set_header`, `get_header(response.headers, ...)`, and whole-response copying all work with the verified compiler. `HttpRequest` uses the same layout for `target` and `body` for the same reason.
 
+## HTTP/1.1 serialization
+
+```goose
+fn serialize_request<B>(request: const HttpRequest&, out: B&) -> bool
+
+fn serialize_response<B>(response: const HttpResponse&, out: B&) -> bool
+fn serialize_response<B>(response: const HttpResponse&, version: HttpVersion, out: B&) -> bool
+fn serialize_response<B>(response: const HttpResponse&, method: HttpMethod, out: B&) -> bool
+fn serialize_response<B>(response: const HttpResponse&, method: HttpMethod, version: HttpVersion, out: B&) -> bool
+```
+
+Serialization writes wire bytes into a caller-provided limited byte buffer (`u8[..k]` or `u8[..]`). It computes `Content-Length`, uses CRLF delimiters, handles HEAD and bodyless statuses, and returns `false` without truncating or aborting when capacity is insufficient. On failure, output is restored to its original length. See `docs/http-serialization.md` for wire-format rules and examples.
+
 ## Examples
 
 ### Header handling
@@ -164,12 +177,16 @@ fn main() {
 - `HttpHeader[>..]` is a sequential array; direct indexing is not available. Use `get_header`, `has_header`, `remove_header`, or iterate over it.
 - `remove_header` rebuilds the header list using explicit copies because Goose has no array `.remove()` operation.
 - No TCP server, routing, or middleware is implemented yet.
+- No HTTP parser/deserializer yet.
+- Header names/values are not validated before serialization; CR/LF injection is not rejected.
+- Serialization output capacity is chosen by the caller and must be a limited byte array (`u8[..k]` or `u8[..]`).
 
 ## Running checks and tests
 
 ```text
 goose check src/feather.goose
 goose run tests/http_primitives_test.goose
+goose run tests/http_serialization_test.goose
 ```
 
 All example programs under `examples/` can also be run with `goose run <file>`.
