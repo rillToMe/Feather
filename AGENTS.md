@@ -23,6 +23,8 @@ Instructions for coding agents working in this repository. Use this file with `R
 | `src/server.goose` | `ServerConfig` validation, bounded request/response buffers, request receive loop and total deadline, parse-error mapping, response send, bounded drain, shutdown/close lifecycle, hello server helpers. | Owns accepted-connection handling and closes every accepted connection exactly once. |
 | `src/tcp.goose` | Goose `extern fn` transport bindings and transport error constants. | Declarations only; no HTTP policy. |
 | `src/tcp_transport.c` / `.h` | Winsock init/cleanup, IPv4 bind/listen/accept/connect, socket timeouts, monotonic clock, `select`-based receive deadline, send loop, half-close, close. | Socket lifecycle and byte movement only. No dynamic allocation, retained Goose slices/pointers, HTTP logic, or mutable global state. |
+| `tools/feather-generator/` | PowerShell 7 external build-time generator for the restricted named-handler source subset, its tests, and examples. | Not a runtime dependency and not invoked by Goose; writes separate generated root/module/sidecar files; no HTTP/runtime logic or compiler changes. |
+| `tools/feather-cli/` | PowerShell 7 command-line orchestrator for `generate`, `check`, `build`, and `run`; installer and tests. | Reuses `Invoke-FeatherGenerate` and invokes Goose as an external process; unique staging/cleanup only; no generator rewrite, runtime changes, or compiler changes. |
 
 Supporting documentation:
 
@@ -31,6 +33,11 @@ Supporting documentation:
 - `docs/public-api.md`: stable, experimental, and internal declaration classification; `ServerConfig` and error contracts.
 - `docs/architecture.md`: layers, dispatch flow, ownership, timeout/cleanup lifecycle.
 - `docs/request-response.md`: Request/Response facade ownership, query scratch, error semantics, dispatcher integration, and deferred JSON scope.
+- `docs/generator.md`: external source generator command, restricted subset, output layout, source scanner/discovery, handler registry, `.build` sidecar handling, diagnostics, and limitations.
+- `docs/cli.md`: Feather CLI commands, development/installed invocation, compiler discovery/version check, `.build` sidecar behavior, temporary workspace/owner metadata/recovery, exit codes, and limitations.
+- `docs/production-readiness.md`: Milestone 16 audit findings with severity, reproduction, root causes, fixes, and remaining risks.
+- `tools/feather-generator/README.md`: generator tool quick start, files, and test commands.
+- `tools/feather-cli/README.md`: CLI quick start, installation, files, and test commands.
 - `docs/tcp-transport.md`: C ABI, transport API, connection lifecycle, request deadline, reliability tests, limitations.
 - `docs/router.md`, `docs/http-primitives.md`, `docs/http-parser.md`, `docs/http-serialization.md`: subsystem contracts.
 - `docs/goose-findings.md`: verified Goose compiler behavior and probes.
@@ -57,8 +64,9 @@ $cc = 'E:\Tools\msys2\clang64\bin\clang.exe'
 - `goose run` and `goose build` need a C compiler because Feather includes native transport code; pass `--cc $cc` or set `GOOSE_CC`.
 - `goose check` typechecks Goose and does not compile the C transport.
 - The C transport test compiles `tests/tcp_transport_c_test.c` directly with `-Wall -Wextra -Werror`. The file includes `src/tcp_transport.c` and supplies deterministic send stubs.
-- Integration scripts start and stop their own servers. Their ports are `18081` (router), `18082` (REST example), `18083` (reliability server), and `18084` (facade example). Free those ports before running them.
-- Generated `.exe` files are build artifacts. Remove them before finishing a task; do not commit them.
+- Integration scripts start and stop their own servers. Their ports are `18081` (router), `18082` (REST example), `18083` (reliability server), `18084` (facade example), `18085` (generated-handler integration server), `18086` (CLI run-termination server), and `18087` (CLI stale-recovery server). Free those ports before running them.
+- Generated `.exe` files and generated source artifacts are build artifacts. Remove `.exe` files and test temporary directories (`.feather-cli-*`, `.integration-tmp-*`, `.unit-tmp-*`, `feather-cli-*` under `%TEMP%`, external install/project test directories under `%TEMP%`) before finishing a task; do not commit them.
+- Feather CLI requires Goose v2026.6 for `check`/`build`/`run` and checks `goose version` before generation; do not claim compatibility with other Goose versions without testing. Bare `import feather;` is unsupported with Goose v2026.6; examples must declare `import feather from "<path>";`.
 
 ## Build, test, and validation commands
 
@@ -127,6 +135,22 @@ Run the C transport test, then the curl/reliability integration tests:
 .\tests\server_reliability_integration.ps1
 ```
 
+Run the external generator tests (PowerShell 7, no runtime dependency):
+
+```powershell
+pwsh -NoProfile -File tools/feather-generator/tests/run-unit-tests.ps1
+pwsh -NoProfile -File tools/feather-generator/tests/run-integration-tests.ps1 -Cc $cc
+```
+
+Run the Feather CLI tests (PowerShell 7; real Goose check/build invocations):
+
+```powershell
+pwsh -NoProfile -File tools/feather-cli/tests/run-unit-tests.ps1
+pwsh -NoProfile -File tools/feather-cli/tests/run-integration-tests.ps1 -Cc $cc
+```
+
+`feather generate app.goose` writes generated root/module/sidecar artifacts; compiling them is a separate `goose build <generated-root>` step. `feather check/build/run` orchestrate the existing generator and Goose in unique staging locations with cleanup; direct `goose build app.goose` does not invoke generation. Development CLI invocation is `.\tools\feather-cli\feather.cmd`; installation is documented in `docs/cli.md` and `tools/feather-cli/install.ps1`.
+
 Finish with:
 
 ```powershell
@@ -149,6 +173,16 @@ Every validation claim must come from running the command. The reliability integ
   - Preserve supported wrappers (legacy `bool` serializers, `listen(port, ...)`) unless an explicit breaking change is approved.
   - Prefer additive APIs. A new `ServerConfig` field should have a default if existing struct literals must keep compiling.
   - Classify every visible declaration as public, experimental, or internal in `docs/public-api.md`; Goose cannot enforce privacy itself.
+- Keep the generator additive and separate from runtime:
+  - Do not move HTTP/routing/server policy into the generator or generated module; generated dispatchers wrap existing facade/router/server declarations.
+  - Keep generator source-restriction diagnostics source-located, preserve original source lines where practical, and do not make Goose builds invoke external tools.
+  - Generated output artifacts (`.generated.goose`, `<stem>_generated/`, `.generated.build`) are disposable; tests must clean temporary projects and executables.
+- Keep the CLI as orchestration only:
+  - Reuse `Invoke-FeatherGenerate`; do not reimplement scanning, discovery, enum/dispatcher generation, source transformation, or sidecar copying in `tools/feather-cli/`.
+  - Invoke Goose as an external process with preserved argument boundaries; do not parse compiler output as a stable internal API or modify the Goose compiler. Check Goose version via `goose version` before `check`/`build`/`run`; only verified Goose v2026.6 is accepted.
+  - Keep staging unique with owner metadata (PID + process start ticks), preserve `.build` sidecar-relative paths/imports, protect unrelated/default executables, remove owner metadata only after generated artifacts, recover dead owned workspaces without deleting active workspaces or unrelated files, and do not let cleanup errors mask an earlier failure.
+  - Return distinct argument/usage (`2`), CLI/system failure (`1`), Goose compiler exit codes, and application exit codes; never print success on failure. Do not claim automatic Goose diagnostic remapping or bare `import feather;` support.
+  - `feather.cmd` is a batch `%*` launcher and inherits `cmd.exe` metacharacter/empty-argument handling limits; the direct PowerShell entry point preserves argument boundaries.
 - Respect ownership and lifetimes:
   - Copy slices that must outlive their owner (`str(...)` or explicit copy). Returned header/route/query slices are borrowed for the owner's lifetime.
   - Never retain Goose slices, references, or pointers in C after a call returns.

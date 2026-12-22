@@ -81,6 +81,12 @@ Framework-generated `404`, `405`, automatic `OPTIONS`, and `500` responses repla
 
 The full flow is: `dispatch_request` reset/middleware/routing -> handler dispatcher constructs `Request` and `Response` facades -> named handler mutates facade -> `commit_response` writes raw `HttpResponse` -> existing middleware After and serializer/server send continue unchanged. See `docs/request-response.md`.
 
+## Build-time source generator
+
+`tools/feather-generator/` is an external PowerShell 7 tool, not part of the runtime architecture. `feather generate app.goose` scans a restricted source subset, writes a separate transformed root and `<stem>_generated/dispatchers.goose`, and emits deterministic handler/middleware enums plus dispatchers using the facade flow above. The generated root imports the generated module; the original source is untouched. Goose does not invoke the tool, so compilation remains `goose build <generated-root>`.
+
+`tools/feather-cli/` is a thin PowerShell 7 orchestrator over that generator and the external Goose compiler. `feather check`, `feather build`, and `feather run` stage generated files uniquely, preserve `.build` sidecar relative paths by using isolated workspaces or same-directory unique fallback names, invoke Goose with `ArgumentList` boundaries, check Goose v2026.6 via `goose version`, propagate exit codes, and clean staging. Staging uses owner metadata (mode, token, PID, process start ticks) with owner metadata removed last on cleanup; interrupted runs are recovered by scanning for dead owned workspaces without touching active workspaces or unrelated files. It is not a runtime dependency. See `docs/cli.md` and `docs/production-readiness.md`.
+
 ## Routing pipeline
 
 `match_route` strips the query portion only for path matching, computes specificity by comparing static versus parameter segments left to right, then inspects routes with the equivalent winning pattern shape. Static wins over parameter regardless of registration order. Duplicate registration rejects equivalent shapes for the same method at registration time. Route parameter values are decoded once from captured segments; decoded separators are rejected so they cannot change segment boundaries. Query parsing is a separate API (`parse_query`) and never affects route matching.
