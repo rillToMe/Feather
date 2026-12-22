@@ -169,3 +169,20 @@ goose build <file.goose> --cc <clang64-path>
 ```
 
 All `src/`, `examples/`, and `tests/` Goose files were checked with `goose check`, and examples/tests were run with `goose run` using the CLANG64 compiler. The C transport test was compiled and run with CLANG64. Router and middleware probes were compiled and run in an isolated temporary directory; the resulting tests are in `tests/router_test.goose`.
+
+## Public API redesign feasibility probes
+
+Probes compiled and run with Goose v2026.6 against the actual package:
+
+- A generic function can accept a function value after its regular arguments (`app.get("/", HomeHandler)` where `get<F>(app: App&, path)` ignores `F`); the function value still cannot be stored in data or focused back through a generic struct type.
+- `struct Holder<F>` with `Holder<Home>` compiles when only non-function fields are used, but passing `Holder<Home>` to `fn run<F>(h: const Holder<F>&)` is rejected: `cannot pass Holder<inc> as const Holder<F>&`.
+- Chained generic registration returning function-value-parameterized struct types fails inference on the second call: `cannot pass AppNode<F, Empty> as A`.
+- `const for <F> in [inc, dec]` is rejected because function values are not valid `const for` list constants.
+- `type` is a keyword: `fn type(...)` and `res.type(...)` fail with `expected identifier in function declaration/field access, found 'type'`.
+- UFCS calls resolve field names before methods: `request.method()` and `response.status(201)` fail with `field ... is not callable`.
+- A package without `namespace mylib;` is not reachable as `mylib::...` or `mylib.value`; namespace-qualified types/functions work with `namespace mylib;`, and qualified generic calls like `mylib::create<H, M>()` compile.
+- A global value named after the package (`let mylib = Token {}`) makes `mylib.create()` compile via UFCS, but does not provide `mylib.Type` syntax and is not an idiomatic namespace replacement.
+- A `Request` facade holding `const HttpRequest&` and `const RouteParams&` compiled and ran. A `Response` facade holding `HttpResponse&` failed when header mutation could shrink the response: `cannot call invoke: it shrinks raw_response while res is still used, and res may refer into raw_response`. Holding `HttpResponse` by value compiled and ran.
+- Generic methods using `const for`/`const if` serialized nested structs with `i64`, `bool`, and `const u8[:]` fields as JSON. A fixed-size field `u8[..16]` failed with `fields requires a concrete struct or variant type, got u8[..16]`.
+- A query helper returning a fixed `QueryValue` copy built from a local `QueryParams` compiled and ran; returning a borrowed parsed query value is not safe because `QueryParams` storage is caller-owned.
+- No public facade implementation was added; details and ranking are in `docs/api-redesign-feasibility.md`.

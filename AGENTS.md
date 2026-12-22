@@ -32,6 +32,7 @@ Supporting documentation:
 - `docs/tcp-transport.md`: C ABI, transport API, connection lifecycle, request deadline, reliability tests, limitations.
 - `docs/router.md`, `docs/http-primitives.md`, `docs/http-parser.md`, `docs/http-serialization.md`: subsystem contracts.
 - `docs/goose-findings.md`: verified Goose compiler behavior and probes.
+- `docs/concurrency-design.md`: verified Goose concurrency and FFI limits, architecture alternatives, ownership/resource model, and unapproved future direction.
 
 When documentation and behavior conflict, inspect the source and tests, then leave the repository consistent. Do not invent APIs or guarantees.
 
@@ -174,6 +175,7 @@ Every validation claim must come from running the command. The reliability integ
 Do not silently introduce any of the following; each requires an explicit architectural decision and updated requirements/tests/docs:
 
 - Concurrency, threads, async runtime, or a thread pool.
+  - Verified Goose limits: workers have copied stack/global state with no shared mutable memory, locks, or atomics; `thread_fn` cannot be generic; `export fn` is initial-thread only and C-native threads must not call Goose. Follow `docs/concurrency-design.md` for any proposal.
 - HTTP keep-alive or pipelining.
 - TLS.
 - HTTP/2.
