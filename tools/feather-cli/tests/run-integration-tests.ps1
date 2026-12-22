@@ -260,14 +260,14 @@ try {
     Write-Output '--- CLI help, version, and usage ---'
     $help = Invoke-FeatherCli -Arguments @('--help') -WorkingDirectory $tempRoot
     Assert-Equal $help.ExitCode 0 "global help failed: $($help.Output)"
-    Assert-Match $help.Output 'Feather CLI 0\.16\.0' 'global help title'
+    Assert-Match $help.Output 'Feather CLI 0\.17\.0' 'global help title'
     Assert-Match $help.Output 'generate\s+Write generated Goose source' 'global help lists generate'
     Assert-Match $help.Output 'check\s+Generate and typecheck' 'global help lists check'
     Assert-Match $help.Output 'build\s+Generate and build' 'global help lists build'
     Assert-Match $help.Output 'run\s+Generate, build, and execute' 'global help lists run'
     $version = Invoke-FeatherCli -Arguments @('--version') -WorkingDirectory $tempRoot
     Assert-Equal $version.ExitCode 0 'version failed'
-    Assert-Match $version.Output 'feather 0\.16\.0' 'version output'
+    Assert-Match $version.Output 'feather 0\.17\.0' 'version output'
     foreach ($command in @('generate', 'check', 'build', 'run')) {
         $commandHelp = Invoke-FeatherCli -Arguments @($command, '--help') -WorkingDirectory $tempRoot
         Assert-Equal $commandHelp.ExitCode 0 "$command help failed"
@@ -329,6 +329,39 @@ try {
     Assert-NotMatch $checkBadGen.Output 'Goose compiler: completed' 'generator failure does not run compiler'
     Assert-DirectoryNames -Directory $checkBadGenDir -Expected @('bad_gen.goose') -Message 'failed generator check cleans artifacts'
     Write-Output 'PASS check distinguishes generator errors from compiler errors'
+
+    $routeDiagDir = New-CaseDirectory 'check-route-diagnostics'
+    $invalidRouteBody = @'
+fn HomeHandler(req: feather::Request&, res: feather::Response&) {}
+
+fn main() {
+    let app = feather::create();
+    app.get("users", HomeHandler);
+    app.listen(18085);
+}
+'@
+    [void](Write-AppSource -Directory $routeDiagDir -FileName 'invalid_route.goose' -Body $invalidRouteBody)
+    $invalidRoute = Invoke-FeatherCli -Arguments @('check', 'invalid_route.goose', '--cc', $Cc) -WorkingDirectory $routeDiagDir
+    Assert-Equal $invalidRoute.ExitCode 1 'invalid route generator exit code'
+    Assert-Match $invalidRoute.Output 'invalid_route\.goose:7:13: invalid route path' 'invalid route diagnostic preserves original location'
+    Assert-Match $invalidRoute.Output "Reason: route pattern 'users' must start with '/'\." 'invalid route reason includes offending pattern and correction'
+    $duplicateRouteBody = @'
+fn HomeHandler(req: feather::Request&, res: feather::Response&) {}
+
+fn main() {
+    let app = feather::create();
+    app.get("/same", HomeHandler);
+    app.get("/same", HomeHandler);
+    app.listen(18085);
+}
+'@
+    [void](Write-AppSource -Directory $routeDiagDir -FileName 'duplicate_route.goose' -Body $duplicateRouteBody)
+    $duplicateRoute = Invoke-FeatherCli -Arguments @('check', 'duplicate_route.goose', '--cc', $Cc) -WorkingDirectory $routeDiagDir
+    Assert-Equal $duplicateRoute.ExitCode 1 'duplicate route generator exit code'
+    Assert-Match $duplicateRoute.Output 'duplicate_route\.goose:8:13: duplicate route registration' 'duplicate route diagnostic preserves original location'
+    Assert-Match $duplicateRoute.Output 'GET /same duplicates /same registered at .*duplicate_route\.goose:7:13' 'duplicate route diagnostic names previous registration'
+    Assert-DirectoryNames -Directory $routeDiagDir -Expected @('duplicate_route.goose', 'invalid_route.goose') -Message 'route diagnostics leave no generated artifacts'
+    Write-Output 'PASS check surfaces invalid and duplicate route diagnostics'
 
     $missingResult = Invoke-FeatherCli -Arguments @('check', 'missing.goose') -WorkingDirectory $checkDir
     Assert-Equal $missingResult.ExitCode 1 'missing source exit code'
@@ -838,7 +871,7 @@ int main(int argc, char **argv) {
         try {
             $installedVersion = (& $installedShim --version 2>&1 | Out-String)
             Assert-Equal $LASTEXITCODE 0 "installed shim version failed: $installedVersion"
-            Assert-Match $installedVersion 'feather 0\.16\.0' 'installed shim version output'
+            Assert-Match $installedVersion 'feather 0\.17\.0' 'installed shim version output'
             $installedCheck = (& $installedShim check 'my app.goose' --cc $Cc 2>&1 | Out-String)
             Assert-Equal $LASTEXITCODE 0 "installed shim check failed: $installedCheck"
             Assert-Match $installedCheck 'Check passed\.' 'installed shim runs check independently of repository tools'

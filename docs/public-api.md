@@ -188,6 +188,7 @@ Declarations are in namespace `feather`. See `docs/request-response.md` for owne
 ```goose
 enum ResponseStatusError { Ok, OutOfRange }
 enum ResponseBodyError { Ok, TooLarge }
+enum ResponseJsonError { Ok, TooLarge, InvalidJson }
 
 struct QueryResult {
     status: QueryParseStatus,
@@ -215,9 +216,10 @@ fn status(response: Response&, code: i32) -> ResponseStatusError
 fn header(response: Response&, name: const u8[:], value: const u8[:]) -> HttpHeaderError
 fn content_type(response: Response&, value: const u8[:]) -> HttpHeaderError
 fn send(response: Response&, value: const u8[:]) -> ResponseBodyError
+fn json(response: Response&, value: const u8[:]) -> ResponseJsonError
 ```
 
-`Request` and `Response` methods are reached through UFCS (`req.method()`, `res.send(...)`). `Request` borrows the raw request and route params; query results borrow the caller-owned `QueryParams` scratch. `Response` owns a copied `HttpResponse`; dispatchers use `wrap_response` before invoking a handler and `commit_response` after a successful handler call. `status` accepts `100..599`; `header`/`content_type` reuse `set_header` validation and replacement; `send` uses `set_body_checked` and rejects bodies over `MAX_HTTP_BODY_LEN`. Configured `ServerConfig.max_response_len` remains enforced by the checked response serializer. `res.json` is not implemented in this milestone.
+`Request` and `Response` methods are reached through UFCS (`req.method()`, `res.send(...)`). `Request` borrows the raw request and route params; query results borrow the caller-owned `QueryParams` scratch. `Response` owns a copied `HttpResponse`; dispatchers use `wrap_response` before invoking a handler and `commit_response` after a successful handler call. `status` accepts `100..599`; `header`/`content_type` reuse `set_header` validation and replacement; `send` uses `set_body_checked` and rejects bodies over `MAX_HTTP_BODY_LEN`. `json` accepts one pre-serialized JSON value up to `MAX_HTTP_BODY_LEN`, validates it with the Goose standard library `json` reader before mutation, and on success replaces `Content-Type` with `application/json` and the body; `TooLarge` and `InvalidJson` leave the response unchanged. Generic `res.json(object)` reflection serialization is deferred; see `docs/dx-design.md`. Configured `ServerConfig.max_response_len` remains enforced by the checked response serializer.
 
 ### Application and server (`src/app.goose`, `src/server.goose`)
 
@@ -253,7 +255,10 @@ struct ServerConfig {
 }
 
 fn default_server_config() -> ServerConfig
+fn set_server_bind_address(config: ServerConfig&, address: const u8[:]) -> ServerConfigError
 fn validate_server_config(config: const ServerConfig&) -> ServerConfigError
+fn server_config_error_message(error: ServerConfigError) -> const u8[:]
+fn server_error_message(code: i64) -> const u8[:]
 fn dispatch_request<H, M, HandlerF, MiddlewareF>(router: const Router<H, M>&, request: HttpRequest&, response: HttpResponse&) -> RouteOutcome
 fn handle_routed_connection<H, M, HandlerF, MiddlewareF>(connection: u64, router: const Router<H, M>&, out_error: i64&) -> bool
 fn handle_routed_connection_config<H, M, HandlerF, MiddlewareF>(connection: u64, router: const Router<H, M>&, config: const ServerConfig&, out_error: i64&) -> bool
@@ -286,6 +291,8 @@ fn serve_http_once_config(listener: u64, config: const ServerConfig&, out_error:
 | `max_response_len` | `16384` | `1..MAX_HTTP_RESPONSE_LEN`; bounds the serialization output buffer. |
 
 `request_timeout_ms` has a struct field default (`= SERVER_REQUEST_TIMEOUT_MS`), so named `ServerConfig` literals that omit it still receive the default; `default_server_config()` sets it explicitly. Negative values fail `validate_server_config` with `ServerConfigError.InvalidRequestTimeout` and `listen_config` with `SERVER_ERROR_INVALID_REQUEST_TIMEOUT` (`-13`).
+
+`set_server_bind_address(config, address)` validates the canonical numeric IPv4 address before mutating `bind_address`; invalid input returns `ServerConfigError.InvalidBindAddress` and leaves the previous address unchanged, avoiding a limited-array capacity abort for over-long input. Direct assignment of valid string literals such as `config.bind_address = "0.0.0.0";` is also verified. `server_config_error_message` and `server_error_message` return short actionable text for the typed configuration errors and numeric `SERVER_ERROR_*`/transport codes used by `listen_config`.
 
 The request deadline is a single absolute monotonic deadline (`tcp_now_ms()` uses `GetTickCount64`) started after the accepted connection passes config validation and socket timeout setup, before the first request read. It covers the complete request-reading phase: request line, headers, and body across all receives. Each receive also waits at most `recv_timeout_ms` when non-zero, so the effective wait is the smaller bound; progress on an incomplete request never extends the total deadline. Expiry stops reading, sends no HTTP response, closes the connection once, and reports `TCP_ERROR_TIMEOUT` (`10060`) through `out_error`; the server loop continues with the next connection. The deadline does not cover blocking `accept`, handler/middleware execution, serialization, response send, drain, or close. Setting `request_timeout_ms = 0` disables the total deadline; setting `recv_timeout_ms = 0` disables the per-receive bound; both `0` makes receive blocking until data, EOF, or error.
 
@@ -339,19 +346,19 @@ None in Feather's own declarations. The legacy `bool` serializers and `listen(po
 | Layer | Type / channel | Behavior |
 | --- | --- | --- |
 | Header validation | `HttpHeaderError` | `InvalidName` / `InvalidValue` returned by validation, `add_header`, `set_header`; invalid mutation is not applied. `set_header` replaces matching headers only after validation. |
-| Request/Response facade | `ResponseStatusError`, `HttpHeaderError`, `ResponseBodyError`; `QueryResult` | `status` returns `OutOfRange` and leaves status unchanged outside `100..599`; `header`/`content_type` return existing `HttpHeaderError` without partial mutation; `send` returns `TooLarge` above `MAX_HTTP_BODY_LEN` without clearing prior body; query parse failures return `MalformedEncoding`/`TooManyParameters` with cleared scratch and missing result. |
+| Request/Response facade | `ResponseStatusError`, `HttpHeaderError`, `ResponseBodyError`, `ResponseJsonError`; `QueryResult` | `status` returns `OutOfRange` and leaves status unchanged outside `100..599`; `header`/`content_type` return existing `HttpHeaderError` without partial mutation; `send` returns `TooLarge` above `MAX_HTTP_BODY_LEN` without clearing prior body; `json` returns `TooLarge` or `InvalidJson` without mutating status, headers, or body, and on `Ok` replaces `Content-Type` with `application/json` and the body; query parse failures return `MalformedEncoding`/`TooManyParameters` with cleared scratch and missing result. |
 | Parser | `ParseResult` (`ParseStatus`, `ParseError`) | `Ok` fills request and reports exact `consumed`; `Incomplete` leaves request untouched; `Error` carries a specific `ParseError` and leaves request untouched. |
 | Serializer | `SerializeError` via `serialize_*_checked`; legacy `bool` wrappers | Checked results distinguish `InvalidHeader` from `BufferTooSmall` and leave output unchanged on failure. Legacy bool wrappers return false for either cause. |
 | Router registration | `RouterError` | `InvalidPattern`, `DuplicateRoute`, `UnsupportedMethod`, `TooManyMiddleware`; failed registration leaves routes/middleware unchanged. |
 | Route match | `RouteMatchStatus` + `allow` bitmask | `Matched`, `AutomaticOptions`, `MethodNotAllowed`, `NotFound`; computed `allow` never advertises unregistered methods and adds `HEAD` for `GET` and `OPTIONS` for automatic OPTIONS. |
 | Dispatch and middleware | `HandlerResult`, `MiddlewareAction`, `RouteOutcome` | Handlers signal success/error; middleware signals Continue/Stop/Error in Before/After; dispatch returns Handled, NotFound, MethodNotAllowed, MiddlewareStopped, or Error. Error responses are `500`. |
-| Server config/startup | `ServerConfigError` + `i64 out_error` | `validate_server_config` gives a specific config error, including `InvalidRequestTimeout` for negative `request_timeout_ms`. `listen_config` returns `false` and sets negative `SERVER_ERROR_*` config codes (including `SERVER_ERROR_INVALID_REQUEST_TIMEOUT = -13`) or preserves transport init/listen/accept/close/cleanup error codes. First failure wins; cleanup errors are not hidden. |
+| Server config/startup | `ServerConfigError` + `i64 out_error` | `set_server_bind_address` validates before mutation; `validate_server_config` gives a specific config error, including `InvalidRequestTimeout` for negative `request_timeout_ms`; `server_config_error_message`/`server_error_message` describe config and numeric error codes. `listen_config` returns `false` and sets negative `SERVER_ERROR_*` config codes (including `SERVER_ERROR_INVALID_REQUEST_TIMEOUT = -13`) or preserves transport init/listen/accept/close/cleanup error codes. First failure wins; cleanup errors are not hidden. |
 | TCP transport | `i64 out_error` | `0` success; positive Winsock codes (for example `TCP_ERROR_TIMEOUT == 10060`) or negative Feather validation codes preserved from C. `listen` discards this detail by design; `listen_config` and `serve_*_once` expose it. |
 | Server connection | `bool` + `i64 out_error` | Serialization failures set `SERVER_ERROR_RESPONSE_TOO_LARGE` or `SERVER_ERROR_RESPONSE_INVALID`; timeout/send/recv errors preserve transport codes. A request deadline or receive timeout sets `TCP_ERROR_TIMEOUT`, sends no response, and closes once. Parse errors become HTTP `400/413/414/501/505` responses before routing. |
 
 ## Verification scope
 
-`tests/api_test.goose`, `tests/tcp_transport_test.goose`, `tests/tcp_transport_c_test.c`, and `tests/server_reliability_integration.ps1` verify request-deadline defaults/validation, silent and incomplete slow clients, trickle timeout and within-deadline trickle success, disconnect cleanup, exact and over-limit request/response boundaries, serializer failures with zero bytes, parse-error responses, and recovery of subsequent connections. Only Windows Winsock2 on loopback with the listed toolchain is tested.
+`tests/api_test.goose`, `tests/request_response_test.goose`, `tests/tcp_transport_test.goose`, `tests/tcp_transport_c_test.c`, and `tests/server_reliability_integration.ps1` verify request-deadline defaults/validation, silent and incomplete slow clients, trickle timeout and within-deadline trickle success, disconnect cleanup, exact and over-limit request/response boundaries, serializer failures with zero bytes, parse-error responses, recovery of subsequent connections, Request borrowing/query scratch, Response no-partial-mutation behavior, `res.json` validation/size limits, and `ServerConfig` helper/message behavior. Only Windows Winsock2 on loopback with the listed toolchain is tested.
 
 Unverified or absent: POSIX/other Winsock versions; non-loopback network faults; aggregate handler/middleware or response-send deadlines (the request deadline covers reception only); accept timeout or signal shutdown; deterministic `WSAEINTR` and mid-write failure injection on the server path (the send loop and peer-reset paths are tested in C). Timeout expiry closes without a `408` response.
 
@@ -365,5 +372,5 @@ Unverified or absent: POSIX/other Winsock versions; non-loopback network faults;
 - `max_request_len`/`max_response_len` cannot exceed compile-time stack ceilings (`16384` bytes each). Bodies remain limited to `MAX_HTTP_BODY_LEN` (8192) and targets to `MAX_HTTP_TARGET_LEN` (2048).
 - Route parameters are limited to 8 per route, 32-byte names, and target-length values. Query parser supports at most 32 pairs.
 - Malformed encoded route parameters produce `404` through ordinary route matching; malformed query encoding returns `QueryParseStatus.MalformedEncoding` to the handler.
-- No automatic JSON/form body parser; the REST example uses URL-encoded forms and the existing query parser.
+- No automatic JSON/form body parser; `res.json(value)` accepts validated pre-serialized JSON text (see `docs/dx-design.md`), and the REST example uses URL-encoded forms and the existing query parser.
 - `listen` blocks forever until accept fails and does not handle OS shutdown signals.

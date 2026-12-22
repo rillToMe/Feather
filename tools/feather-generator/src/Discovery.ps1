@@ -31,6 +31,95 @@ function Resolve-FeatherPath {
     return [System.IO.Path]::GetFullPath([System.IO.Path]::Combine($BaseDirectory, $Path))
 }
 
+function Get-GooseRoutePatternError {
+    param([Parameter(Mandatory)][AllowEmptyString()][string]$Pattern)
+    if ($Pattern.Length -eq 0 -or $Pattern[0] -ne [char]47) {
+        return "route pattern '$Pattern' must start with '/'."
+    }
+    if ($Pattern.Length -gt 2048) {
+        return "route pattern '$Pattern' exceeds 2048 bytes."
+    }
+    for ($i = 0; $i -lt $Pattern.Length; $i++) {
+        $code = [int]$Pattern[$i]
+        if ($code -eq 63) {
+            return "route pattern '$Pattern' cannot contain '?'; query strings are matched separately."
+        }
+        if ($code -lt 33 -or $code -gt 126) {
+            return 'route path may contain only printable ASCII bytes (33..126) and no ? character.'
+        }
+    }
+    if ($Pattern -eq '/') {
+        return $null
+    }
+
+    $seen = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+    $paramCount = 0
+    $pos = 1
+    while ($true) {
+        $end = $pos
+        while ($end -lt $Pattern.Length -and $Pattern[$end] -ne [char]47) {
+            $end += 1
+        }
+        $segmentLen = $end - $pos
+        if ($segmentLen -eq 0) {
+            if ($pos -ne $Pattern.Length) {
+                return "route pattern '$Pattern' contains an empty segment; only '/' or a single trailing slash is allowed."
+            }
+        } elseif ($Pattern[$pos] -eq [char]58) {
+            $nameLen = $segmentLen - 1
+            if ($nameLen -lt 1 -or $nameLen -gt 32) {
+                return "route pattern '$Pattern' has a parameter name that is not 1-32 characters long."
+            }
+            for ($ni = $pos + 1; $ni -lt $end; $ni++) {
+                $ch = [int]$Pattern[$ni]
+                $valid = ($ch -ge 48 -and $ch -le 57) -or ($ch -ge 65 -and $ch -le 90) -or ($ch -ge 97 -and $ch -le 122) -or $ch -eq 95
+                if (-not $valid) {
+                    return "route pattern '$Pattern' has a parameter name with characters other than ASCII letters, digits, and '_'."
+                }
+            }
+            $name = $Pattern.Substring($pos + 1, $nameLen)
+            if (-not $seen.Add($name)) {
+                return "route pattern '$Pattern' repeats parameter ':$name'; parameter names must be unique per route."
+            }
+            if ($paramCount -ge 8) {
+                return "route pattern '$Pattern' has more than 8 parameters."
+            }
+            $paramCount += 1
+        }
+        if ($end -eq $Pattern.Length) {
+            break
+        }
+        $pos = $end + 1
+    }
+    return $null
+}
+
+function Get-GooseRoutePatternShape {
+    param([Parameter(Mandatory)][string]$Pattern)
+    if ($Pattern -eq '/') {
+        return '/'
+    }
+    $segments = [System.Collections.Generic.List[string]]::new()
+    $pos = 1
+    while ($true) {
+        $end = $pos
+        while ($end -lt $Pattern.Length -and $Pattern[$end] -ne [char]47) {
+            $end += 1
+        }
+        $segment = $Pattern.Substring($pos, $end - $pos)
+        if ($segment.Length -gt 0 -and $segment[0] -eq [char]58) {
+            $segments.Add(':')
+        } else {
+            $segments.Add($segment)
+        }
+        if ($end -eq $Pattern.Length) {
+            break
+        }
+        $pos = $end + 1
+    }
+    return '/' + ($segments -join '/')
+}
+
 function Get-GooseDepthInfo {
     param(
         [Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Tokens,
@@ -637,8 +726,10 @@ function Get-FeatherDiscovery {
     }
 
     $routeMethods = @('get', 'head', 'post', 'put', 'patch', 'delete', 'options')
-    $recognizedMethods = @('get', 'head', 'post', 'put', 'patch', 'delete', 'options', 'use', 'listen', 'listen_config')
+    $unsupportedRouteMethods = @('connect', 'trace')
+    $recognizedMethods = @('get', 'head', 'post', 'put', 'patch', 'delete', 'options', 'connect', 'trace', 'use', 'listen', 'listen_config')
     $routes = [System.Collections.Generic.List[object]]::new()
+    $routeShapes = [System.Collections.Generic.Dictionary[string, object]]::new([System.StringComparer]::Ordinal)
     $middlewares = [System.Collections.Generic.List[object]]::new()
     $listenCalls = [System.Collections.Generic.List[object]]::new()
     $appName = $app.Name
@@ -673,6 +764,9 @@ function Get-FeatherDiscovery {
         if ($closeIdx -lt 0) {
             Throw-FeatherDiagnostic -Path $DisplayPath -Line $tokens[$openIdx].Line -Column $tokens[$openIdx].Column -Message "unclosed '(' in application call"
         }
+        if ($unsupportedRouteMethods -ccontains $method) {
+            Throw-FeatherDiagnostic -Path $DisplayPath -Line $tokens[$i + 2].Line -Column $tokens[$i + 2].Column -Message "unsupported route method 'app.$method'" -Reason 'Feather routes support app.get, app.head, app.post, app.put, app.patch, app.delete, and app.options.'
+        }
         $direct = ((& $isStatementStart $i) -and $closeIdx + 1 -lt $tokens.Count -and $tokens[$closeIdx + 1].Text -eq ';')
         if (-not $direct) {
             $insideMain = ($i -gt $mainOpen -and $i -lt $mainClose)
@@ -694,12 +788,25 @@ function Get-FeatherDiscovery {
             Throw-FeatherDiagnostic -Path $DisplayPath -Line $tokens[$i].Line -Column $tokens[$i].Column -Message 'app.listen calls must be direct statements in main' -Reason "move ${appName}.${method}(...) to a direct statement in main; wrapping it in another expression is not supported."
         }
 
-        if ($method -ceq 'listen_config') {
-            Throw-FeatherDiagnostic -Path $DisplayPath -Line $tokens[$i + 2].Line -Column $tokens[$i + 2].Column -Message 'unsupported application method' -Reason 'app.listen_config is not supported by the generator yet; use app.listen(port).'
-        }
-
         $callInfo = Get-GooseCallArguments -Tokens $tokens -Depth $depth -OpenParen $openIdx -CloseParen $closeIdx
         $callArgs = $callInfo.Arguments
+        if ($method -ceq 'listen_config') {
+            if ($callArgs.Count -ne 2 -or @($callArgs[0]).Count -eq 0 -or @($callArgs[1]).Count -eq 0) {
+                Throw-FeatherDiagnostic -Path $DisplayPath -Line $tokens[$i].Line -Column $tokens[$i].Column -Message 'unsupported app.listen_config call' -Reason 'use app.listen_config(config, error); the generator adds dispatcher arguments automatically.'
+            }
+            $listenCalls.Add([pscustomobject]@{
+                AppToken = $tokens[$i]
+                MethodToken = $tokens[$i + 2]
+                Method = 'listen_config'
+                OpenParen = $openIdx
+                CloseParen = $closeIdx
+                CloseParenStart = $tokens[$closeIdx].Start
+                Line = $tokens[$i].Line
+                Column = $tokens[$i].Column
+            })
+            continue
+        }
+
         if ($routeMethods -ccontains $method) {
             if ($callArgs.Count -ne 2) {
                 Throw-FeatherDiagnostic -Path $DisplayPath -Line $tokens[$i].Line -Column $tokens[$i].Column -Message 'unsupported route registration' -Reason "app.${method} requires exactly two arguments: a literal route path and a named handler."
@@ -709,12 +816,30 @@ function Get-FeatherDiscovery {
                 $loc = if ($pathArg.Count -gt 0) { $pathArg[0] } else { $tokens[$i] }
                 Throw-FeatherDiagnostic -Path $DisplayPath -Line $loc.Line -Column $loc.Column -Message 'dynamic route paths are not supported yet' -Reason 'route path must be one string literal.'
             }
+            $pathToken = $pathArg[0]
+            $pathValue = Get-GooseStringValue -Literal $pathToken.Text
+            $patternError = Get-GooseRoutePatternError -Pattern $pathValue
+            if ($null -ne $patternError) {
+                Throw-FeatherDiagnostic -Path $DisplayPath -Line $pathToken.Line -Column $pathToken.Column -Message 'invalid route path' -Reason $patternError
+            }
+            $shapeKey = $method + [char]0 + (Get-GooseRoutePatternShape -Pattern $pathValue)
+            if ($routeShapes.ContainsKey($shapeKey)) {
+                $previous = $routeShapes[$shapeKey]
+                Throw-FeatherDiagnostic -Path $DisplayPath -Line $pathToken.Line -Column $pathToken.Column -Message 'duplicate route registration' -Reason "$($method.ToUpperInvariant()) $pathValue duplicates $($previous.Path) registered at $($DisplayPath):$($previous.Line):$($previous.Column); parameter names do not distinguish duplicate routes. Remove the duplicate or use another method or pattern."
+            }
+            $routeShapes[$shapeKey] = [pscustomobject]@{
+                Method = $method.ToUpperInvariant()
+                Path = $pathValue
+                Line = $pathToken.Line
+                Column = $pathToken.Column
+            }
             $handlerArg = @($callArgs[1])
             $handlerRef = Parse-GooseNamedReference -ArgTokens $handlerArg -SourcePath $DisplayPath -SourceText $text -DiagnosticMessage 'unsupported route registration' -DiagnosticReason 'handler must be a named function identifier, for example HomeHandler or handlers::HomeHandler.' -Aliases $summary.Aliases
             $route = [pscustomobject]@{
                 Index = $routes.Count
                 Method = $method
-                PathToken = $pathArg[0]
+                PathToken = $pathToken
+                PathValue = $pathValue
                 Handler = $handlerRef
                 HandlerVariant = $null
                 HandlerEntry = $null
@@ -767,6 +892,7 @@ function Get-FeatherDiscovery {
             $listenCalls.Add([pscustomobject]@{
                 AppToken = $tokens[$i]
                 MethodToken = $tokens[$i + 2]
+                Method = 'listen'
                 OpenParen = $openIdx
                 CloseParen = $closeIdx
                 CloseParenStart = $tokens[$closeIdx].Start

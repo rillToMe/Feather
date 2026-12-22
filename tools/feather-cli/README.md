@@ -11,7 +11,7 @@ feather run app.goose
 
 The CLI reuses the existing generator from `tools/feather-generator/`; it does not reimplement scanning, discovery, enum generation, dispatcher generation, or source transformation. Direct `goose build app.goose` does not run the generator.
 
-Current version: `0.16.0`. Requirements: Windows, PowerShell 7 (`pwsh`), Goose v2026.6 (verified and enforced by `check`/`build`/`run`), and CLANG64 for native builds. Other Goose versions are rejected with actionable errors until tested.
+Current version: `0.17.0`. Requirements: Windows, PowerShell 7 (`pwsh`), Goose v2026.6 (verified and enforced by `check`/`build`/`run`), and CLANG64 for native builds. Other Goose versions are rejected with actionable errors until tested.
 
 ## Development invocation
 

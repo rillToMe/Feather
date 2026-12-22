@@ -42,11 +42,6 @@ fn api_middleware(
     return MiddlewareAction.Continue;
 }
 
-fn set_bind_address(config: ServerConfig&, text: const u8[:]) {
-    config.bind_address.clear();
-    config.bind_address.append(text);
-}
-
 fn test_checked_serialization_errors() {
     var request = HttpRequest {
         method: HttpMethod.Get,
@@ -102,19 +97,23 @@ fn test_server_config_defaults_and_validation() {
     assert(config.max_response_len == MAX_HTTP_RESPONSE_LEN);
     assert(validate_server_config(config) == ServerConfigError.Ok);
 
-    set_bind_address(config, "0.0.0.0");
+    assert(set_server_bind_address(config, "0.0.0.0") == ServerConfigError.Ok);
     assert(validate_server_config(config) == ServerConfigError.Ok);
-    set_bind_address(config, "255.255.255.255");
+    assert(set_server_bind_address(config, "255.255.255.255") == ServerConfigError.Ok);
     assert(validate_server_config(config) == ServerConfigError.Ok);
-    set_bind_address(config, "256.0.0.1");
+    assert(set_server_bind_address(config, "256.0.0.1") == ServerConfigError.InvalidBindAddress);
+    assert(config.bind_address == "255.255.255.255");
+    assert(set_server_bind_address(config, "127.0.0") == ServerConfigError.InvalidBindAddress);
+    assert(set_server_bind_address(config, "01.2.3.4") == ServerConfigError.InvalidBindAddress);
+    assert(set_server_bind_address(config, "localhost") == ServerConfigError.InvalidBindAddress);
+    assert(set_server_bind_address(config, "127.0.0.1 ") == ServerConfigError.InvalidBindAddress);
+    assert(config.bind_address == "255.255.255.255");
+    config.bind_address.clear();
+    config.bind_address.append("256.0.0.1");
     assert(validate_server_config(config) == ServerConfigError.InvalidBindAddress);
-    set_bind_address(config, "127.0.0");
-    assert(validate_server_config(config) == ServerConfigError.InvalidBindAddress);
-    set_bind_address(config, "01.2.3.4");
-    assert(validate_server_config(config) == ServerConfigError.InvalidBindAddress);
-    set_bind_address(config, "localhost");
-    assert(validate_server_config(config) == ServerConfigError.InvalidBindAddress);
-    set_bind_address(config, "127.0.0.1 ");
+    config = default_server_config();
+    config.bind_address.clear();
+    config.bind_address.append("localhost");
     assert(validate_server_config(config) == ServerConfigError.InvalidBindAddress);
 
     config = default_server_config();
@@ -157,6 +156,36 @@ fn test_server_config_defaults_and_validation() {
     assert(validate_server_config(config) == ServerConfigError.InvalidResponseLimit);
     config.max_response_len = 1;
     assert(validate_server_config(config) == ServerConfigError.Ok);
+
+    var helper_config = default_server_config();
+    assert(set_server_bind_address(helper_config, "0.0.0.0") == ServerConfigError.Ok);
+    assert(helper_config.bind_address == "0.0.0.0");
+    assert(set_server_bind_address(helper_config, "localhost") == ServerConfigError.InvalidBindAddress);
+    assert(helper_config.bind_address == "0.0.0.0");
+    assert(set_server_bind_address(helper_config, "1234.0.0.1") == ServerConfigError.InvalidBindAddress);
+    assert(helper_config.bind_address == "0.0.0.0");
+    assert(set_server_bind_address(helper_config, "255.255.255.255") == ServerConfigError.Ok);
+    assert(helper_config.bind_address == "255.255.255.255");
+
+    assert(server_config_error_message(ServerConfigError.Ok) == "configuration is valid");
+    assert(server_config_error_message(ServerConfigError.InvalidBindAddress) == "bind_address must be a canonical numeric IPv4 address such as 127.0.0.1");
+    assert(server_config_error_message(ServerConfigError.InvalidPort) == "port must be between 0 and 65535");
+    assert(server_config_error_message(ServerConfigError.InvalidTimeout) == "recv_timeout_ms and send_timeout_ms must be non-negative");
+    assert(server_config_error_message(ServerConfigError.InvalidRequestTimeout) == "request_timeout_ms must be non-negative");
+    assert(server_config_error_message(ServerConfigError.InvalidRequestLimit) == "max_request_len must be between 1 and MAX_HTTP_REQUEST_LEN");
+    assert(server_config_error_message(ServerConfigError.InvalidResponseLimit) == "max_response_len must be between 1 and MAX_HTTP_RESPONSE_LEN");
+
+    assert(server_error_message(0) == "ok");
+    assert(server_error_message(SERVER_ERROR_RESPONSE_TOO_LARGE) == "response exceeds ServerConfig.max_response_len");
+    assert(server_error_message(SERVER_ERROR_RESPONSE_INVALID) == "response contains an invalid header");
+    assert(server_error_message(SERVER_ERROR_INVALID_BIND_ADDRESS) == "bind_address must be a canonical numeric IPv4 address such as 127.0.0.1");
+    assert(server_error_message(SERVER_ERROR_INVALID_PORT) == "port must be between 0 and 65535");
+    assert(server_error_message(SERVER_ERROR_INVALID_TIMEOUT) == "recv_timeout_ms and send_timeout_ms must be non-negative");
+    assert(server_error_message(SERVER_ERROR_INVALID_REQUEST_LIMIT) == "max_request_len must be between 1 and MAX_HTTP_REQUEST_LEN");
+    assert(server_error_message(SERVER_ERROR_INVALID_RESPONSE_LIMIT) == "max_response_len must be between 1 and MAX_HTTP_RESPONSE_LEN");
+    assert(server_error_message(SERVER_ERROR_INVALID_REQUEST_TIMEOUT) == "request_timeout_ms must be non-negative");
+    assert(server_error_message(TCP_ERROR_TIMEOUT) == "request or socket operation timed out");
+    assert(server_error_message(TCP_ERROR_INVALID_PORT) == "invalid port (must be 0..65535)");
 }
 
 fn test_listen_config_validation() {
@@ -164,7 +193,8 @@ fn test_listen_config_validation() {
     assert(app.get("/", ApiHandler.Ok) == RouterError.Ok);
 
     var config = default_server_config();
-    set_bind_address(config, "localhost");
+    config.bind_address.clear();
+    config.bind_address.append("localhost");
     var error: i64 = 0;
     assert(!app.listen_config(config, error, api_handler, api_middleware));
     assert(error == SERVER_ERROR_INVALID_BIND_ADDRESS);

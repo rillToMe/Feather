@@ -124,7 +124,7 @@ Feather is not positioned for direct untrusted-network deployment: it has no TLS
 | NFR-07 | Public API changes must preserve compatibility unless explicitly breaking. | `struct` default preserves omitted `request_timeout_ms`; legacy serializers and `listen` remain supported; additions are documented/classified. |
 | NFR-08 | Code must stay testable with no external dependencies. | Goose assert suites, standalone C test under `-Wall -Wextra -Werror`, PowerShell/native-socket integration, curl integration; only Windows system socket library `ws2_32`. |
 | NFR-09 | Documentation must state verified guarantees and unverified edges. | README/docs/PRD separate verified behavior from unverified platform/network conditions and absent features. |
-| NFR-10 | Performance must not be claimed without measurement. | Sequential blocking design; no throughput/latency benchmark or performance SLA is established. |
+| NFR-10 | Performance must not be claimed without measurement. | Measured by Milestone 18 benchmark/stress suites on same-host Windows loopback (`docs/benchmarking.md`, `docs/stress-testing.md`, `docs/performance-analysis.md`); raw evidence in `benchmarks/results/20261222-full/`. Sequential blocking design; no throughput/latency SLA is established. Official server sweeps were client-process limited, so server capacity is not established; the 1,000,000-request stress target recorded 2 failures/timeouts. |
 
 ## 10. Architecture overview
 
@@ -192,12 +192,15 @@ All requests are processed one at a time. No response parsing, keep-alive, pipel
 | Chunked/other transfer encodings | **Not supported** | Explicitly rejected as unsupported/conflicting framing. |
 | Deterministic router and query parser | **Implemented** | 7 registerable methods; static/param patterns; max 8 params, 32 query pairs. |
 | Middleware Before/After lifecycle | **Implemented** | Enum tags plus dispatchers; no runtime `next()` function values. |
-| `ServerConfig` validation and configurable limits/timeouts/deadline | **Implemented** | Numeric IPv4 bind only; 7 fields; defaults 127.0.0.1:8080, 5000 ms, 16384 bytes. |
+| `ServerConfig` validation and configurable limits/timeouts/deadline | **Implemented** | Numeric IPv4 bind only; 7 fields; defaults 127.0.0.1:8080, 5000 ms, 16384 bytes; checked `set_server_bind_address` and config/error message helpers. |
+| Request/Response facade | **Implemented** | `feather::create`, borrowed Request accessors with caller-owned query scratch, checked Response mutation (`status`, `header`, `content_type`, `send`), and validated pre-serialized `json`; generic object JSON deferred. |
+| External source generator and CLI | **Implemented** | Named handlers/middleware, all seven route methods, `listen`/`listen_config` transformation, source-located invalid/duplicate route diagnostics, staging/recovery, Goose v2026.6 gate. |
 | Absolute request-read deadline and slow-client cleanup | **Implemented** | Bounds reception only; no aggregate handler/send deadline; no `408`; zero disables. |
 | Aggregate request execution/send deadline | **Not supported** | Handler/middleware runtime, serialization, aggregate send, drain, and close are not bounded by the request deadline. |
 | Response size/invalid-header serialization failure handling | **Implemented** | Zero bytes sent on serializer failure. |
 | Best-effort post-response/error drain | **Implemented (bounded)** | 64 KiB / 8 reads / 100 ms read timeout; not a delivery guarantee under reset/large uploads. |
 | Windows Winsock2 transport | **Implemented / Experimental API** | Explicit init/cleanup, IPv4 listen/accept, loopback connect, timers, send/recv/shutdown/close. |
+| Benchmark and stress infrastructure | **Implemented** | Isolated `benchmarks/` harness: microbenchmarks, production server concurrency/baselines/memory, experimental event-loop suite, connection waves, protocol probes, volume stress, and soak; machine-readable results and analysis in `docs/benchmarking.md`, `docs/stress-testing.md`, `docs/performance-analysis.md`. |
 | Loopback server examples and REST CRUD example | **Implemented** | In-memory tutorial data; not production persistence/auth. |
 | Concurrency, async runtime, thread pool | **Not supported** | Sequential single connection only. |
 | Keep-alive / pipelining | **Not supported** | One request per connection; extra bytes drain best-effort only. |
@@ -206,7 +209,7 @@ All requests are processed one at a time. No response parsing, keep-alive, pipel
 | POSIX / non-Windows backend | **Not supported** | C includes Winsock/Windows headers only. |
 | Accept timeout / signal-driven graceful shutdown | **Not supported** | Blocking accept; no handling of OS shutdown signals. |
 | DNS, hostnames, IPv6 | **Not supported** | Canonical numeric IPv4 only. |
-| Automatic JSON or form body parser | **Not supported** | REST example manually parses URL-encoded form bodies via existing query parser. |
+| Automatic JSON or form body parser | **Not supported** | `res.json(value)` validates and sends pre-serialized JSON text only; no reflective object serializer. REST example manually parses URL-encoded form bodies via existing query parser. |
 
 ## 14. Known limitations
 
@@ -222,7 +225,7 @@ All requests are processed one at a time. No response parsing, keep-alive, pipel
 - No dynamic route removal/introspection beyond public fields, no wildcard/catch-all/regex/optional route features, no trailing-slash normalization. Changing handler/middleware tags requires extending their enum and dispatcher.
 - REST example data is global in-memory storage limited to 8 users and resets on process restart; it is not a production data layer.
 - Verification is Windows loopback only with the listed compiler/runtime. Timing integration tests depend on host scheduling; non-loopback failures and deterministic server-path `WSAEINTR`/mid-write failure injection are unverified. C transport tests separately cover mock partial/failed send, real timeouts, and peer reset.
-- No throughput or latency benchmark exists.
+- Benchmark evidence exists only for the recorded same-host Windows loopback run (`benchmarks/results/20261222-full/`): Goose v2026.6, clang 23.1.8, i5-12450HX, Windows 11. It is not a production SLA or capacity guarantee. Official server sweeps were limited by the single loadgen process (client CPU frequently 92-98% of one core, server CPU never reached the 80% heuristic threshold), so Feather's server throughput ceiling was not established. The 1,000,000-request volume stress target recorded 2 failures (1 connection failure, 1 timeout) with 999,998 successful requests, and the 21,035.9 ms max-latency outlier's root cause is unconfirmed. Only the five-minute soak was run; 15/30/60-minute soak targets were skipped for session time budget. See `docs/performance-analysis.md` and `docs/stress-testing.md`.
 
 ## 15. Roadmap
 
@@ -237,6 +240,7 @@ The repository history and tests support the following delivered stages:
 5. Deterministic router, query parsing, and middleware lifecycle.
 6. Public API stabilization/classification and compatibility wrappers.
 7. Server reliability hardening: configurable limits/timeouts, absolute request-read deadline, slow-client cleanup, serializer failure safety, bounded drain, and exactly-one close.
+8. Reproducible benchmark and stress infrastructure (Milestone 18): parser/serializer/router/facade microbenchmarks, production server concurrency 1-256, fixed-response native/Goose baselines, isolated event-loop measurements, memory suite, connection/protocol stress, 10k-1M volume stress, and soak runner with raw evidence in `benchmarks/results/20261222-full/`.
 
 These are completed baseline capabilities, not claims about future delivery.
 
@@ -265,11 +269,12 @@ Any scope-restricting or architecture-changing item from the Non-goals list requ
 
 ### Current baseline acceptance
 
-- All checked-in `.goose` files pass `goose check`.
-- All six Goose test suites pass: HTTP primitives, serialization, parser, TCP transport, router, and API/config/deadline tests.
-- All nine non-server examples run; all server/example targets build with the verified CLANG64 compiler.
+- All non-generator checked-in `.goose` files pass `goose check`; generator-based example sources pass `feather check` after generation.
+- All seven Goose test suites pass: HTTP primitives, serialization, parser, TCP transport, router, API/config/deadline, and request/response facade tests.
+- All nine non-server raw examples run; raw server examples (`tcp_hello_server`, `routed_server`, `facade_server`) build with the verified CLANG64 compiler.
+- Generator-based examples (`simple_server`, `request_response`, `server_config`, `rest_api`) pass `feather check` and `feather build`; the server examples pass their curl integration scripts.
 - The C transport test compiles and passes with `-std=c11 -O2 -Wall -Wextra -Werror` and `-lws2_32`.
-- Router curl, REST curl, and server reliability integration scripts pass on their documented ports.
+- Router curl, REST curl, facade curl, DX example curl, and server reliability integration scripts pass on their documented ports.
 - Verified guarantees in this PRD match `docs/public-api.md`, `docs/architecture.md`, `docs/tcp-transport.md`, and `README.md`.
 - Unverified platform/network conditions and limitations are stated explicitly; no planned or unsupported item is described as existing.
 - `AGENTS.md`, `PRD.md`, README, and architecture/API/transport docs agree on entry point, toolchain, defaults, limits, deadline scope, cleanup behavior, and scope restrictions.

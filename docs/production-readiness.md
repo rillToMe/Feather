@@ -168,7 +168,7 @@ Normal execution cleanup remains in PowerShell `finally` blocks; console Ctrl+C 
 - Only Goose `v2026.6 (runtime 7dae532b125a)` is installed in the verified environment; older/newer Goose binaries were not available for testing. No broader compatibility range is claimed.
 - CLI enforces exact `v2026.6` by running `goose version`; `v2026.5` fake compiler and non-responsive `version` are rejected with actionable messages.
 - Generator output shape, facade calls, `.build` sidecar behavior, and run/build execution remain verified only with Goose v2026.6.
-- `feather --version` reports the Feather CLI version (`0.16.0`); Goose version is reported by Goose itself and checked during compiler-backed commands.
+- Milestone 16 `feather --version` reported `0.16.0` (current Milestone 17 CLI version is `0.17.0`; see `docs/cli.md`); Goose version is reported by Goose itself and checked during compiler-backed commands.
 
 ## Validation
 

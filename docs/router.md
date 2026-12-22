@@ -319,7 +319,7 @@ fn main() {
 }
 ```
 
-`examples/routed_server.goose` is a runnable server with static, parameter, POST, HEAD, and OPTIONS routes plus middleware. `examples/rest_api.goose` demonstrates an in-memory REST API with `ServerConfig`, query parsing, middleware, CRUD routes, and 404/405 behavior.
+`examples/routed_server.goose` is a runnable raw-API server with static, parameter, POST, HEAD, and OPTIONS routes plus middleware. `examples/rest_api.goose` is a generator-based in-memory REST API using `ServerConfig`, named handlers/middleware, query parsing, CRUD routes, JSON responses, and framework 404/405 behavior. See `docs/dx-design.md` for the full example/API design and `docs/generator.md` for generator-time route validation and `listen_config` transformation.
 
 ## Tests
 

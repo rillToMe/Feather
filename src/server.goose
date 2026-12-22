@@ -102,6 +102,19 @@ fn parse_ipv4_address(text: const u8[:], out: u32&) -> bool {
     return true;
 }
 
+fn set_server_bind_address(
+    config:  ServerConfig&,
+    address: const u8[:]
+) -> ServerConfigError {
+    var parsed: u32 = 0;
+    if !parse_ipv4_address(address, parsed) {
+        return ServerConfigError.InvalidBindAddress;
+    }
+    config.bind_address.clear();
+    config.bind_address.append(address);
+    return ServerConfigError.Ok;
+}
+
 fn validate_server_config(config: const ServerConfig&) -> ServerConfigError {
     var address: u32 = 0;
     if !parse_ipv4_address(config.bind_address, address) {
@@ -123,6 +136,80 @@ fn validate_server_config(config: const ServerConfig&) -> ServerConfigError {
         return ServerConfigError.InvalidResponseLimit;
     }
     return ServerConfigError.Ok;
+}
+
+fn server_config_error_message(error: ServerConfigError) -> const u8[:] {
+    if error == ServerConfigError.Ok {
+        return "configuration is valid";
+    }
+    if error == ServerConfigError.InvalidBindAddress {
+        return "bind_address must be a canonical numeric IPv4 address such as 127.0.0.1";
+    }
+    if error == ServerConfigError.InvalidPort {
+        return "port must be between 0 and 65535";
+    }
+    if error == ServerConfigError.InvalidTimeout {
+        return "recv_timeout_ms and send_timeout_ms must be non-negative";
+    }
+    if error == ServerConfigError.InvalidRequestTimeout {
+        return "request_timeout_ms must be non-negative";
+    }
+    if error == ServerConfigError.InvalidRequestLimit {
+        return "max_request_len must be between 1 and MAX_HTTP_REQUEST_LEN";
+    }
+    if error == ServerConfigError.InvalidResponseLimit {
+        return "max_response_len must be between 1 and MAX_HTTP_RESPONSE_LEN";
+    }
+    return "unknown server configuration error";
+}
+
+fn server_error_message(code: i64) -> const u8[:] {
+    if code == 0 {
+        return "ok";
+    }
+    if code == SERVER_ERROR_RESPONSE_TOO_LARGE {
+        return "response exceeds ServerConfig.max_response_len";
+    }
+    if code == SERVER_ERROR_RESPONSE_INVALID {
+        return "response contains an invalid header";
+    }
+    if code == SERVER_ERROR_INVALID_BIND_ADDRESS {
+        return "bind_address must be a canonical numeric IPv4 address such as 127.0.0.1";
+    }
+    if code == SERVER_ERROR_INVALID_PORT {
+        return "port must be between 0 and 65535";
+    }
+    if code == SERVER_ERROR_INVALID_TIMEOUT {
+        return "recv_timeout_ms and send_timeout_ms must be non-negative";
+    }
+    if code == SERVER_ERROR_INVALID_REQUEST_LIMIT {
+        return "max_request_len must be between 1 and MAX_HTTP_REQUEST_LEN";
+    }
+    if code == SERVER_ERROR_INVALID_RESPONSE_LIMIT {
+        return "max_response_len must be between 1 and MAX_HTTP_RESPONSE_LEN";
+    }
+    if code == SERVER_ERROR_INVALID_REQUEST_TIMEOUT {
+        return "request_timeout_ms must be non-negative";
+    }
+    if code == TCP_ERROR_INVALID_PORT {
+        return "invalid port (must be 0..65535)";
+    }
+    if code == TCP_ERROR_INVALID_HANDLE {
+        return "invalid transport handle";
+    }
+    if code == TCP_ERROR_INVALID_ARGUMENT {
+        return "invalid transport argument";
+    }
+    if code == TCP_ERROR_SEND_FAILED {
+        return "send failed";
+    }
+    if code == TCP_ERROR_INVALID_TIMEOUT {
+        return "invalid socket timeout";
+    }
+    if code == TCP_ERROR_TIMEOUT {
+        return "request or socket operation timed out";
+    }
+    return "Winsock transport error; see docs/tcp-transport.md";
 }
 
 fn server_config_error_code(error: ServerConfigError) -> i64 {

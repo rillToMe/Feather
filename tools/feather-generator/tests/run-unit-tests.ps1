@@ -223,7 +223,7 @@ fn main() {
         Assert-Match $module 'return MiddlewareAction\.Continue;' 'no-middleware dispatcher continues'
     }
 
-    Invoke-Test 'discovery preserves duplicate route registrations' {
+    Invoke-Test 'duplicate route registrations are rejected at the original location' {
         $project = New-TestProject 'duplicate_routes'
         $source = @"
 import feather from "$(Get-ImportPath -ProjectDirectory $project)";
@@ -236,12 +236,128 @@ fn main() {
 }
 "@
         $inputPath = Write-TestSource -ProjectDirectory $project -FileName 'app.goose' -Content $source
+        Assert-Throws { Invoke-FeatherGenerate -InputPath $inputPath } "app\.goose:6:13: duplicate route registration" 'duplicate diagnostic at second path literal'
+        Assert-Throws { Invoke-FeatherGenerate -InputPath $inputPath } "duplicates /same registered at .*app\.goose:5:13" 'duplicate diagnostic names previous registration'
+        Assert-True (-not (Test-Path -LiteralPath (Join-Path $project 'app.generated.goose'))) 'duplicate rejection leaves no generated root'
+    }
+
+    Invoke-Test 'duplicate route shapes with different parameter names are rejected; different methods are allowed' {
+        $project = New-TestProject 'duplicate_shapes'
+        $source = @"
+import feather from "$(Get-ImportPath -ProjectDirectory $project)";
+fn HomeHandler(req: feather::Request&, res: feather::Response&) {}
+fn main() {
+    let app = feather::create();
+    app.get("/users/:id", HomeHandler);
+    app.get("/users/:name", HomeHandler);
+    app.listen(70000);
+}
+"@
+        $inputPath = Write-TestSource -ProjectDirectory $project -FileName 'app.goose' -Content $source
+        Assert-Throws { Invoke-FeatherGenerate -InputPath $inputPath } "app\.goose:6:13: duplicate route registration" 'equivalent parameter shape rejected'
+        $allowed = @"
+import feather from "$(Get-ImportPath -ProjectDirectory $project)";
+fn HomeHandler(req: feather::Request&, res: feather::Response&) {}
+fn main() {
+    let app = feather::create();
+    app.get("/users/:id", HomeHandler);
+    app.post("/users/:name", HomeHandler);
+    app.listen(70000);
+}
+"@
+        $allowedPath = Write-TestSource -ProjectDirectory $project -FileName 'allowed.goose' -Content $allowed
+        $result = Invoke-FeatherGenerate -InputPath $allowedPath
+        Assert-Equal $result.Routes 2 'same shape with different methods is allowed'
+    }
+
+    Invoke-Test 'invalid route paths are rejected with located reasons' {
+        $project = New-TestProject 'invalid_routes'
+        $cases = @(
+            @{ Name = 'missing_slash'; Path = 'users'; Pattern = "missing_slash\.goose:5:13: invalid route path"; Reason = "must start with '/'" },
+            @{ Name = 'query_marker'; Path = '/users?active=1'; Pattern = "query_marker\.goose:5:13: invalid route path"; Reason = "cannot contain '\?'" },
+            @{ Name = 'empty_segment'; Path = '/users//active'; Pattern = "empty_segment\.goose:5:13: invalid route path"; Reason = 'contains an empty segment' },
+            @{ Name = 'empty_param'; Path = '/users/:'; Pattern = "empty_param\.goose:5:13: invalid route path"; Reason = 'parameter name that is not 1-32 characters' },
+            @{ Name = 'bad_param_char'; Path = '/users/:user-id'; Pattern = "bad_param_char\.goose:5:13: invalid route path"; Reason = 'characters other than ASCII letters, digits' },
+            @{ Name = 'duplicate_param'; Path = '/:id/:id'; Pattern = "duplicate_param\.goose:5:13: invalid route path"; Reason = "repeats parameter ':id'" },
+            @{ Name = 'too_many_params'; Path = '/:a/:b/:c/:d/:e/:f/:g/:h/:i'; Pattern = "too_many_params\.goose:5:13: invalid route path"; Reason = 'has more than 8 parameters' },
+            @{ Name = 'non_ascii'; Path = "/caf$([char]0x00E9)"; Pattern = "non_ascii\.goose:5:13: invalid route path"; Reason = 'printable ASCII bytes' }
+        )
+        foreach ($case in $cases) {
+            $source = @"
+import feather from "$(Get-ImportPath -ProjectDirectory $project)";
+fn HomeHandler(req: feather::Request&, res: feather::Response&) {}
+fn main() {
+    let app = feather::create();
+    app.get("$($case.Path)", HomeHandler);
+    app.listen(70000);
+}
+"@
+            $inputPath = Write-TestSource -ProjectDirectory $project -FileName ($case.Name + '.goose') -Content $source
+            Assert-Throws { Invoke-FeatherGenerate -InputPath $inputPath } $case.Pattern $case.Reason
+            Assert-Throws { Invoke-FeatherGenerate -InputPath $inputPath } $case.Reason "invalid route reason for $($case.Name)"
+        }
+        $valid = @"
+import feather from "$(Get-ImportPath -ProjectDirectory $project)";
+fn HomeHandler(req: feather::Request&, res: feather::Response&) {}
+fn main() {
+    let app = feather::create();
+    app.get("/", HomeHandler);
+    app.get("/users/", HomeHandler);
+    app.get("/users/:id", HomeHandler);
+    app.listen(70000);
+}
+"@
+        $validPath = Write-TestSource -ProjectDirectory $project -FileName 'valid_paths.goose' -Content $valid
+        $result = Invoke-FeatherGenerate -InputPath $validPath
+        Assert-Equal $result.Routes 3 'root, trailing slash, and parameter routes remain valid'
+    }
+
+    Invoke-Test 'unsupported route methods and wrong listen_config arity are rejected' {
+        $project = New-TestProject 'unsupported_calls'
+        $traceSource = @"
+import feather from "$(Get-ImportPath -ProjectDirectory $project)";
+fn HomeHandler(req: feather::Request&, res: feather::Response&) {}
+fn main() {
+    let app = feather::create();
+    app.trace("/", HomeHandler);
+    app.listen(70000);
+}
+"@
+        $tracePath = Write-TestSource -ProjectDirectory $project -FileName 'trace.goose' -Content $traceSource
+        Assert-Throws { Invoke-FeatherGenerate -InputPath $tracePath } "trace\.goose:5:9: unsupported route method 'app\.trace'" 'trace route rejected with source location'
+        $listenSource = @"
+import feather from "$(Get-ImportPath -ProjectDirectory $project)";
+fn HomeHandler(req: feather::Request&, res: feather::Response&) {}
+fn main() {
+    let app = feather::create();
+    app.get("/", HomeHandler);
+    var config = default_server_config();
+    app.listen_config(config);
+}
+"@
+        $listenPath = Write-TestSource -ProjectDirectory $project -FileName 'bad_listen_config.goose' -Content $listenSource
+        Assert-Throws { Invoke-FeatherGenerate -InputPath $listenPath } "bad_listen_config\.goose:7:5: unsupported app\.listen_config call" 'listen_config arity diagnostic'
+        Assert-Throws { Invoke-FeatherGenerate -InputPath $listenPath } 'use app\.listen_config\(config, error\)' 'listen_config suggestion included'
+    }
+
+    Invoke-Test 'listen_config call gets dispatcher arguments injected' {
+        $project = New-TestProject 'listen_config'
+        $source = @"
+import feather from "$(Get-ImportPath -ProjectDirectory $project)";
+fn HomeHandler(req: feather::Request&, res: feather::Response&) {}
+fn main() {
+    let app = feather::create();
+    app.get("/", HomeHandler);
+    var config = default_server_config();
+    var error: i64 = 0;
+    app.listen_config(config, error);
+}
+"@
+        $inputPath = Write-TestSource -ProjectDirectory $project -FileName 'app.goose' -Content $source
         $result = Invoke-FeatherGenerate -InputPath $inputPath
-        Assert-Equal $result.Routes 2 'duplicate routes remain in generated source'
-        Assert-Equal $result.Handlers 1 'duplicate handler reference shares variant'
-        $generated = [System.IO.File]::ReadAllText($result.OutputPath)
-        $count = ([regex]::Matches($generated, '__feather_generated::Handlers\.Handler0')).Count
-        Assert-Equal $count 2 'both duplicate registrations transformed'
+        Assert-Equal $result.Routes 1 'route discovered alongside listen_config'
+        $generatedRoot = [System.IO.File]::ReadAllText($result.OutputPath)
+        Assert-Match $generatedRoot 'app\.listen_config\(config, error, __feather_generated::dispatch, __feather_generated::middleware\);' 'listen_config transformed with dispatchers'
     }
 
     Invoke-Test 'namespace-qualified handler from local module is resolved and emitted' {

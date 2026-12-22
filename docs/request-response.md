@@ -109,13 +109,15 @@ res.status(201)                      // ResponseStatusError
 res.header("X-App", "Feather")       // HttpHeaderError
 res.content_type("text/plain")       // HttpHeaderError
 res.send("Hello, World!")            // ResponseBodyError
+res.json("{\"status\":\"ok\"}")      // ResponseJsonError
 ```
 
 - `status(code)` accepts the HTTP status range `100..599` inclusive. Values outside that range return `ResponseStatusError.OutOfRange` and leave the previous status unchanged. Known and unknown reason phrases retain existing serializer behavior (`Unknown` for unmapped codes).
 - `header(name, value)` delegates to existing `set_header`, so it validates names/values before mutation, rejects empty names, control bytes, and CR/LF injection with `HttpHeaderError.InvalidName`/`InvalidValue`, and replaces all case-insensitive matching headers with one header. Failed validation leaves headers unchanged.
 - `content_type(value)` sets the `Content-Type` header through the same validated `set_header` path. It replaces existing `Content-Type` entries case-insensitively. `type` is not a valid Goose identifier and is not used.
 - `send(body)` delegates to checked `set_body_checked`. Bodies up to `MAX_HTTP_BODY_LEN` (8192 bytes) succeed; larger bodies return `ResponseBodyError.TooLarge` and leave the previous body unchanged. Empty and arbitrary binary byte bodies are accepted and copied into response storage.
-- Failed mutations do not partially alter response state. Header validation failure does not remove prior headers; body overflow does not clear the prior body; invalid status does not change status.
+- `json(value)` accepts one pre-serialized JSON value (UTF-8 bytes of a JSON object, array, string, number, boolean, or null, with optional surrounding JSON whitespace). It first rejects values over `MAX_HTTP_BODY_LEN` with `ResponseJsonError.TooLarge`, then validates complete JSON syntax with the Goose standard library `json` reader (`json::reader`, `json::skip`, `json::finish`) and returns `ResponseJsonError.InvalidJson` on failure. Validation happens before any mutation; failures leave status, headers, and body unchanged. On success it replaces `Content-Type` with `application/json` and replaces the body, preserving all other headers and the current status.
+- Failed mutations do not partially alter response state. Header validation failure does not remove prior headers; body overflow does not clear the prior body; invalid status does not change status; invalid/oversized JSON does not change headers or body.
 
 Configured per-connection `ServerConfig.max_response_len` remains enforced by the existing checked response serializer during server send; `send` enforces the fixed body-storage capacity before mutation. Serialization behavior, HEAD/bodyless rules, and Content-Length generation are unchanged.
 
@@ -124,9 +126,10 @@ Configured per-connection `ServerConfig.max_response_len` remains enforced by th
 ```goose
 enum ResponseStatusError { Ok, OutOfRange }
 enum ResponseBodyError { Ok, TooLarge }
+enum ResponseJsonError { Ok, TooLarge, InvalidJson }
 ```
 
-Header and Content-Type operations return the existing `HttpHeaderError`. A new general facade error enum was avoided so existing header errors stay reusable and body/status errors remain explicit.
+Header and Content-Type operations return the existing `HttpHeaderError`. A new general facade error enum was avoided so existing header errors stay reusable and body/status/JSON errors remain explicit.
 
 ### Dispatcher integration
 
@@ -165,11 +168,22 @@ The full runnable example is `examples/facade_server.goose`; its curl script is 
 
 ## JSON support
 
-`res.json(...)` is deferred in this milestone. Goose v2026.6 reflection probes established only a narrow generic serializer over scalar fields, `const u8[:]` fields, and nested structs. Generic handling fails for common fixed-byte model fields such as `u8[..32]` (`fields requires a concrete struct or variant type, got u8[..16]`) and has no generic support for enums, general arrays, optionals, or maps. Implementing a generic `json()` would therefore be incomplete and easy to misuse; callers continue to serialize JSON explicitly and use `content_type("application/json")`.
+Goose v2026.6 includes a standard library `json` module with a writer (`json::format_string`, `json::format_key`, `json::format_bool`, `json::format_int`, `json::format_number`), a document parser, and a streaming reader. `res.json(value)` uses the reader to validate a single pre-serialized JSON value before mutation, then sets `Content-Type: application/json` and the body atomically. This gives a safe minimal JSON helper without reflection or a fake generic serializer.
+
+Callers build JSON explicitly with byte buffers, `format(...)`, and/or the stdlib writer, then pass the bytes to `res.json`:
+
+```goose
+var body: u8[..MAX_HTTP_BODY_LEN] = [];
+body.append("{\"service\":\"feather-rest-api\",\"users\":\"/users\"}");
+assert(res.json(body) == feather::ResponseJsonError.Ok);
+```
+
+Generic `res.json(object)` is deferred. Goose reflection is not a general serializer: verified probes compiled only scalar fields, `const u8[:]` fields, and nested structs, and failed for common fixed-byte model fields such as `u8[..32]` (`fields requires a concrete struct or variant type, got u8[..16]`). Goose has no generic reflection support for enums, general arrays, optionals, or maps in this path. Implementing a generic `json<T>` would therefore be incomplete and easy to misuse; see `docs/dx-design.md` for the capability classification.
 
 ## Not available yet
 
 - Typed middleware facade; named middleware uses the existing raw `(phase, request, response)` signature through the source generator.
+- Generic object JSON serialization via reflection; use explicit JSON bytes and `res.json` for now.
 - Automatic middleware discovery without registration, worker pools, concurrency, keep-alive, or transport changes.
 - Request/response facade fields are visible because Goose has no privacy/export controls. Fields (`Request.raw`, `Request.params`, `Response.raw`) are implementation details; use the facade methods and construction/commit helpers documented above.
 

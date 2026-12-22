@@ -274,6 +274,38 @@ fn main() {
     Assert-Match $sidecarRun.Output '42 1' 'sidecar C and generated routes ran'
     Write-Output 'PASS generated application .build sidecar integration'
 
+    $listenConfigSource = @"
+import feather from "../../../src";
+import std;
+
+fn HomeHandler(req: feather::Request&, res: feather::Response&) {
+    res.status(200);
+    res.content_type("text/plain");
+    res.send("Home");
+}
+
+fn main() {
+    let app = feather::create();
+    app.get("/", HomeHandler);
+    var config = default_server_config();
+    config.port = 70000;
+    var error: i64 = 0;
+    app.listen_config(config, error);
+    print("listen_error=", error, "\n");
+}
+"@
+    [void](Write-TempSource -FileName 'listen_config_app.goose' -Content $listenConfigSource)
+    $listenGenerate = Invoke-FeatherGenerateCli -Arguments @('generate', 'listen_config_app.goose') -WorkingDirectory $tempRoot
+    Assert-Equal $listenGenerate.ExitCode 0 "listen_config generate failed: $($listenGenerate.Output)"
+    $listenGenerated = Join-Path $tempRoot 'listen_config_app.generated.goose'
+    Assert-Match ([System.IO.File]::ReadAllText($listenGenerated)) 'app\.listen_config\(config, error, __feather_generated::dispatch, __feather_generated::middleware\);' 'listen_config gets generated dispatchers'
+    $listenCheck = Invoke-Goose -Arguments @('check', 'listen_config_app.generated.goose') -WorkingDirectory $tempRoot
+    Assert-Equal $listenCheck.ExitCode 0 "listen_config goose check failed: $($listenCheck.Output)"
+    $listenRun = Invoke-Goose -Arguments @('run', 'listen_config_app.generated.goose', '--cc', $Cc) -WorkingDirectory $tempRoot
+    Assert-Equal $listenRun.ExitCode 0 "listen_config goose run failed: $($listenRun.Output)"
+    Assert-Match $listenRun.Output 'listen_error=-9' 'invalid configuration error propagates through generated listen_config'
+    Write-Output 'PASS generated listen_config application check and run'
+
     $badSource = @"
 import feather from "../../../src";
 fn HomeHandler(req: feather::Request&, res: feather::Response&) {}

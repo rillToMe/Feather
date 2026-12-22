@@ -1,6 +1,6 @@
 # Feather Source Generator
 
-Milestone 14 adds an external build-time source generator for a deliberately restricted Goose source subset. It removes manual handler/middleware enums, dispatcher functions, explicit `feather::create<H, M>()` generics, and dispatcher arguments from `app.listen(...)`. It does not change the Goose compiler or Feather's runtime architecture. Milestone 16 adds reliability regression coverage and documents the verified Goose compatibility boundary; generator semantics are unchanged.
+Milestone 14 adds an external build-time source generator for a deliberately restricted Goose source subset. It removes manual handler/middleware enums, dispatcher functions, explicit `feather::create<H, M>()` generics, and dispatcher arguments from `app.listen(...)`. Milestone 16 adds reliability regression coverage and documents the verified Goose compatibility boundary; Milestone 17 adds `app.listen_config(...)` transformation, generation-time route validation/duplicate diagnostics, and unsupported route-method diagnostics. Generator semantics otherwise remain unchanged.
 
 Verified environment:
 
@@ -128,10 +128,12 @@ app.delete("/users", DeleteUserHandler);
 app.options("/users", OptionsHandler);
 ```
 
-- Path must be one string literal. Route validation remains owned by the existing Feather router.
+- Path must be one string literal, start with `/`, contain only printable ASCII bytes (33..126), and not contain `?`.
+- Static and `:param` segments are validated at generation time with the same rules as the Feather router: parameter names are 1-32 ASCII letters, digits, or `_`, unique per pattern, at most 8 per route; empty segments are rejected except root `/` and one trailing slash. Invalid paths produce a located diagnostic before any output is written.
 - Handler must be a named function identifier, optionally namespace-qualified (`handlers::HomeHandler`).
 - Multiple routes may reference the same handler; the handler gets one generated enum variant.
-- Duplicate route registrations are preserved and transformed; the existing router still rejects duplicate route shapes at runtime.
+- Duplicate route registrations are rejected at generation time when the method and equivalent pattern shape match (parameter names do not distinguish shapes; different methods on the same shape are allowed). The diagnostic names the original location and previous registration.
+- `app.connect` and `app.trace` are rejected with an unsupported-route-method diagnostic. Supported generated route methods are the seven listed above.
 - Route registrations must be direct statements in `main` and must end with `;`.
 
 Optional named middleware registration:
@@ -154,19 +156,21 @@ fn LoggerMiddleware(
 
 Applications without middleware need no user-defined middleware enum or dummy function. The generated module uses an internal `Middlewares { None }` placeholder and a no-op dispatcher.
 
-Direct `app.listen` call with one argument:
+Direct `app.listen` or `app.listen_config` calls with the developer-supplied arguments:
 
 ```goose
 app.listen(3000);
+app.listen_config(config, error);
 ```
 
 The generator appends the generated dispatcher function values:
 
 ```goose
 app.listen(3000, __feather_generated::dispatch, __feather_generated::middleware);
+app.listen_config(config, error, __feather_generated::dispatch, __feather_generated::middleware);
 ```
 
-Zero or multiple direct `app.listen` calls are supported; each call is transformed. Existing `app.listen_config(...)` calls are not supported by the generator yet because their configuration/error arguments differ; use `app.listen(port)` for generated applications.
+Zero or multiple direct `app.listen`/`app.listen_config` calls are supported; each direct call is transformed. `app.listen(port)` requires exactly one argument. `app.listen_config` requires exactly two arguments (`config`, `error`); the runtime receives the same configuration and error arguments plus the generated dispatchers. Wrapped or nested calls are rejected.
 
 The repository examples import Feather with an explicit package source:
 
@@ -186,7 +190,10 @@ The generator rejects unsupported forms instead of attempting a general Goose pa
 - Multiple application instances, application aliases (`let other = app;`), typed router bindings, or explicit generic arguments on `feather::create<...>()`.
 - Route or middleware registrations outside `main`, inside nested blocks, conditionals, loops, helper functions, or wrapped in expressions such as `assert(app.get(...))`.
 - `app.use(...)` with expressions or multiple arguments.
-- `app.listen_config(...)`, zero/multiple-argument `app.listen(...)`, or wrapped `app.listen` calls.
+- Invalid route path literals (missing leading `/`, query marker `?`, empty segment, invalid/duplicate/too many parameters, non-ASCII or control bytes) are rejected with source locations.
+- Duplicate route registrations of the same method and equivalent pattern shape are rejected with the previous registration location.
+- Unsupported route methods (`app.connect`, `app.trace`) and wrong-arity `app.listen_config(...)` calls are rejected.
+- Zero/multiple-argument `app.listen(...)` calls or wrapped `app.listen`/`app.listen_config` calls.
 - Nested/local handler declarations that are not visible to the generated module.
 - Ambiguous overloaded handler names or missing handler/local-declaration matches when imports are resolvable.
 - Generic explicit handler arguments and dynamic runtime function values (Goose does not support runtime function values anyway).
@@ -273,7 +280,7 @@ The transformed root:
 1. Inserts `<__feather_generated::Handlers, __feather_generated::Middlewares>` after `create` in the single untyped binding.
 2. Replaces each route handler argument with `__feather_generated::Handlers.HandlerN`.
 3. Replaces each middleware argument with `__feather_generated::Middlewares.MiddlewareN`.
-4. Inserts `, __feather_generated::dispatch, __feather_generated::middleware` before the closing `)` of each direct `app.listen(...)`.
+4. Inserts `, __feather_generated::dispatch, __feather_generated::middleware` before the closing `)` of each direct `app.listen(...)` or `app.listen_config(...)`.
 5. Rewrites relative package import paths when `--out` selects another directory.
 6. Appends the generated marker and module import at the end.
 
@@ -295,7 +302,7 @@ AboutHandler    -> Handler1
 handlers::Home  -> Handler2
 ```
 
-Each route stores its original line/column, canonical handler reference, generated variant, and resolved declaration location. The registry preserves route order and duplicate route calls. Middleware uses the same design with `Middleware0`, `Middleware1`, … and a `None` placeholder only when no middleware is registered.
+Each route stores its original line/column, canonical handler reference, generated variant, and resolved declaration location. The registry preserves route order; duplicate equivalent route shapes are rejected during discovery. Middleware uses the same design with `Middleware0`, `Middleware1`, … and a `None` placeholder only when no middleware is registered.
 
 Generated variant names use only `HandlerN`/`MiddlewareN` identifiers, so arbitrary namespace names, punctuation, or duplicate short names cannot produce invalid enum identifiers. The generated namespace and enum types remain technically visible because Goose has no privacy controls.
 
@@ -343,11 +350,24 @@ Source mapping implemented in this milestone:
 
 Not implemented: automatic compilation or remapping of Goose diagnostics when the user later runs Goose. If Goose reports an error inside `dispatchers.goose`, use the branch source comment to find the original route registration. Column numbers on rewritten root lines can differ from original columns; the Feather CLI reports generated paths/locations honestly and does not rewrite Goose diagnostics. See `docs/production-readiness.md` for concrete shifted-column and dispatcher-line examples.
 
+Examples of Milestone 17 generation-time diagnostics (original line/column, relevant input, and suggested correction):
+
+```text
+app.goose:6:13: invalid route path
+  Reason: route pattern 'users' must start with '/'.
+app.goose:6:13: duplicate route registration
+  Reason: GET /users/:name duplicates /users/:id registered at app.goose:5:13; parameter names do not distinguish duplicate routes. Remove the duplicate or use another method or pattern.
+app.goose:5:9: unsupported route method 'app.trace'
+  Reason: Feather routes support app.get, app.head, app.post, app.put, app.patch, app.delete, and app.options.
+app.goose:7:5: unsupported app.listen_config call
+  Reason: use app.listen_config(config, error); the generator adds dispatcher arguments automatically.
+```
+
 ## Limitations
 
 - Restricted source subset only; no general Goose parser or arbitrary route expressions.
 - Handlers must be visible top-level functions in the root or locally scanned imports/packages. Runtime function values and nested handlers are not supported by Goose/Feather.
-- `app.listen_config`, typed router bindings, explicit `feather::create<...>()` generics, and route/middleware calls inside helper functions are rejected.
+- Typed router bindings, explicit `feather::create<...>()` generics, and route/middleware calls inside helper functions are rejected. `app.listen_config(config, error)` direct calls are supported; wrapped `listen`/`listen_config` calls are rejected.
 - No named-handler middleware facade; middleware uses the raw `(phase, request, response)` signature.
 - Generated module namespace is fixed to `__feather_generated` per generated program.
 - PowerShell 7 is required; the `.cmd` launcher is Windows-first. The generator itself performs only local file system operations.
@@ -364,4 +384,4 @@ $cc = 'E:\Tools\msys2\clang64\bin\clang.exe'
 pwsh -NoProfile -File tools/feather-generator/tests/run-integration-tests.ps1 -Cc $cc
 ```
 
-Unit tests cover scanner (including nested comments, escaped/raw strings, character quotes, unusual whitespace, malformed/unterminated input), discovery, located diagnostics, malformed/incomplete source handling, deterministic generation, BOM/CRLF preservation, unrelated-content preservation, output ownership, sidecar BOM/CRLF and sidecar copying, and a 100-route benchmark. Integration tests run the real `feather.cmd` command and Goose `check`, `run`, `build`, generated middleware/facade behavior, curl on port `18085`, `.build` sidecar compilation/output, and failure cleanup. Temporary integration directories, generated files, and executables are removed by the scripts.
+Unit tests cover scanner (including nested comments, escaped/raw strings, character quotes, unusual whitespace, malformed/unterminated input), discovery, located diagnostics, invalid/duplicate route diagnostics, unsupported route-method and `listen_config` arity checks, `listen_config` dispatcher injection, malformed/incomplete source handling, deterministic generation, BOM/CRLF/line preservation, unrelated-content preservation, output ownership, sidecar BOM/CRLF and sidecar copying, and a 100-route benchmark. Integration tests run the real `feather.cmd` command and Goose `check`, `run`, `build`, generated middleware/facade behavior, generated `listen_config` execution, curl on port `18085`, `.build` sidecar compilation/output, and failure cleanup. Temporary integration directories, generated files, and executables are removed by the scripts.

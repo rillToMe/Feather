@@ -1,4 +1,4 @@
-$script:FeatherCliVersion = '0.16.0'
+$script:FeatherCliVersion = '0.17.0'
 
 function Get-FeatherCliVersion {
     return $script:FeatherCliVersion
@@ -94,7 +94,7 @@ Options:
         }
         default {
             return @'
-Feather CLI 0.16.0
+Feather CLI 0.17.0
 
 Usage:
   feather <command> <input.goose> [options]

@@ -1,6 +1,6 @@
 # Feather Generator
 
-External build-time source generator for Feather applications. It lets developers register named handlers with `feather::create()`, `app.get(...)`, and `app.listen(...)` without hand-writing handler/middleware enums or dispatcher functions.
+External build-time source generator for Feather applications. It lets developers register named handlers with `feather::create()`, `app.get(...)`, and `app.listen(...)`/`app.listen_config(config, error)` without hand-writing handler/middleware enums or dispatcher functions. Literal route paths are validated against router rules, and duplicate route shapes, unsupported route methods, and wrong-arity startup calls are rejected with source-located diagnostics.
 
 Requirements: Windows PowerShell 7 (`pwsh`), Goose v2026.6 (the only verified compiler version), and CLANG64 for native builds. No external dependencies are required. The generator does not check Goose itself; the Feather CLI enforces Goose v2026.6 for `check`/`build`/`run`. Bare `import feather;` is unsupported with Goose v2026.6; declare the package source explicitly (`import feather from "<path to src>";`).
 
@@ -45,6 +45,14 @@ fn main() {
 }
 ```
 
+Configured startup uses two arguments; generated dispatchers are appended automatically:
+
+```goose
+var config = default_server_config();
+var error: i64 = 0;
+app.listen_config(config, error);
+```
+
 Optional named middleware:
 
 ```goose
@@ -76,8 +84,8 @@ The original source is never modified. Existing generated artifacts can be regen
 - `src/Scanner.ps1`: position-tracking Goose lexer for the restricted subset.
 - `src/Discovery.ps1`: app/route/middleware discovery, declaration resolution, diagnostics.
 - `src/Generator.ps1`: deterministic file generation, marker ownership checks, staging/rollback.
-- `tests/run-unit-tests.ps1`: scanner, discovery, generation, sidecar, and benchmark tests.
-- `tests/run-integration-tests.ps1`: real CLI plus Goose `check`/`run`/`build`, curl, sidecar, and cleanup tests.
+- `tests/run-unit-tests.ps1`: scanner, discovery, route validation/duplicate diagnostics, `listen_config` transformation, generation, sidecar, and benchmark tests.
+- `tests/run-integration-tests.ps1`: real CLI plus Goose `check`/`run`/`build`, generated `listen_config`, curl, sidecar, and cleanup tests.
 - `examples/`: generated-source examples, including a `.build` sidecar example.
 
 ## Tests

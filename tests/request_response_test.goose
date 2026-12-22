@@ -207,6 +207,50 @@ fn test_response_body_boundaries() {
     assert(raw.body[MAX_HTTP_BODY_LEN - 1] == 65);
 }
 
+fn test_response_json_helper() {
+    var res = feather::new_response(202);
+    var raw = new_response(0);
+    assert(res.header("Content-Type", "text/plain") == HttpHeaderError.Ok);
+    assert(res.header("X-Keep", "yes") == HttpHeaderError.Ok);
+    assert(res.send("keep") == feather::ResponseBodyError.Ok);
+
+    assert(res.json("{\"ok\":true}") == feather::ResponseJsonError.Ok);
+    feather::commit_response(res, raw);
+    assert(raw.status == 202);
+    assert(get_header(raw.headers, "content-type") == "application/json");
+    assert(get_header(raw.headers, "x-keep") == "yes");
+    assert(raw.body == "{\"ok\":true}");
+
+    assert(res.json("[]") == feather::ResponseJsonError.Ok);
+    assert(res.json("\"text\"") == feather::ResponseJsonError.Ok);
+    assert(res.json("123") == feather::ResponseJsonError.Ok);
+    assert(res.json("true") == feather::ResponseJsonError.Ok);
+    assert(res.json("null") == feather::ResponseJsonError.Ok);
+    assert(res.json("{\"a\":[1,true,null,\"x\"]}") == feather::ResponseJsonError.Ok);
+    feather::commit_response(res, raw);
+    assert(raw.body == "{\"a\":[1,true,null,\"x\"]}");
+
+    assert(res.header("Content-Type", "text/plain") == HttpHeaderError.Ok);
+    assert(res.send("still-keep") == feather::ResponseBodyError.Ok);
+    assert(res.json("{bad}") == feather::ResponseJsonError.InvalidJson);
+    assert(res.json("") == feather::ResponseJsonError.InvalidJson);
+    assert(res.json("{} trailing") == feather::ResponseJsonError.InvalidJson);
+    feather::commit_response(res, raw);
+    assert(raw.body == "still-keep");
+    assert(get_header(raw.headers, "content-type") == "text/plain");
+    assert(get_header(raw.headers, "x-keep") == "yes");
+
+    var large: u8[..MAX_HTTP_BODY_LEN + 1] = [];
+    for i in (MAX_HTTP_BODY_LEN + 1) {
+        large.push(65);
+    }
+    assert(res.json(large) == feather::ResponseJsonError.TooLarge);
+    feather::commit_response(res, raw);
+    assert(raw.body == "still-keep");
+    assert(get_header(raw.headers, "content-type") == "text/plain");
+    assert(raw.status == 202);
+}
+
 fn test_response_empty_binary_and_wrapped_state() {
     var res = feather::new_response(200);
     assert(res.send("abc") == feather::ResponseBodyError.Ok);
@@ -378,6 +422,7 @@ fn main() {
     test_request_query_too_many();
     test_response_mutations_and_errors();
     test_response_body_boundaries();
+    test_response_json_helper();
     test_response_empty_binary_and_wrapped_state();
     test_dispatch_integration();
     print("request/response facade tests passed\n");

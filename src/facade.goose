@@ -1,5 +1,6 @@
 import http;
 import router;
+import json;
 
 namespace feather;
 
@@ -11,6 +12,12 @@ enum ResponseStatusError {
 enum ResponseBodyError {
     Ok,
     TooLarge
+}
+
+enum ResponseJsonError {
+    Ok,
+    TooLarge,
+    InvalidJson
 }
 
 struct QueryResult {
@@ -161,4 +168,18 @@ fn send(response: Response&, value: const u8[:]) -> ResponseBodyError {
         return ResponseBodyError.TooLarge;
     }
     return ResponseBodyError.Ok;
+}
+
+fn json(response: Response&, value: const u8[:]) -> ResponseJsonError {
+    if value.len > MAX_HTTP_BODY_LEN {
+        return ResponseJsonError.TooLarge;
+    }
+    var reader = json::reader(value);
+    json::skip(reader);
+    if !json::finish(reader) {
+        return ResponseJsonError.InvalidJson;
+    }
+    set_header(response.raw, "Content-Type", "application/json");
+    set_body(response.raw, value);
+    return ResponseJsonError.Ok;
 }

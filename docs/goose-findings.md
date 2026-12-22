@@ -186,3 +186,13 @@ Probes compiled and run with Goose v2026.6 against the actual package:
 - Generic methods using `const for`/`const if` serialized nested structs with `i64`, `bool`, and `const u8[:]` fields as JSON. A fixed-size field `u8[..16]` failed with `fields requires a concrete struct or variant type, got u8[..16]`.
 - A query helper returning a fixed `QueryValue` copy built from a local `QueryParams` compiled and ran; returning a borrowed parsed query value is not safe because `QueryParams` storage is caller-owned.
 - No public facade implementation was added; details and ranking are in `docs/api-redesign-feasibility.md`.
+
+## Developer experience probes (Milestone 17)
+
+Probes compiled and run with Goose v2026.6 against the actual package:
+
+- The Goose standard library `json` module is importable as `import json;`. `json::reader(text)`, `json::skip(reader)`, and `json::finish(reader)` validate one complete JSON value without reflection; malformed JSON leaves `finish` false. `res.json(value)` uses this path before mutating response state.
+- Assigning a string literal to a fixed limited byte-array field compiles and works for valid lengths: `config.bind_address = "0.0.0.0";` compiled and produced the expected bytes. This does not protect against over-capacity input, so `set_server_bind_address` validates with `parse_ipv4_address` before clearing/appending.
+- `print(...)` renders an enum value as its qualified type and variant name (for example `ServerConfigError.InvalidPort`). Message helpers still provide lowercase actionable text for logs/examples.
+- Function results may be discarded as statements in Goose: generated calls such as `app.listen_config(config, error, dispatch, middleware);` and facade mutation calls can ignore their returned enum/bool without a compile error.
+- Generator route validation can use decoded string literal values (`Get-GooseStringValue`) and check bytes/chars before transformation; source tokens retain original line/column for diagnostics. Duplicate shapes were verified equivalent across parameter-name changes (`/users/:id` vs `/users/:name`).

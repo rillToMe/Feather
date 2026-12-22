@@ -9,7 +9,7 @@ feather run app.goose
 feather generate app.goose
 ```
 
-Current CLI version: `0.16.0`.
+Current CLI version: `0.17.0`.
 
 The CLI is a thin process orchestrator. It reuses the Milestone 14 source generator for scanning, discovery, enum/dispatcher generation, source transformation, and `.build` sidecar handling. It does not reimplement generator logic, change the HTTP runtime, or modify the Goose compiler.
 

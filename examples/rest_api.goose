@@ -11,19 +11,6 @@ struct UserRecord {
     active: bool
 }
 
-enum RestHandler {
-    Home,
-    ListUsers,
-    GetUser,
-    CreateUser,
-    UpdateUser,
-    DeleteUser
-}
-
-enum RestMiddleware {
-    RequestLog
-}
-
 var users: UserRecord[..MAX_USERS] = [];
 var next_user_id: i32 = 1;
 
@@ -100,26 +87,27 @@ fn seed_users() {
     assert(second == 2);
 }
 
-fn write_error(response: HttpResponse&, status: i32, message: const u8[:]) {
-    response.status = status;
-    set_header(response, "Content-Type", "application/json");
-    set_body(response, "{\"error\":\"");
-    response.body.append(message);
-    response.body.append("\"}");
+fn write_error(res: feather::Response&, status: i32, message: const u8[:]) {
+    res.status(status);
+    var body: u8[..256] = [];
+    body.append("{\"error\":\"");
+    body.append(message);
+    body.append("\"}");
+    res.json(body);
 }
 
-fn append_user(response: HttpResponse&, record: const UserRecord&) {
-    response.body.append("{\"id\":");
-    format(response.body, record.id);
-    response.body.append(",\"name\":\"");
-    response.body.append(record.name);
-    response.body.append("\",\"email\":\"");
-    response.body.append(record.email);
-    response.body.append("\"}");
+fn append_user(out: u8[..MAX_HTTP_BODY_LEN]&, record: const UserRecord&) {
+    out.append("{\"id\":");
+    format(out, record.id);
+    out.append(",\"name\":\"");
+    out.append(record.name);
+    out.append("\",\"email\":\"");
+    out.append(record.email);
+    out.append("\"}");
 }
 
-fn parse_user_id(params: const RouteParams&, out_id: i32&) -> bool {
-    let parsed, ok = parse_int(get_route_param(params, "id"));
+fn parse_user_id(text: const u8[:], out_id: i32&) -> bool {
+    let parsed, ok = parse_int(text);
     if !ok || parsed < 1 || parsed > 2147483647 {
         return false;
     }
@@ -127,144 +115,134 @@ fn parse_user_id(params: const RouteParams&, out_id: i32&) -> bool {
     return true;
 }
 
-fn rest_handler(
-    handler:  RestHandler,
-    request:  HttpRequest&,
-    params:   const RouteParams&,
-    response: HttpResponse&
-) -> HandlerResult {
-    if handler == RestHandler.Home {
-        set_header(response, "Content-Type", "application/json");
-        set_body(response, "{\"service\":\"feather-rest-api\",\"users\":\"/users\"}");
-        return HandlerResult.Ok;
-    }
-
-    if handler == RestHandler.ListUsers {
-        var query: QueryParams = QueryParams { items: [] };
-        if parse_query(request.target, query) != QueryParseStatus.Ok {
-            write_error(response, 400, "invalid query");
-            return HandlerResult.Ok;
-        }
-        let filter = get_query_param(query, "name");
-        set_header(response, "Content-Type", "application/json");
-        set_body(response, "[");
-        var first = true;
-        for i in users.len {
-            if users[i].active && (filter.len == 0 || users[i].name == filter) {
-                if !first {
-                    response.body.append(",");
-                }
-                first = false;
-                append_user(response, users[i]);
-            }
-        }
-        response.body.append("]");
-        return HandlerResult.Ok;
-    }
-
-    if handler == RestHandler.GetUser {
-        var id: i32 = 0;
-        if !parse_user_id(params, id) {
-            write_error(response, 404, "user not found");
-            return HandlerResult.Ok;
-        }
-        let index = find_user(id);
-        if index < 0 {
-            write_error(response, 404, "user not found");
-            return HandlerResult.Ok;
-        }
-        set_header(response, "Content-Type", "application/json");
-        set_body(response, "[");
-        append_user(response, users[index]);
-        response.body.append("]");
-        return HandlerResult.Ok;
-    }
-
-    if handler == RestHandler.CreateUser {
-        var form: QueryParams = QueryParams { items: [] };
-        if parse_form_body(request.body, form) != QueryParseStatus.Ok {
-            write_error(response, 400, "invalid form body");
-            return HandlerResult.Ok;
-        }
-        let name = get_query_param(form, "name");
-        let email = get_query_param(form, "email");
-        if !is_safe_text(name, 32) || !is_safe_text(email, 64) {
-            write_error(response, 400, "invalid name or email");
-            return HandlerResult.Ok;
-        }
-        let id = add_user(name, email);
-        if id == 0 {
-            write_error(response, 409, "user limit reached");
-            return HandlerResult.Ok;
-        }
-        response.status = 201;
-        set_header(response, "Content-Type", "application/json");
-        var location: u8[..32] = [];
-        location.append("/users/");
-        format(location, id);
-        set_header(response, "Location", location);
-        let index = find_user(id);
-        set_body(response, "");
-        append_user(response, users[index]);
-        return HandlerResult.Ok;
-    }
-
-    if handler == RestHandler.UpdateUser {
-        var id: i32 = 0;
-        if !parse_user_id(params, id) {
-            write_error(response, 404, "user not found");
-            return HandlerResult.Ok;
-        }
-        let index = find_user(id);
-        if index < 0 {
-            write_error(response, 404, "user not found");
-            return HandlerResult.Ok;
-        }
-        var form: QueryParams = QueryParams { items: [] };
-        if parse_form_body(request.body, form) != QueryParseStatus.Ok {
-            write_error(response, 400, "invalid form body");
-            return HandlerResult.Ok;
-        }
-        let name = get_query_param(form, "name");
-        let email = get_query_param(form, "email");
-        if !is_safe_text(name, 32) || !is_safe_text(email, 64) {
-            write_error(response, 400, "invalid name or email");
-            return HandlerResult.Ok;
-        }
-        users[index].name.clear();
-        users[index].name.append(name);
-        users[index].email.clear();
-        users[index].email.append(email);
-        set_header(response, "Content-Type", "application/json");
-        set_body(response, "");
-        append_user(response, users[index]);
-        return HandlerResult.Ok;
-    }
-
-    if handler == RestHandler.DeleteUser {
-        var id: i32 = 0;
-        if !parse_user_id(params, id) {
-            write_error(response, 404, "user not found");
-            return HandlerResult.Ok;
-        }
-        let index = find_user(id);
-        if index < 0 {
-            write_error(response, 404, "user not found");
-            return HandlerResult.Ok;
-        }
-        users[index].active = false;
-        response.status = 204;
-        return HandlerResult.Ok;
-    }
-
-    return HandlerResult.Ok;
+fn HomeHandler(req: feather::Request&, res: feather::Response&) {
+    res.status(200);
+    res.json("{\"service\":\"feather-rest-api\",\"users\":\"/users\"}");
 }
 
-fn rest_middleware(
-    middleware: RestMiddleware,
-    phase:      MiddlewarePhase,
-    request:    HttpRequest&,
-    response:   HttpResponse&
+fn ListUsersHandler(req: feather::Request&, res: feather::Response&) {
+    var query: QueryParams = QueryParams { items: [] };
+    let name = req.query("name", query);
+    if name.status != QueryParseStatus.Ok {
+        write_error(res, 400, "invalid query");
+        return;
+    }
+    let filter = if name.found && name.has_value { name.value } else { "" };
+    var body: u8[..MAX_HTTP_BODY_LEN] = [];
+    body.push(91);
+    var first = true;
+    for i in users.len {
+        if users[i].active && (filter.len == 0 || users[i].name == filter) {
+            if !first {
+                body.push(44);
+            }
+            first = false;
+            append_user(body, users[i]);
+        }
+    }
+    body.push(93);
+    res.status(200);
+    res.json(body);
+}
+
+fn GetUserHandler(req: feather::Request&, res: feather::Response&) {
+    var id: i32 = 0;
+    if !parse_user_id(req.param("id"), id) {
+        write_error(res, 404, "user not found");
+        return;
+    }
+    let index = find_user(id);
+    if index < 0 {
+        write_error(res, 404, "user not found");
+        return;
+    }
+    var body: u8[..MAX_HTTP_BODY_LEN] = [];
+    body.push(91);
+    append_user(body, users[index]);
+    body.push(93);
+    res.status(200);
+    res.json(body);
+}
+
+fn CreateUserHandler(req: feather::Request&, res: feather::Response&) {
+    var form: QueryParams = QueryParams { items: [] };
+    if parse_form_body(req.body(), form) != QueryParseStatus.Ok {
+        write_error(res, 400, "invalid form body");
+        return;
+    }
+    let name = get_query_param(form, "name");
+    let email = get_query_param(form, "email");
+    if !is_safe_text(name, 32) || !is_safe_text(email, 64) {
+        write_error(res, 400, "invalid name or email");
+        return;
+    }
+    let id = add_user(name, email);
+    if id == 0 {
+        write_error(res, 409, "user limit reached");
+        return;
+    }
+    var location: u8[..32] = [];
+    location.append("/users/");
+    format(location, id);
+    let index = find_user(id);
+    var body: u8[..MAX_HTTP_BODY_LEN] = [];
+    append_user(body, users[index]);
+    res.status(201);
+    res.header("Location", location);
+    res.json(body);
+}
+
+fn UpdateUserHandler(req: feather::Request&, res: feather::Response&) {
+    var id: i32 = 0;
+    if !parse_user_id(req.param("id"), id) {
+        write_error(res, 404, "user not found");
+        return;
+    }
+    let index = find_user(id);
+    if index < 0 {
+        write_error(res, 404, "user not found");
+        return;
+    }
+    var form: QueryParams = QueryParams { items: [] };
+    if parse_form_body(req.body(), form) != QueryParseStatus.Ok {
+        write_error(res, 400, "invalid form body");
+        return;
+    }
+    let name = get_query_param(form, "name");
+    let email = get_query_param(form, "email");
+    if !is_safe_text(name, 32) || !is_safe_text(email, 64) {
+        write_error(res, 400, "invalid name or email");
+        return;
+    }
+    users[index].name.clear();
+    users[index].name.append(name);
+    users[index].email.clear();
+    users[index].email.append(email);
+    var body: u8[..MAX_HTTP_BODY_LEN] = [];
+    append_user(body, users[index]);
+    res.status(200);
+    res.json(body);
+}
+
+fn DeleteUserHandler(req: feather::Request&, res: feather::Response&) {
+    var id: i32 = 0;
+    if !parse_user_id(req.param("id"), id) {
+        write_error(res, 404, "user not found");
+        return;
+    }
+    let index = find_user(id);
+    if index < 0 {
+        write_error(res, 404, "user not found");
+        return;
+    }
+    users[index].active = false;
+    res.status(204);
+}
+
+fn RequestLogMiddleware(
+    phase: MiddlewarePhase,
+    request: HttpRequest&,
+    response: HttpResponse&
 ) -> MiddlewareAction {
     if phase == MiddlewarePhase.After {
         set_header(response, "X-Feather-Middleware", "rest-api");
@@ -287,23 +265,24 @@ fn main() {
 
     seed_users();
 
-    var app: Router<RestHandler, RestMiddleware> = new_router<RestHandler, RestMiddleware>();
-    assert(app.get("/", RestHandler.Home) == RouterError.Ok);
-    assert(app.get("/users", RestHandler.ListUsers) == RouterError.Ok);
-    assert(app.post("/users", RestHandler.CreateUser) == RouterError.Ok);
-    assert(app.get("/users/:id", RestHandler.GetUser) == RouterError.Ok);
-    assert(app.put("/users/:id", RestHandler.UpdateUser) == RouterError.Ok);
-    assert(app.delete("/users/:id", RestHandler.DeleteUser) == RouterError.Ok);
-    assert(app.use(RestMiddleware.RequestLog) == RouterError.Ok);
-
     var config = default_server_config();
     config.port = requested_port as i32;
+
+    let app = feather::create();
+    app.get("/", HomeHandler);
+    app.get("/users", ListUsersHandler);
+    app.post("/users", CreateUserHandler);
+    app.get("/users/:id", GetUserHandler);
+    app.put("/users/:id", UpdateUserHandler);
+    app.delete("/users/:id", DeleteUserHandler);
+    app.use(RequestLogMiddleware);
 
     print("Feather REST API listening on http://", config.bind_address, ":", config.port);
     flush_stdout();
 
     var error: i64 = 0;
-    if !app.listen_config(config, error, rest_handler, rest_middleware) {
-        print("Server failed: ", error);
+    app.listen_config(config, error);
+    if error != 0 {
+        print("Server failed: ", error, " - ", server_error_message(error));
     }
 }
