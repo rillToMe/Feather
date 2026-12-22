@@ -1,0 +1,11 @@
+*.exe
+*.obj
+*.pdb
+
+*.generated.goose
+*.generated.build
+*_generated/
+
+.feather-cli-*
+.integration-tmp-*
+.unit-tmp-*
