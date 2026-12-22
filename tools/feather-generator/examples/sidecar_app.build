@@ -1,0 +1,4 @@
+c_sources = ["sidecar_helper.c"];
+c_flags_cc = ["-DFEATHER_SIDECAR_TEST=1"];
+c_libs_windows = ["ws2_32"];
+output = "sidecar_app_built";

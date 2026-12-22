@@ -169,6 +169,8 @@ The full runnable example is `examples/facade_server.goose`; its curl script is 
 
 ## Not available yet
 
-- Named-handler registration without handler/middleware enums or dispatcher functions. Milestone 14 source generation is not implemented.
-- Automatic middleware discovery, worker pools, concurrency, keep-alive, or transport changes.
+- Typed middleware facade; named middleware uses the existing raw `(phase, request, response)` signature through the source generator.
+- Automatic middleware discovery without registration, worker pools, concurrency, keep-alive, or transport changes.
 - Request/response facade fields are visible because Goose has no privacy/export controls. Fields (`Request.raw`, `Request.params`, `Response.raw`) are implementation details; use the facade methods and construction/commit helpers documented above.
+
+Named handler and optional named middleware registration without hand-written enums or dispatcher functions is provided by the external build-time generator in `tools/feather-generator/`; see `docs/generator.md`. The generated program still uses this facade and the existing router/server/dispatcher architecture.
