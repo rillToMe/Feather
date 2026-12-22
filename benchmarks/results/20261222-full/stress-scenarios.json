@@ -1,0 +1,577 @@
+{
+  "schema_version": 1,
+  "run_id": "20261222-full",
+  "suite": "stress-scenarios",
+  "timestamp_utc": "2026-12-22T15:52:08.0681729Z",
+  "metadata": {
+    "run_id": "20261222-full",
+    "timestamp_utc": "2026-12-22T15:47:04.5928537Z",
+    "goose_version": "goose v2026.6 (runtime 7dae532b125a)",
+    "compiler": "E:\\Tools\\msys2\\clang64\\bin\\clang.exe",
+    "compiler_version": "clang version 23.1.8 (https://github.com/msys2/MINGW-packages 76c1cbab809b8c8bc3e32456db51b6da69fe1d60)",
+    "python": null,
+    "powershell_version": "7.6.6",
+    "os": {
+      "caption": "Microsoft Windows 11 Home Single Language",
+      "version": "10.0.26300",
+      "build": "26300",
+      "architecture": "64-bit"
+    },
+    "cpu": {
+      "model": "12th Gen Intel(R) Core(TM) i5-12450HX",
+      "physical_cores": 8,
+      "logical_processors": 12,
+      "max_clock_mhz": 2400
+    },
+    "memory": {
+      "total_ram_bytes": 29758447616,
+      "total_ram_gb": 27.71,
+      "available_ram_bytes": 11962589184,
+      "available_ram_gb": 11.14
+    },
+    "build_configuration": {
+      "goose_build": "default goose build --cc; native sidecars compiled by Goose",
+      "loadgen": "-std=c11 -O2 -Wall -Wextra -Werror",
+      "native_baseline": "-std=c11 -O2 -Wall -Wextra -Werror",
+      "microbenchmarks": "Goose build with benchmarks/common QPC timer sidecar"
+    },
+    "benchmark_configuration": {
+      "goose_version": "v2026.6",
+      "goose_runtime": "7dae532b125a",
+      "compiler": "E:\\Tools\\msys2\\clang64\\bin\\clang.exe",
+      "compiler_version": "clang 23.1.8",
+      "c_standard": "c11",
+      "goose_build_flags": "default goose build with --cc clang64",
+      "microbenchmark_compiler_flags": "Goose build sidecar, default optimization plus QPC timer sidecar",
+      "loadgen_compiler_flags": "-std=c11 -O2 -Wall -Wextra -Werror",
+      "warmup": {
+        "microbenchmarks_ops": 10000,
+        "server_warmup_requests": 500,
+        "loadgen_warmup_ms": 500
+      },
+      "microbenchmark_repetitions": 5,
+      "microbenchmark_latency_samples": 2000,
+      "server_sampling_interval_ms": 25,
+      "ports": {
+        "production_server": 18200,
+        "native_baseline": 18201,
+        "goose_baseline": 18202,
+        "event_loop": 18203,
+        "generator_integration": 18085
+      }
+    },
+    "network": "same-host Windows loopback only",
+    "git_commit": "9c3cd25dfb807cbf0d0be94694f66b502233e36b",
+    "git_working_tree_dirty": true
+  },
+  "parameters": {
+    "waves": 20,
+    "wave_requests": 500,
+    "wave_concurrency": 32,
+    "slow_client_request_timeout_ms": 5000,
+    "notes": "Protocol probes intentionally exercise parser error paths, request deadlines, and abrupt disconnect recovery; recovery checks reuse the same server process."
+  },
+  "waves": {
+    "name": "connection-waves",
+    "ready_line": "BENCH_SERVER_READY port=18200",
+    "server_arguments": [
+      "18200"
+    ],
+    "server_alive_after": true,
+    "server_start_snapshot": {
+      "working_set_bytes": 5087232,
+      "peak_working_set_bytes": 5087232,
+      "private_bytes": 3993600,
+      "commit_bytes": 3993600,
+      "peak_commit_bytes": 4034560,
+      "cpu_total_ms": 0.0
+    },
+    "server_end_snapshot": {
+      "working_set_bytes": 5292032,
+      "peak_working_set_bytes": 5292032,
+      "private_bytes": 11415552,
+      "commit_bytes": 11415552,
+      "peak_commit_bytes": 11415552,
+      "cpu_total_ms": 796.875
+    },
+    "warmup": {
+      "attempted": 200,
+      "successful": 200,
+      "failure_count": 0
+    },
+    "wave_count": 20,
+    "total_measured_requests": 10000,
+    "total_failures": 0,
+    "passed": true,
+    "waves": [
+      {
+        "wave": 1,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 67.236,
+        "completed_rps": 7436.526,
+        "p50_ms": 3.024,
+        "p95_ms": 6.141,
+        "p99_ms": 7.215,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 2,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 71.161,
+        "completed_rps": 7026.33,
+        "p50_ms": 3.061,
+        "p95_ms": 6.185,
+        "p99_ms": 7.41,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 3,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 69.763,
+        "completed_rps": 7167.154,
+        "p50_ms": 3.263,
+        "p95_ms": 6.965,
+        "p99_ms": 7.71,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 4,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 67.398,
+        "completed_rps": 7418.607,
+        "p50_ms": 3.082,
+        "p95_ms": 5.823,
+        "p99_ms": 7.122,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 5,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 67.789,
+        "completed_rps": 7375.828,
+        "p50_ms": 2.886,
+        "p95_ms": 6.328,
+        "p99_ms": 7.022,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 6,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 52.102,
+        "completed_rps": 9596.524,
+        "p50_ms": 2.144,
+        "p95_ms": 5.035,
+        "p99_ms": 5.519,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 7,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 59.08,
+        "completed_rps": 8463.115,
+        "p50_ms": 2.501,
+        "p95_ms": 5.708,
+        "p99_ms": 7.042,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 8,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 56.739,
+        "completed_rps": 8812.358,
+        "p50_ms": 2.599,
+        "p95_ms": 5.268,
+        "p99_ms": 7.221,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 9,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 60.063,
+        "completed_rps": 8324.579,
+        "p50_ms": 2.604,
+        "p95_ms": 5.32,
+        "p99_ms": 6.55,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 10,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 55.839,
+        "completed_rps": 8954.299,
+        "p50_ms": 2.251,
+        "p95_ms": 4.942,
+        "p99_ms": 5.998,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 11,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 51.856,
+        "completed_rps": 9642.067,
+        "p50_ms": 2.28,
+        "p95_ms": 4.92,
+        "p99_ms": 5.383,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 12,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 55.13,
+        "completed_rps": 9069.538,
+        "p50_ms": 2.37,
+        "p95_ms": 4.941,
+        "p99_ms": 5.8,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 13,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 55.649,
+        "completed_rps": 8984.871,
+        "p50_ms": 2.28,
+        "p95_ms": 5.0,
+        "p99_ms": 6.146,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 14,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 61.088,
+        "completed_rps": 8184.86,
+        "p50_ms": 2.656,
+        "p95_ms": 5.175,
+        "p99_ms": 7.183,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 15,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 54.912,
+        "completed_rps": 9105.528,
+        "p50_ms": 2.35,
+        "p95_ms": 5.096,
+        "p99_ms": 6.244,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 16,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 55.587,
+        "completed_rps": 8994.909,
+        "p50_ms": 2.419,
+        "p95_ms": 4.059,
+        "p99_ms": 6.161,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 17,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 53.898,
+        "completed_rps": 9276.799,
+        "p50_ms": 2.414,
+        "p95_ms": 4.88,
+        "p99_ms": 6.597,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 18,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 53.421,
+        "completed_rps": 9359.633,
+        "p50_ms": 2.276,
+        "p95_ms": 4.773,
+        "p99_ms": 6.403,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 19,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 63.304,
+        "completed_rps": 7898.432,
+        "p50_ms": 2.892,
+        "p95_ms": 4.842,
+        "p99_ms": 6.652,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      },
+      {
+        "wave": 20,
+        "attempted": 500,
+        "completed": 500,
+        "successful": 500,
+        "failure_count": 0,
+        "elapsed_ms": 61.873,
+        "completed_rps": 8081.069,
+        "p50_ms": 2.658,
+        "p95_ms": 5.194,
+        "p99_ms": 6.681,
+        "max_active_connections": 32,
+        "client_exit_code": 0
+      }
+    ]
+  },
+  "protocol_probes": {
+    "ready_line": "BENCH_SERVER_READY port=18200",
+    "baseline_recovery": {
+      "label": "baseline-before-probes",
+      "success": true,
+      "completed": 100,
+      "successful": 100,
+      "failure_count": 0,
+      "latency_avg_ms": 0.185,
+      "client_exit_code": 0
+    },
+    "scenarios": [
+      {
+        "name": "malformed_header",
+        "kind": "malformed-or-unsupported-request",
+        "expected_status": 400,
+        "passed": true,
+        "probe": {
+          "elapsed_ms": 67.894,
+          "status": 400,
+          "response": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain\r\nConnection: close\r\nContent-Length: 11\r\n\r\nBad Request",
+          "eof": true,
+          "timed_out": false,
+          "error": "",
+          "closed_immediately": false
+        },
+        "recovery": {
+          "label": "recovery-after-malformed_header",
+          "success": true,
+          "completed": 100,
+          "successful": 100,
+          "failure_count": 0,
+          "latency_avg_ms": 0.249,
+          "client_exit_code": 0
+        },
+        "server_alive": true
+      },
+      {
+        "name": "malformed_request_line",
+        "kind": "malformed-or-unsupported-request",
+        "expected_status": 400,
+        "passed": true,
+        "probe": {
+          "elapsed_ms": 1.189,
+          "status": 400,
+          "response": "HTTP/1.1 400 Bad Request\r\nContent-Type: text/plain\r\nConnection: close\r\nContent-Length: 11\r\n\r\nBad Request",
+          "eof": true,
+          "timed_out": false,
+          "error": "",
+          "closed_immediately": false
+        },
+        "recovery": {
+          "label": "recovery-after-malformed_request_line",
+          "success": true,
+          "completed": 100,
+          "successful": 100,
+          "failure_count": 0,
+          "latency_avg_ms": 0.24,
+          "client_exit_code": 0
+        },
+        "server_alive": true
+      },
+      {
+        "name": "oversized_target",
+        "kind": "malformed-or-unsupported-request",
+        "expected_status": 414,
+        "passed": true,
+        "probe": {
+          "elapsed_ms": 1.234,
+          "status": 414,
+          "response": "HTTP/1.1 414 URI Too Long\r\nContent-Type: text/plain\r\nConnection: close\r\nContent-Length: 12\r\n\r\nURI Too Long",
+          "eof": true,
+          "timed_out": false,
+          "error": "",
+          "closed_immediately": false
+        },
+        "recovery": {
+          "label": "recovery-after-oversized_target",
+          "success": true,
+          "completed": 100,
+          "successful": 100,
+          "failure_count": 0,
+          "latency_avg_ms": 0.292,
+          "client_exit_code": 0
+        },
+        "server_alive": true
+      },
+      {
+        "name": "unsupported_transfer_encoding",
+        "kind": "malformed-or-unsupported-request",
+        "expected_status": 501,
+        "passed": true,
+        "probe": {
+          "elapsed_ms": 2.053,
+          "status": 501,
+          "response": "HTTP/1.1 501 Not Implemented\r\nContent-Type: text/plain\r\nConnection: close\r\nContent-Length: 15\r\n\r\nNot Implemented",
+          "eof": true,
+          "timed_out": false,
+          "error": "",
+          "closed_immediately": false
+        },
+        "recovery": {
+          "label": "recovery-after-unsupported_transfer_encoding",
+          "success": true,
+          "completed": 100,
+          "successful": 100,
+          "failure_count": 0,
+          "latency_avg_ms": 0.207,
+          "client_exit_code": 0
+        },
+        "server_alive": true
+      },
+      {
+        "name": "oversized_body_8193",
+        "kind": "loadgen-expected-413",
+        "expected_status": 413,
+        "passed": true,
+        "metrics": {
+          "attempted": 10,
+          "completed": 10,
+          "successful": 10,
+          "failure_count": 0,
+          "loadgen_exit_code": 0,
+          "elapsed_ms": 3.167
+        },
+        "recovery": {
+          "label": "recovery-after-oversized-body",
+          "success": true,
+          "completed": 100,
+          "successful": 100,
+          "failure_count": 0,
+          "latency_avg_ms": 0.281,
+          "client_exit_code": 0
+        },
+        "server_alive": true
+      },
+      {
+        "name": "slow_partial_request",
+        "kind": "request-deadline",
+        "expected_behavior": "server closes after approximately 5000 ms request timeout and accepts subsequent requests",
+        "passed": true,
+        "probe": {
+          "elapsed_ms": 5005.812,
+          "status": 0,
+          "response": "",
+          "eof": true,
+          "timed_out": false,
+          "error": "",
+          "closed_immediately": false
+        },
+        "recovery": {
+          "label": "recovery-after-slow-partial-client",
+          "success": true,
+          "completed": 100,
+          "successful": 100,
+          "failure_count": 0,
+          "latency_avg_ms": 0.254,
+          "client_exit_code": 0
+        },
+        "server_alive": true
+      },
+      {
+        "name": "abrupt_disconnect",
+        "kind": "connect-close-without-request",
+        "passed": true,
+        "probe": {
+          "elapsed_ms": 0.567,
+          "status": 0,
+          "response": "",
+          "eof": true,
+          "timed_out": false,
+          "error": "",
+          "closed_immediately": true
+        },
+        "recovery": {
+          "label": "recovery-after-abrupt-disconnect",
+          "success": true,
+          "completed": 100,
+          "successful": 100,
+          "failure_count": 0,
+          "latency_avg_ms": 0.227,
+          "client_exit_code": 0
+        },
+        "server_alive": true
+      }
+    ],
+    "passed": true
+  }
+}

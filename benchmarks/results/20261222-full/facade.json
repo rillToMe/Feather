@@ -1,0 +1,2194 @@
+{
+  "schema_version": 1,
+  "run_id": "20261222-full",
+  "timestamp_utc": "2026-12-22T15:48:06.7104208Z",
+  "metadata": {
+    "run_id": "20261222-full",
+    "timestamp_utc": "2026-12-22T15:47:04.5928537Z",
+    "goose_version": "goose v2026.6 (runtime 7dae532b125a)",
+    "compiler": "E:\\Tools\\msys2\\clang64\\bin\\clang.exe",
+    "compiler_version": "clang version 23.1.8 (https://github.com/msys2/MINGW-packages 76c1cbab809b8c8bc3e32456db51b6da69fe1d60)",
+    "python": null,
+    "powershell_version": "7.6.6",
+    "os": {
+      "caption": "Microsoft Windows 11 Home Single Language",
+      "version": "10.0.26300",
+      "build": "26300",
+      "architecture": "64-bit"
+    },
+    "cpu": {
+      "model": "12th Gen Intel(R) Core(TM) i5-12450HX",
+      "physical_cores": 8,
+      "logical_processors": 12,
+      "max_clock_mhz": 2400
+    },
+    "memory": {
+      "total_ram_bytes": 29758447616,
+      "total_ram_gb": 27.71,
+      "available_ram_bytes": 11962589184,
+      "available_ram_gb": 11.14
+    },
+    "build_configuration": {
+      "goose_build": "default goose build --cc; native sidecars compiled by Goose",
+      "loadgen": "-std=c11 -O2 -Wall -Wextra -Werror",
+      "native_baseline": "-std=c11 -O2 -Wall -Wextra -Werror",
+      "microbenchmarks": "Goose build with benchmarks/common QPC timer sidecar"
+    },
+    "benchmark_configuration": {
+      "goose_version": "v2026.6",
+      "goose_runtime": "7dae532b125a",
+      "compiler": "E:\\Tools\\msys2\\clang64\\bin\\clang.exe",
+      "compiler_version": "clang 23.1.8",
+      "c_standard": "c11",
+      "goose_build_flags": "default goose build with --cc clang64",
+      "microbenchmark_compiler_flags": "Goose build sidecar, default optimization plus QPC timer sidecar",
+      "loadgen_compiler_flags": "-std=c11 -O2 -Wall -Wextra -Werror",
+      "warmup": {
+        "microbenchmarks_ops": 10000,
+        "server_warmup_requests": 500,
+        "loadgen_warmup_ms": 500
+      },
+      "microbenchmark_repetitions": 5,
+      "microbenchmark_latency_samples": 2000,
+      "server_sampling_interval_ms": 25,
+      "ports": {
+        "production_server": 18200,
+        "native_baseline": 18201,
+        "goose_baseline": 18202,
+        "event_loop": 18203,
+        "generator_integration": 18085
+      }
+    },
+    "network": "same-host Windows loopback only",
+    "git_commit": "9c3cd25dfb807cbf0d0be94694f66b502233e36b",
+    "git_working_tree_dirty": true
+  },
+  "parameters": {
+    "repetitions": 5,
+    "operations_per_repetition": 50000,
+    "internal_warmup_operations": 10000,
+    "latency_samples_per_repetition": 2000,
+    "timer": "QueryPerformanceCounter via benchmarks/common/bench_native.c",
+    "timer_resolution_note": "Per-operation latency samples include QPC call overhead and show approximately 100 ns granularity on this host; use throughput for primary ops/sec comparisons."
+  },
+  "cases": [
+    {
+      "case": "facade/request_accessors",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\facade\\facade_bench.exe",
+        "request_accessors",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 63979526.552,
+          "min": 53590568.06,
+          "max": 64657959.395,
+          "values": [
+            64160143.718721926,
+            64657959.3948015,
+            63979526.55150352,
+            53775005.377500534,
+            53590568.06002144
+          ],
+          "spread_percent_of_median": 17.298
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 781500.0,
+          "min": 773300.0,
+          "max": 933000.0,
+          "values": [
+            779300.0,
+            773300.0,
+            781500.0,
+            929800.0,
+            933000.0
+          ],
+          "spread_percent_of_median": 20.435
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 33.0,
+          "min": 33.0,
+          "max": 44.0,
+          "values": [
+            33.0,
+            33.0,
+            33.0,
+            35.0,
+            44.0
+          ],
+          "spread_percent_of_median": 33.333
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 100.0,
+          "min": 100.0,
+          "max": 100.0,
+          "values": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 100.0,
+          "min": 100.0,
+          "max": 100.0,
+          "values": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "successful": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4853760.0,
+          "min": 4849664.0,
+          "max": 4857856.0,
+          "values": [
+            4853760.0,
+            4857856.0,
+            4849664.0,
+            4857856.0,
+            4849664.0
+          ],
+          "spread_percent_of_median": 0.169
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 479232.0,
+          "min": 385024.0,
+          "max": 6037504.0,
+          "values": [
+            385024.0,
+            483328.0,
+            417792.0,
+            6037504.0,
+            479232.0
+          ],
+          "spread_percent_of_median": 1179.487
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 6033408.0,
+          "min": 6025216.0,
+          "max": 6037504.0,
+          "values": [
+            6025216.0,
+            6033408.0,
+            6037504.0,
+            6037504.0,
+            6029312.0
+          ],
+          "spread_percent_of_median": 0.204
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 3219456.0,
+          "min": 2613248.0,
+          "max": 4784128.0,
+          "values": [
+            2613248.0,
+            3223552.0,
+            2711552.0,
+            4784128.0,
+            3219456.0
+          ],
+          "spread_percent_of_median": 67.43
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 479232.0,
+          "min": 385024.0,
+          "max": 6037504.0,
+          "values": [
+            385024.0,
+            483328.0,
+            417792.0,
+            6037504.0,
+            479232.0
+          ],
+          "spread_percent_of_median": 1179.487
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:48:05.1738798Z",
+          "finished_utc": "2026-12-22T15:48:05.1911229Z",
+          "metrics": {
+            "name": "facade/request_accessors",
+            "ops": 50000.0,
+            "elapsed_ns": 779300.0,
+            "ops_per_sec": 64160143.718721926,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 33.0,
+            "p50_ns": 0.0,
+            "p95_ns": 100.0,
+            "p99_ns": 100.0
+          },
+          "process_metrics": {
+            "wall_ms": 16.585,
+            "cpu_time_ms": 0.0,
+            "cpu_percent_one_core": 0.0,
+            "cpu_percent_total": 0.0,
+            "samples": 1,
+            "max_working_set_bytes": 2613248,
+            "peak_working_set_bytes": 4853760,
+            "max_private_bytes": 385024,
+            "peak_private_bytes": 385024,
+            "max_commit_bytes": 385024,
+            "peak_commit_bytes": 6025216,
+            "last_working_set_bytes": 2613248,
+            "last_private_bytes": 385024,
+            "last_commit_bytes": 385024,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:48:05.1942764Z",
+          "finished_utc": "2026-12-22T15:48:05.2135286Z",
+          "metrics": {
+            "name": "facade/request_accessors",
+            "ops": 50000.0,
+            "elapsed_ns": 773300.0,
+            "ops_per_sec": 64657959.3948015,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 33.0,
+            "p50_ns": 0.0,
+            "p95_ns": 100.0,
+            "p99_ns": 100.0
+          },
+          "process_metrics": {
+            "wall_ms": 18.66,
+            "cpu_time_ms": 0.0,
+            "cpu_percent_one_core": 0.0,
+            "cpu_percent_total": 0.0,
+            "samples": 2,
+            "max_working_set_bytes": 3223552,
+            "peak_working_set_bytes": 4857856,
+            "max_private_bytes": 483328,
+            "peak_private_bytes": 483328,
+            "max_commit_bytes": 483328,
+            "peak_commit_bytes": 6033408,
+            "last_working_set_bytes": 3223552,
+            "last_private_bytes": 483328,
+            "last_commit_bytes": 483328,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:48:05.2160056Z",
+          "finished_utc": "2026-12-22T15:48:05.2357666Z",
+          "metrics": {
+            "name": "facade/request_accessors",
+            "ops": 50000.0,
+            "elapsed_ns": 781500.0,
+            "ops_per_sec": 63979526.55150352,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 33.0,
+            "p50_ns": 0.0,
+            "p95_ns": 100.0,
+            "p99_ns": 100.0
+          },
+          "process_metrics": {
+            "wall_ms": 19.279,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 162.1,
+            "cpu_percent_total": 13.51,
+            "samples": 1,
+            "max_working_set_bytes": 2711552,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 417792,
+            "peak_private_bytes": 417792,
+            "max_commit_bytes": 417792,
+            "peak_commit_bytes": 6037504,
+            "last_working_set_bytes": 2711552,
+            "last_private_bytes": 417792,
+            "last_commit_bytes": 417792,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:48:05.2380971Z",
+          "finished_utc": "2026-12-22T15:48:05.2556834Z",
+          "metrics": {
+            "name": "facade/request_accessors",
+            "ops": 50000.0,
+            "elapsed_ns": 929800.0,
+            "ops_per_sec": 53775005.377500534,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 35.0,
+            "p50_ns": 0.0,
+            "p95_ns": 100.0,
+            "p99_ns": 100.0
+          },
+          "process_metrics": {
+            "wall_ms": 17.077,
+            "cpu_time_ms": 0.0,
+            "cpu_percent_one_core": 0.0,
+            "cpu_percent_total": 0.0,
+            "samples": 2,
+            "max_working_set_bytes": 4784128,
+            "peak_working_set_bytes": 4857856,
+            "max_private_bytes": 6037504,
+            "peak_private_bytes": 6037504,
+            "max_commit_bytes": 6037504,
+            "peak_commit_bytes": 6037504,
+            "last_working_set_bytes": 4784128,
+            "last_private_bytes": 6037504,
+            "last_commit_bytes": 6037504,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:48:05.2597538Z",
+          "finished_utc": "2026-12-22T15:48:05.2829386Z",
+          "metrics": {
+            "name": "facade/request_accessors",
+            "ops": 50000.0,
+            "elapsed_ns": 933000.0,
+            "ops_per_sec": 53590568.06002144,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 44.0,
+            "p50_ns": 0.0,
+            "p95_ns": 100.0,
+            "p99_ns": 100.0
+          },
+          "process_metrics": {
+            "wall_ms": 22.496,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 69.46,
+            "cpu_percent_total": 5.79,
+            "samples": 2,
+            "max_working_set_bytes": 3219456,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 479232,
+            "peak_private_bytes": 479232,
+            "max_commit_bytes": 479232,
+            "peak_commit_bytes": 6029312,
+            "last_working_set_bytes": 3219456,
+            "last_private_bytes": 479232,
+            "last_commit_bytes": 479232,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "facade/request_query",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\facade\\facade_bench.exe",
+        "request_query",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 395770.637,
+          "min": 359174.502,
+          "max": 411196.046,
+          "values": [
+            359174.50205842906,
+            386821.75640286715,
+            396387.48303461575,
+            395770.6366683078,
+            411196.04593882227
+          ],
+          "spread_percent_of_median": 13.144
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 126335800.0,
+          "min": 121596500.0,
+          "max": 139208100.0,
+          "values": [
+            139208100.0,
+            129258500.0,
+            126139200.0,
+            126335800.0,
+            121596500.0
+          ],
+          "spread_percent_of_median": 13.94
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 2450.0,
+          "min": 2391.0,
+          "max": 2854.0,
+          "values": [
+            2771.0,
+            2854.0,
+            2391.0,
+            2450.0,
+            2395.0
+          ],
+          "spread_percent_of_median": 18.898
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 2400.0,
+          "min": 2300.0,
+          "max": 2700.0,
+          "values": [
+            2700.0,
+            2700.0,
+            2300.0,
+            2400.0,
+            2300.0
+          ],
+          "spread_percent_of_median": 16.667
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 2600.0,
+          "min": 2600.0,
+          "max": 3500.0,
+          "values": [
+            3100.0,
+            3500.0,
+            2600.0,
+            2600.0,
+            2600.0
+          ],
+          "spread_percent_of_median": 34.615
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 3300.0,
+          "min": 3000.0,
+          "max": 3900.0,
+          "values": [
+            3300.0,
+            3900.0,
+            3200.0,
+            3000.0,
+            3400.0
+          ],
+          "spread_percent_of_median": 27.273
+        },
+        "successful": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 5238784.0,
+          "min": 5173248.0,
+          "max": 5242880.0,
+          "values": [
+            5238784.0,
+            5238784.0,
+            5173248.0,
+            5238784.0,
+            5242880.0
+          ],
+          "spread_percent_of_median": 1.329
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 8036352.0,
+          "min": 8028160.0,
+          "max": 8138752.0,
+          "values": [
+            8036352.0,
+            8032256.0,
+            8028160.0,
+            8138752.0,
+            8040448.0
+          ],
+          "spread_percent_of_median": 1.376
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 8151040.0,
+          "min": 8142848.0,
+          "max": 8159232.0,
+          "values": [
+            8151040.0,
+            8142848.0,
+            8142848.0,
+            8159232.0,
+            8159232.0
+          ],
+          "spread_percent_of_median": 0.201
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4796416.0,
+          "min": 4730880.0,
+          "max": 5070848.0,
+          "values": [
+            4796416.0,
+            4796416.0,
+            4730880.0,
+            5070848.0,
+            4796416.0
+          ],
+          "spread_percent_of_median": 7.088
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 8036352.0,
+          "min": 8028160.0,
+          "max": 8138752.0,
+          "values": [
+            8036352.0,
+            8032256.0,
+            8028160.0,
+            8138752.0,
+            8040448.0
+          ],
+          "spread_percent_of_median": 1.376
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:48:05.2908318Z",
+          "finished_utc": "2026-12-22T15:48:05.4838614Z",
+          "metrics": {
+            "name": "facade/request_query",
+            "ops": 50000.0,
+            "elapsed_ns": 139208100.0,
+            "ops_per_sec": 359174.50205842906,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 2771.0,
+            "p50_ns": 2700.0,
+            "p95_ns": 3100.0,
+            "p99_ns": 3300.0
+          },
+          "process_metrics": {
+            "wall_ms": 192.552,
+            "cpu_time_ms": 187.5,
+            "cpu_percent_one_core": 97.38,
+            "cpu_percent_total": 8.11,
+            "samples": 12,
+            "max_working_set_bytes": 4796416,
+            "peak_working_set_bytes": 5238784,
+            "max_private_bytes": 8036352,
+            "peak_private_bytes": 8036352,
+            "max_commit_bytes": 8036352,
+            "peak_commit_bytes": 8151040,
+            "last_working_set_bytes": 4796416,
+            "last_private_bytes": 8036352,
+            "last_commit_bytes": 8036352,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:48:05.4860456Z",
+          "finished_utc": "2026-12-22T15:48:05.6638688Z",
+          "metrics": {
+            "name": "facade/request_query",
+            "ops": 50000.0,
+            "elapsed_ns": 129258500.0,
+            "ops_per_sec": 386821.75640286715,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 2854.0,
+            "p50_ns": 2700.0,
+            "p95_ns": 3500.0,
+            "p99_ns": 3900.0
+          },
+          "process_metrics": {
+            "wall_ms": 177.38,
+            "cpu_time_ms": 171.875,
+            "cpu_percent_one_core": 96.9,
+            "cpu_percent_total": 8.07,
+            "samples": 10,
+            "max_working_set_bytes": 4796416,
+            "peak_working_set_bytes": 5238784,
+            "max_private_bytes": 8032256,
+            "peak_private_bytes": 8032256,
+            "max_commit_bytes": 8032256,
+            "peak_commit_bytes": 8142848,
+            "last_working_set_bytes": 4796416,
+            "last_private_bytes": 8032256,
+            "last_commit_bytes": 8032256,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:48:05.6662178Z",
+          "finished_utc": "2026-12-22T15:48:05.8395617Z",
+          "metrics": {
+            "name": "facade/request_query",
+            "ops": 50000.0,
+            "elapsed_ns": 126139200.0,
+            "ops_per_sec": 396387.48303461575,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 2391.0,
+            "p50_ns": 2300.0,
+            "p95_ns": 2600.0,
+            "p99_ns": 3200.0
+          },
+          "process_metrics": {
+            "wall_ms": 172.83,
+            "cpu_time_ms": 171.875,
+            "cpu_percent_one_core": 99.45,
+            "cpu_percent_total": 8.29,
+            "samples": 11,
+            "max_working_set_bytes": 4730880,
+            "peak_working_set_bytes": 5173248,
+            "max_private_bytes": 8028160,
+            "peak_private_bytes": 8028160,
+            "max_commit_bytes": 8028160,
+            "peak_commit_bytes": 8142848,
+            "last_working_set_bytes": 4730880,
+            "last_private_bytes": 8028160,
+            "last_commit_bytes": 8028160,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:48:05.8427767Z",
+          "finished_utc": "2026-12-22T15:48:06.0188317Z",
+          "metrics": {
+            "name": "facade/request_query",
+            "ops": 50000.0,
+            "elapsed_ns": 126335800.0,
+            "ops_per_sec": 395770.6366683078,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 2450.0,
+            "p50_ns": 2400.0,
+            "p95_ns": 2600.0,
+            "p99_ns": 3000.0
+          },
+          "process_metrics": {
+            "wall_ms": 175.617,
+            "cpu_time_ms": 156.25,
+            "cpu_percent_one_core": 88.97,
+            "cpu_percent_total": 7.41,
+            "samples": 12,
+            "max_working_set_bytes": 5070848,
+            "peak_working_set_bytes": 5238784,
+            "max_private_bytes": 8138752,
+            "peak_private_bytes": 8138752,
+            "max_commit_bytes": 8138752,
+            "peak_commit_bytes": 8159232,
+            "last_working_set_bytes": 5070848,
+            "last_private_bytes": 8138752,
+            "last_commit_bytes": 8138752,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:48:06.0209339Z",
+          "finished_utc": "2026-12-22T15:48:06.1898539Z",
+          "metrics": {
+            "name": "facade/request_query",
+            "ops": 50000.0,
+            "elapsed_ns": 121596500.0,
+            "ops_per_sec": 411196.04593882227,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 2395.0,
+            "p50_ns": 2300.0,
+            "p95_ns": 2600.0,
+            "p99_ns": 3400.0
+          },
+          "process_metrics": {
+            "wall_ms": 168.316,
+            "cpu_time_ms": 156.25,
+            "cpu_percent_one_core": 92.83,
+            "cpu_percent_total": 7.74,
+            "samples": 8,
+            "max_working_set_bytes": 4796416,
+            "peak_working_set_bytes": 5242880,
+            "max_private_bytes": 8040448,
+            "peak_private_bytes": 8040448,
+            "max_commit_bytes": 8040448,
+            "peak_commit_bytes": 8159232,
+            "last_working_set_bytes": 4796416,
+            "last_private_bytes": 8040448,
+            "last_commit_bytes": 8040448,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "facade/response_text",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\facade\\facade_bench.exe",
+        "response_text",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 17400988.376,
+          "min": 16068903.458,
+          "max": 18389113.645,
+          "values": [
+            16068903.458028024,
+            16191185.518603671,
+            17400988.376139764,
+            18389113.644722324,
+            18174548.362473194
+          ],
+          "spread_percent_of_median": 13.334
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 2873400.0,
+          "min": 2719000.0,
+          "max": 3111600.0,
+          "values": [
+            3111600.0,
+            3088100.0,
+            2873400.0,
+            2719000.0,
+            2751100.0
+          ],
+          "spread_percent_of_median": 13.663
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 84.0,
+          "min": 79.0,
+          "max": 121.0,
+          "values": [
+            81.0,
+            121.0,
+            84.0,
+            79.0,
+            91.0
+          ],
+          "spread_percent_of_median": 50.0
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 100.0,
+          "min": 100.0,
+          "max": 100.0,
+          "values": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 100.0,
+          "min": 100.0,
+          "max": 200.0,
+          "values": [
+            100.0,
+            200.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "spread_percent_of_median": 100.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 100.0,
+          "min": 100.0,
+          "max": 200.0,
+          "values": [
+            100.0,
+            200.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "spread_percent_of_median": 100.0
+        },
+        "successful": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4886528.0,
+          "min": 4886528.0,
+          "max": 4886528.0,
+          "values": [
+            4886528.0,
+            4886528.0,
+            4886528.0,
+            4886528.0,
+            4886528.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 475136.0,
+          "min": 401408.0,
+          "max": 8040448.0,
+          "values": [
+            483328.0,
+            401408.0,
+            475136.0,
+            413696.0,
+            8040448.0
+          ],
+          "spread_percent_of_median": 1607.759
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 8151040.0,
+          "min": 8151040.0,
+          "max": 8155136.0,
+          "values": [
+            8155136.0,
+            8151040.0,
+            8151040.0,
+            8151040.0,
+            8155136.0
+          ],
+          "spread_percent_of_median": 0.05
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 3219456.0,
+          "min": 2629632.0,
+          "max": 4440064.0,
+          "values": [
+            3223552.0,
+            2629632.0,
+            3219456.0,
+            2711552.0,
+            4440064.0
+          ],
+          "spread_percent_of_median": 56.234
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 475136.0,
+          "min": 401408.0,
+          "max": 8040448.0,
+          "values": [
+            483328.0,
+            401408.0,
+            475136.0,
+            413696.0,
+            8040448.0
+          ],
+          "spread_percent_of_median": 1607.759
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:48:06.1968577Z",
+          "finished_utc": "2026-12-22T15:48:06.2200760Z",
+          "metrics": {
+            "name": "facade/response_text",
+            "ops": 50000.0,
+            "elapsed_ns": 3111600.0,
+            "ops_per_sec": 16068903.458028024,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 81.0,
+            "p50_ns": 100.0,
+            "p95_ns": 100.0,
+            "p99_ns": 100.0
+          },
+          "process_metrics": {
+            "wall_ms": 22.57,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 69.23,
+            "cpu_percent_total": 5.77,
+            "samples": 2,
+            "max_working_set_bytes": 3223552,
+            "peak_working_set_bytes": 4886528,
+            "max_private_bytes": 483328,
+            "peak_private_bytes": 483328,
+            "max_commit_bytes": 483328,
+            "peak_commit_bytes": 8155136,
+            "last_working_set_bytes": 3223552,
+            "last_private_bytes": 483328,
+            "last_commit_bytes": 483328,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:48:06.2225645Z",
+          "finished_utc": "2026-12-22T15:48:06.2447295Z",
+          "metrics": {
+            "name": "facade/response_text",
+            "ops": 50000.0,
+            "elapsed_ns": 3088100.0,
+            "ops_per_sec": 16191185.518603671,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 121.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 21.732,
+            "cpu_time_ms": 0.0,
+            "cpu_percent_one_core": 0.0,
+            "cpu_percent_total": 0.0,
+            "samples": 1,
+            "max_working_set_bytes": 2629632,
+            "peak_working_set_bytes": 4886528,
+            "max_private_bytes": 401408,
+            "peak_private_bytes": 401408,
+            "max_commit_bytes": 401408,
+            "peak_commit_bytes": 8151040,
+            "last_working_set_bytes": 2629632,
+            "last_private_bytes": 401408,
+            "last_commit_bytes": 401408,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:48:06.2473017Z",
+          "finished_utc": "2026-12-22T15:48:06.2690250Z",
+          "metrics": {
+            "name": "facade/response_text",
+            "ops": 50000.0,
+            "elapsed_ns": 2873400.0,
+            "ops_per_sec": 17400988.376139764,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 84.0,
+            "p50_ns": 100.0,
+            "p95_ns": 100.0,
+            "p99_ns": 100.0
+          },
+          "process_metrics": {
+            "wall_ms": 21.266,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 146.94,
+            "cpu_percent_total": 12.25,
+            "samples": 2,
+            "max_working_set_bytes": 3219456,
+            "peak_working_set_bytes": 4886528,
+            "max_private_bytes": 475136,
+            "peak_private_bytes": 475136,
+            "max_commit_bytes": 475136,
+            "peak_commit_bytes": 8151040,
+            "last_working_set_bytes": 3219456,
+            "last_private_bytes": 475136,
+            "last_commit_bytes": 475136,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:48:06.2713344Z",
+          "finished_utc": "2026-12-22T15:48:06.2918896Z",
+          "metrics": {
+            "name": "facade/response_text",
+            "ops": 50000.0,
+            "elapsed_ns": 2719000.0,
+            "ops_per_sec": 18389113.644722324,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 79.0,
+            "p50_ns": 100.0,
+            "p95_ns": 100.0,
+            "p99_ns": 100.0
+          },
+          "process_metrics": {
+            "wall_ms": 20.092,
+            "cpu_time_ms": 0.0,
+            "cpu_percent_one_core": 0.0,
+            "cpu_percent_total": 0.0,
+            "samples": 1,
+            "max_working_set_bytes": 2711552,
+            "peak_working_set_bytes": 4886528,
+            "max_private_bytes": 413696,
+            "peak_private_bytes": 413696,
+            "max_commit_bytes": 413696,
+            "peak_commit_bytes": 8151040,
+            "last_working_set_bytes": 2711552,
+            "last_private_bytes": 413696,
+            "last_commit_bytes": 413696,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:48:06.2940394Z",
+          "finished_utc": "2026-12-22T15:48:06.3144365Z",
+          "metrics": {
+            "name": "facade/response_text",
+            "ops": 50000.0,
+            "elapsed_ns": 2751100.0,
+            "ops_per_sec": 18174548.362473194,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 91.0,
+            "p50_ns": 100.0,
+            "p95_ns": 100.0,
+            "p99_ns": 100.0
+          },
+          "process_metrics": {
+            "wall_ms": 19.928,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 156.81,
+            "cpu_percent_total": 13.07,
+            "samples": 2,
+            "max_working_set_bytes": 4440064,
+            "peak_working_set_bytes": 4886528,
+            "max_private_bytes": 8040448,
+            "peak_private_bytes": 8040448,
+            "max_commit_bytes": 8040448,
+            "peak_commit_bytes": 8155136,
+            "last_working_set_bytes": 4440064,
+            "last_private_bytes": 8040448,
+            "last_commit_bytes": 8040448,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "facade/response_json_small",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\facade\\facade_bench.exe",
+        "response_json_small",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 7094110.469,
+          "min": 6868697.97,
+          "max": 7407846.391,
+          "values": [
+            7094110.4694882305,
+            7230553.4265592685,
+            6868697.969612881,
+            6978464.458680512,
+            7407846.390897239
+          ],
+          "spread_percent_of_median": 7.6
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 7048100.0,
+          "min": 6749600.0,
+          "max": 7279400.0,
+          "values": [
+            7048100.0,
+            6915100.0,
+            7279400.0,
+            7164900.0,
+            6749600.0
+          ],
+          "spread_percent_of_median": 7.517
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 173.0,
+          "min": 161.0,
+          "max": 186.0,
+          "values": [
+            173.0,
+            186.0,
+            176.0,
+            171.0,
+            161.0
+          ],
+          "spread_percent_of_median": 14.451
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 200.0,
+          "max": 200.0,
+          "values": [
+            200.0,
+            200.0,
+            200.0,
+            200.0,
+            200.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 200.0,
+          "max": 200.0,
+          "values": [
+            200.0,
+            200.0,
+            200.0,
+            200.0,
+            200.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 200.0,
+          "max": 300.0,
+          "values": [
+            200.0,
+            300.0,
+            300.0,
+            200.0,
+            200.0
+          ],
+          "spread_percent_of_median": 50.0
+        },
+        "successful": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4919296.0,
+          "min": 4911104.0,
+          "max": 4919296.0,
+          "values": [
+            4919296.0,
+            4915200.0,
+            4919296.0,
+            4919296.0,
+            4911104.0
+          ],
+          "spread_percent_of_median": 0.167
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 8056832.0,
+          "min": 401408.0,
+          "max": 8069120.0,
+          "values": [
+            8060928.0,
+            409600.0,
+            8056832.0,
+            8069120.0,
+            401408.0
+          ],
+          "spread_percent_of_median": 95.17
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 8171520.0,
+          "min": 8167424.0,
+          "max": 8179712.0,
+          "values": [
+            8171520.0,
+            8171520.0,
+            8171520.0,
+            8179712.0,
+            8167424.0
+          ],
+          "spread_percent_of_median": 0.15
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4476928.0,
+          "min": 2695168.0,
+          "max": 4476928.0,
+          "values": [
+            4476928.0,
+            2711552.0,
+            4476928.0,
+            4476928.0,
+            2695168.0
+          ],
+          "spread_percent_of_median": 39.799
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 8056832.0,
+          "min": 401408.0,
+          "max": 8069120.0,
+          "values": [
+            8060928.0,
+            409600.0,
+            8056832.0,
+            8069120.0,
+            401408.0
+          ],
+          "spread_percent_of_median": 95.17
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:48:06.3193912Z",
+          "finished_utc": "2026-12-22T15:48:06.3456485Z",
+          "metrics": {
+            "name": "facade/response_json_small",
+            "ops": 50000.0,
+            "elapsed_ns": 7048100.0,
+            "ops_per_sec": 7094110.4694882305,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 173.0,
+            "p50_ns": 200.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 25.79,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 60.59,
+            "cpu_percent_total": 5.05,
+            "samples": 2,
+            "max_working_set_bytes": 4476928,
+            "peak_working_set_bytes": 4919296,
+            "max_private_bytes": 8060928,
+            "peak_private_bytes": 8060928,
+            "max_commit_bytes": 8060928,
+            "peak_commit_bytes": 8171520,
+            "last_working_set_bytes": 4476928,
+            "last_private_bytes": 8060928,
+            "last_commit_bytes": 8060928,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:48:06.3489518Z",
+          "finished_utc": "2026-12-22T15:48:06.3732999Z",
+          "metrics": {
+            "name": "facade/response_json_small",
+            "ops": 50000.0,
+            "elapsed_ns": 6915100.0,
+            "ops_per_sec": 7230553.4265592685,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 186.0,
+            "p50_ns": 200.0,
+            "p95_ns": 200.0,
+            "p99_ns": 300.0
+          },
+          "process_metrics": {
+            "wall_ms": 23.508,
+            "cpu_time_ms": 0.0,
+            "cpu_percent_one_core": 0.0,
+            "cpu_percent_total": 0.0,
+            "samples": 1,
+            "max_working_set_bytes": 2711552,
+            "peak_working_set_bytes": 4915200,
+            "max_private_bytes": 409600,
+            "peak_private_bytes": 409600,
+            "max_commit_bytes": 409600,
+            "peak_commit_bytes": 8171520,
+            "last_working_set_bytes": 2711552,
+            "last_private_bytes": 409600,
+            "last_commit_bytes": 409600,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:48:06.3762660Z",
+          "finished_utc": "2026-12-22T15:48:06.4018914Z",
+          "metrics": {
+            "name": "facade/response_json_small",
+            "ops": 50000.0,
+            "elapsed_ns": 7279400.0,
+            "ops_per_sec": 6868697.969612881,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 176.0,
+            "p50_ns": 200.0,
+            "p95_ns": 200.0,
+            "p99_ns": 300.0
+          },
+          "process_metrics": {
+            "wall_ms": 25.134,
+            "cpu_time_ms": 0.0,
+            "cpu_percent_one_core": 0.0,
+            "cpu_percent_total": 0.0,
+            "samples": 3,
+            "max_working_set_bytes": 4476928,
+            "peak_working_set_bytes": 4919296,
+            "max_private_bytes": 8056832,
+            "peak_private_bytes": 8056832,
+            "max_commit_bytes": 8056832,
+            "peak_commit_bytes": 8171520,
+            "last_working_set_bytes": 4476928,
+            "last_private_bytes": 8056832,
+            "last_commit_bytes": 8056832,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:48:06.4042595Z",
+          "finished_utc": "2026-12-22T15:48:06.4306883Z",
+          "metrics": {
+            "name": "facade/response_json_small",
+            "ops": 50000.0,
+            "elapsed_ns": 7164900.0,
+            "ops_per_sec": 6978464.458680512,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 171.0,
+            "p50_ns": 200.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 25.976,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 60.15,
+            "cpu_percent_total": 5.01,
+            "samples": 2,
+            "max_working_set_bytes": 4476928,
+            "peak_working_set_bytes": 4919296,
+            "max_private_bytes": 8069120,
+            "peak_private_bytes": 8069120,
+            "max_commit_bytes": 8069120,
+            "peak_commit_bytes": 8179712,
+            "last_working_set_bytes": 4476928,
+            "last_private_bytes": 8069120,
+            "last_commit_bytes": 8069120,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:48:06.4340844Z",
+          "finished_utc": "2026-12-22T15:48:06.4577736Z",
+          "metrics": {
+            "name": "facade/response_json_small",
+            "ops": 50000.0,
+            "elapsed_ns": 6749600.0,
+            "ops_per_sec": 7407846.390897239,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 161.0,
+            "p50_ns": 200.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 23.244,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 134.44,
+            "cpu_percent_total": 11.2,
+            "samples": 1,
+            "max_working_set_bytes": 2695168,
+            "peak_working_set_bytes": 4911104,
+            "max_private_bytes": 401408,
+            "peak_private_bytes": 401408,
+            "max_commit_bytes": 401408,
+            "peak_commit_bytes": 8167424,
+            "last_working_set_bytes": 2695168,
+            "last_private_bytes": 401408,
+            "last_commit_bytes": 401408,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "facade/response_json_invalid",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\facade\\facade_bench.exe",
+        "response_json_invalid",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 13181482.653,
+          "min": 12033404.732,
+          "max": 13424260.323,
+          "values": [
+            13424260.323256189,
+            12033404.73153474,
+            13310970.902217608,
+            13181482.65316883,
+            12264822.037432237
+          ],
+          "spread_percent_of_median": 10.552
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 3793200.0,
+          "min": 3724600.0,
+          "max": 4155100.0,
+          "values": [
+            3724600.0,
+            4155100.0,
+            3756300.0,
+            3793200.0,
+            4076700.0
+          ],
+          "spread_percent_of_median": 11.349
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 103.0,
+          "min": 100.0,
+          "max": 119.0,
+          "values": [
+            100.0,
+            104.0,
+            102.0,
+            103.0,
+            119.0
+          ],
+          "spread_percent_of_median": 18.447
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 100.0,
+          "min": 100.0,
+          "max": 100.0,
+          "values": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 100.0,
+          "min": 100.0,
+          "max": 200.0,
+          "values": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            200.0
+          ],
+          "spread_percent_of_median": 100.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 100.0,
+          "max": 200.0,
+          "values": [
+            100.0,
+            200.0,
+            200.0,
+            200.0,
+            200.0
+          ],
+          "spread_percent_of_median": 50.0
+        },
+        "successful": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4898816.0,
+          "min": 4890624.0,
+          "max": 4898816.0,
+          "values": [
+            4898816.0,
+            4890624.0,
+            4898816.0,
+            4894720.0,
+            4898816.0
+          ],
+          "spread_percent_of_median": 0.167
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 483328.0,
+          "min": 401408.0,
+          "max": 7004160.0,
+          "values": [
+            483328.0,
+            401408.0,
+            7000064.0,
+            483328.0,
+            7004160.0
+          ],
+          "spread_percent_of_median": 1366.102
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 7114752.0,
+          "min": 7106560.0,
+          "max": 7118848.0,
+          "values": [
+            7118848.0,
+            7106560.0,
+            7114752.0,
+            7110656.0,
+            7118848.0
+          ],
+          "spread_percent_of_median": 0.173
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 3223552.0,
+          "min": 2633728.0,
+          "max": 4464640.0,
+          "values": [
+            3223552.0,
+            2633728.0,
+            4460544.0,
+            3223552.0,
+            4464640.0
+          ],
+          "spread_percent_of_median": 56.798
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 483328.0,
+          "min": 401408.0,
+          "max": 7004160.0,
+          "values": [
+            483328.0,
+            401408.0,
+            7000064.0,
+            483328.0,
+            7004160.0
+          ],
+          "spread_percent_of_median": 1366.102
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:48:06.4649415Z",
+          "finished_utc": "2026-12-22T15:48:06.4869246Z",
+          "metrics": {
+            "name": "facade/response_json_invalid",
+            "ops": 50000.0,
+            "elapsed_ns": 3724600.0,
+            "ops_per_sec": 13424260.323256189,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 100.0,
+            "p50_ns": 100.0,
+            "p95_ns": 100.0,
+            "p99_ns": 100.0
+          },
+          "process_metrics": {
+            "wall_ms": 21.53,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 145.15,
+            "cpu_percent_total": 12.1,
+            "samples": 2,
+            "max_working_set_bytes": 3223552,
+            "peak_working_set_bytes": 4898816,
+            "max_private_bytes": 483328,
+            "peak_private_bytes": 483328,
+            "max_commit_bytes": 483328,
+            "peak_commit_bytes": 7118848,
+            "last_working_set_bytes": 3223552,
+            "last_private_bytes": 483328,
+            "last_commit_bytes": 483328,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:48:06.4891460Z",
+          "finished_utc": "2026-12-22T15:48:06.5122800Z",
+          "metrics": {
+            "name": "facade/response_json_invalid",
+            "ops": 50000.0,
+            "elapsed_ns": 4155100.0,
+            "ops_per_sec": 12033404.73153474,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 104.0,
+            "p50_ns": 100.0,
+            "p95_ns": 100.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 22.633,
+            "cpu_time_ms": 0.0,
+            "cpu_percent_one_core": 0.0,
+            "cpu_percent_total": 0.0,
+            "samples": 1,
+            "max_working_set_bytes": 2633728,
+            "peak_working_set_bytes": 4890624,
+            "max_private_bytes": 401408,
+            "peak_private_bytes": 401408,
+            "max_commit_bytes": 401408,
+            "peak_commit_bytes": 7106560,
+            "last_working_set_bytes": 2633728,
+            "last_private_bytes": 401408,
+            "last_commit_bytes": 401408,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:48:06.5147323Z",
+          "finished_utc": "2026-12-22T15:48:06.5366529Z",
+          "metrics": {
+            "name": "facade/response_json_invalid",
+            "ops": 50000.0,
+            "elapsed_ns": 3756300.0,
+            "ops_per_sec": 13310970.902217608,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 102.0,
+            "p50_ns": 100.0,
+            "p95_ns": 100.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 21.458,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 72.82,
+            "cpu_percent_total": 6.07,
+            "samples": 2,
+            "max_working_set_bytes": 4460544,
+            "peak_working_set_bytes": 4898816,
+            "max_private_bytes": 7000064,
+            "peak_private_bytes": 7000064,
+            "max_commit_bytes": 7000064,
+            "peak_commit_bytes": 7114752,
+            "last_working_set_bytes": 4460544,
+            "last_private_bytes": 7000064,
+            "last_commit_bytes": 7000064,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:48:06.5396628Z",
+          "finished_utc": "2026-12-22T15:48:06.5600123Z",
+          "metrics": {
+            "name": "facade/response_json_invalid",
+            "ops": 50000.0,
+            "elapsed_ns": 3793200.0,
+            "ops_per_sec": 13181482.65316883,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 103.0,
+            "p50_ns": 100.0,
+            "p95_ns": 100.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 19.854,
+            "cpu_time_ms": 0.0,
+            "cpu_percent_one_core": 0.0,
+            "cpu_percent_total": 0.0,
+            "samples": 2,
+            "max_working_set_bytes": 3223552,
+            "peak_working_set_bytes": 4894720,
+            "max_private_bytes": 483328,
+            "peak_private_bytes": 483328,
+            "max_commit_bytes": 483328,
+            "peak_commit_bytes": 7110656,
+            "last_working_set_bytes": 3223552,
+            "last_private_bytes": 483328,
+            "last_commit_bytes": 483328,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:48:06.5626941Z",
+          "finished_utc": "2026-12-22T15:48:06.5837829Z",
+          "metrics": {
+            "name": "facade/response_json_invalid",
+            "ops": 50000.0,
+            "elapsed_ns": 4076700.0,
+            "ops_per_sec": 12264822.037432237,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 119.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 20.604,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 75.83,
+            "cpu_percent_total": 6.32,
+            "samples": 2,
+            "max_working_set_bytes": 4464640,
+            "peak_working_set_bytes": 4898816,
+            "max_private_bytes": 7004160,
+            "peak_private_bytes": 7004160,
+            "max_commit_bytes": 7004160,
+            "peak_commit_bytes": 7118848,
+            "last_working_set_bytes": 4464640,
+            "last_private_bytes": 7004160,
+            "last_commit_bytes": 7004160,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "facade/response_build_commit",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\facade\\facade_bench.exe",
+        "response_build_commit",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 9847947.688,
+          "min": 9621675.711,
+          "max": 9867187.654,
+          "values": [
+            9717984.10137801,
+            9867187.654174807,
+            9621675.711041834,
+            9865240.810528185,
+            9847947.687701883
+          ],
+          "spread_percent_of_median": 2.493
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 5077200.0,
+          "min": 5067300.0,
+          "max": 5196600.0,
+          "values": [
+            5145100.0,
+            5067300.0,
+            5196600.0,
+            5068300.0,
+            5077200.0
+          ],
+          "spread_percent_of_median": 2.547
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 141.0,
+          "min": 128.0,
+          "max": 179.0,
+          "values": [
+            143.0,
+            141.0,
+            128.0,
+            179.0,
+            131.0
+          ],
+          "spread_percent_of_median": 36.17
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 100.0,
+          "min": 100.0,
+          "max": 100.0,
+          "values": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 200.0,
+          "max": 200.0,
+          "values": [
+            200.0,
+            200.0,
+            200.0,
+            200.0,
+            200.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 200.0,
+          "max": 200.0,
+          "values": [
+            200.0,
+            200.0,
+            200.0,
+            200.0,
+            200.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "successful": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4878336.0,
+          "min": 4874240.0,
+          "max": 4878336.0,
+          "values": [
+            4878336.0,
+            4874240.0,
+            4878336.0,
+            4878336.0,
+            4878336.0
+          ],
+          "spread_percent_of_median": 0.084
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 487424.0,
+          "min": 409600.0,
+          "max": 8040448.0,
+          "values": [
+            487424.0,
+            8028160.0,
+            409600.0,
+            8040448.0,
+            413696.0
+          ],
+          "spread_percent_of_median": 1565.546
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 8151040.0,
+          "min": 8142848.0,
+          "max": 8155136.0,
+          "values": [
+            8155136.0,
+            8142848.0,
+            8146944.0,
+            8151040.0,
+            8151040.0
+          ],
+          "spread_percent_of_median": 0.151
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 3223552.0,
+          "min": 2711552.0,
+          "max": 4435968.0,
+          "values": [
+            3223552.0,
+            4427776.0,
+            2711552.0,
+            4435968.0,
+            2711552.0
+          ],
+          "spread_percent_of_median": 53.494
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 487424.0,
+          "min": 409600.0,
+          "max": 8040448.0,
+          "values": [
+            487424.0,
+            8028160.0,
+            409600.0,
+            8040448.0,
+            413696.0
+          ],
+          "spread_percent_of_median": 1565.546
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:48:06.5898487Z",
+          "finished_utc": "2026-12-22T15:48:06.6119507Z",
+          "metrics": {
+            "name": "facade/response_build_commit",
+            "ops": 50000.0,
+            "elapsed_ns": 5145100.0,
+            "ops_per_sec": 9717984.10137801,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 143.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 21.543,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 145.06,
+            "cpu_percent_total": 12.09,
+            "samples": 2,
+            "max_working_set_bytes": 3223552,
+            "peak_working_set_bytes": 4878336,
+            "max_private_bytes": 487424,
+            "peak_private_bytes": 487424,
+            "max_commit_bytes": 487424,
+            "peak_commit_bytes": 8155136,
+            "last_working_set_bytes": 3223552,
+            "last_private_bytes": 487424,
+            "last_commit_bytes": 487424,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:48:06.6147703Z",
+          "finished_utc": "2026-12-22T15:48:06.6367395Z",
+          "metrics": {
+            "name": "facade/response_build_commit",
+            "ops": 50000.0,
+            "elapsed_ns": 5067300.0,
+            "ops_per_sec": 9867187.654174807,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 141.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 21.51,
+            "cpu_time_ms": 0.0,
+            "cpu_percent_one_core": 0.0,
+            "cpu_percent_total": 0.0,
+            "samples": 2,
+            "max_working_set_bytes": 4427776,
+            "peak_working_set_bytes": 4874240,
+            "max_private_bytes": 8028160,
+            "peak_private_bytes": 8028160,
+            "max_commit_bytes": 8028160,
+            "peak_commit_bytes": 8142848,
+            "last_working_set_bytes": 4427776,
+            "last_private_bytes": 8028160,
+            "last_commit_bytes": 8028160,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:48:06.6389205Z",
+          "finished_utc": "2026-12-22T15:48:06.6601425Z",
+          "metrics": {
+            "name": "facade/response_build_commit",
+            "ops": 50000.0,
+            "elapsed_ns": 5196600.0,
+            "ops_per_sec": 9621675.711041834,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 128.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 20.708,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 75.46,
+            "cpu_percent_total": 6.29,
+            "samples": 1,
+            "max_working_set_bytes": 2711552,
+            "peak_working_set_bytes": 4878336,
+            "max_private_bytes": 409600,
+            "peak_private_bytes": 409600,
+            "max_commit_bytes": 409600,
+            "peak_commit_bytes": 8146944,
+            "last_working_set_bytes": 2711552,
+            "last_private_bytes": 409600,
+            "last_commit_bytes": 409600,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:48:06.6625095Z",
+          "finished_utc": "2026-12-22T15:48:06.6846324Z",
+          "metrics": {
+            "name": "facade/response_build_commit",
+            "ops": 50000.0,
+            "elapsed_ns": 5068300.0,
+            "ops_per_sec": 9865240.810528185,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 179.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 21.672,
+            "cpu_time_ms": 0.0,
+            "cpu_percent_one_core": 0.0,
+            "cpu_percent_total": 0.0,
+            "samples": 2,
+            "max_working_set_bytes": 4435968,
+            "peak_working_set_bytes": 4878336,
+            "max_private_bytes": 8040448,
+            "peak_private_bytes": 8040448,
+            "max_commit_bytes": 8040448,
+            "peak_commit_bytes": 8151040,
+            "last_working_set_bytes": 4435968,
+            "last_private_bytes": 8040448,
+            "last_commit_bytes": 8040448,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:48:06.6872648Z",
+          "finished_utc": "2026-12-22T15:48:06.7092853Z",
+          "metrics": {
+            "name": "facade/response_build_commit",
+            "ops": 50000.0,
+            "elapsed_ns": 5077200.0,
+            "ops_per_sec": 9847947.687701883,
+            "successful": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 131.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 21.459,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 72.81,
+            "cpu_percent_total": 6.07,
+            "samples": 1,
+            "max_working_set_bytes": 2711552,
+            "peak_working_set_bytes": 4878336,
+            "max_private_bytes": 413696,
+            "peak_private_bytes": 413696,
+            "max_commit_bytes": 413696,
+            "peak_commit_bytes": 8151040,
+            "last_working_set_bytes": 2711552,
+            "last_private_bytes": 413696,
+            "last_commit_bytes": 413696,
+            "sample_series": []
+          }
+        }
+      ]
+    }
+  ]
+}

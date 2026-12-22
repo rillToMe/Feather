@@ -1,0 +1,4168 @@
+{
+  "schema_version": 1,
+  "run_id": "20261222-full",
+  "timestamp_utc": "2026-12-22T15:48:05.1210348Z",
+  "metadata": {
+    "run_id": "20261222-full",
+    "timestamp_utc": "2026-12-22T15:47:04.5928537Z",
+    "goose_version": "goose v2026.6 (runtime 7dae532b125a)",
+    "compiler": "E:\\Tools\\msys2\\clang64\\bin\\clang.exe",
+    "compiler_version": "clang version 23.1.8 (https://github.com/msys2/MINGW-packages 76c1cbab809b8c8bc3e32456db51b6da69fe1d60)",
+    "python": null,
+    "powershell_version": "7.6.6",
+    "os": {
+      "caption": "Microsoft Windows 11 Home Single Language",
+      "version": "10.0.26300",
+      "build": "26300",
+      "architecture": "64-bit"
+    },
+    "cpu": {
+      "model": "12th Gen Intel(R) Core(TM) i5-12450HX",
+      "physical_cores": 8,
+      "logical_processors": 12,
+      "max_clock_mhz": 2400
+    },
+    "memory": {
+      "total_ram_bytes": 29758447616,
+      "total_ram_gb": 27.71,
+      "available_ram_bytes": 11962589184,
+      "available_ram_gb": 11.14
+    },
+    "build_configuration": {
+      "goose_build": "default goose build --cc; native sidecars compiled by Goose",
+      "loadgen": "-std=c11 -O2 -Wall -Wextra -Werror",
+      "native_baseline": "-std=c11 -O2 -Wall -Wextra -Werror",
+      "microbenchmarks": "Goose build with benchmarks/common QPC timer sidecar"
+    },
+    "benchmark_configuration": {
+      "goose_version": "v2026.6",
+      "goose_runtime": "7dae532b125a",
+      "compiler": "E:\\Tools\\msys2\\clang64\\bin\\clang.exe",
+      "compiler_version": "clang 23.1.8",
+      "c_standard": "c11",
+      "goose_build_flags": "default goose build with --cc clang64",
+      "microbenchmark_compiler_flags": "Goose build sidecar, default optimization plus QPC timer sidecar",
+      "loadgen_compiler_flags": "-std=c11 -O2 -Wall -Wextra -Werror",
+      "warmup": {
+        "microbenchmarks_ops": 10000,
+        "server_warmup_requests": 500,
+        "loadgen_warmup_ms": 500
+      },
+      "microbenchmark_repetitions": 5,
+      "microbenchmark_latency_samples": 2000,
+      "server_sampling_interval_ms": 25,
+      "ports": {
+        "production_server": 18200,
+        "native_baseline": 18201,
+        "goose_baseline": 18202,
+        "event_loop": 18203,
+        "generator_integration": 18085
+      }
+    },
+    "network": "same-host Windows loopback only",
+    "git_commit": "9c3cd25dfb807cbf0d0be94694f66b502233e36b",
+    "git_working_tree_dirty": true
+  },
+  "parameters": {
+    "repetitions": 5,
+    "operations_per_repetition": 50000,
+    "internal_warmup_operations": 10000,
+    "latency_samples_per_repetition": 2000,
+    "timer": "QueryPerformanceCounter via benchmarks/common/bench_native.c",
+    "timer_resolution_note": "Per-operation latency samples include QPC call overhead and show approximately 100 ns granularity on this host; use throughput for primary ops/sec comparisons."
+  },
+  "cases": [
+    {
+      "case": "router/root_static",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\router\\router_bench.exe",
+        "root_static",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 270908.002,
+          "min": 226280.59,
+          "max": 275018.578,
+          "values": [
+            226280.58974152422,
+            270908.00235148147,
+            264668.7353175019,
+            273548.5649915829,
+            275018.57750491047
+          ],
+          "spread_percent_of_median": 17.991
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 184564500.0,
+          "min": 181805900.0,
+          "max": 220964600.0,
+          "values": [
+            220964600.0,
+            184564500.0,
+            188915400.0,
+            182782900.0,
+            181805900.0
+          ],
+          "spread_percent_of_median": 21.217
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 3774.0,
+          "min": 3516.0,
+          "max": 6816.0,
+          "values": [
+            6816.0,
+            4189.0,
+            3774.0,
+            3516.0,
+            3626.0
+          ],
+          "spread_percent_of_median": 87.44
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 3400.0,
+          "min": 3400.0,
+          "max": 5200.0,
+          "values": [
+            5200.0,
+            3400.0,
+            3400.0,
+            3400.0,
+            3400.0
+          ],
+          "spread_percent_of_median": 52.941
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 5100.0,
+          "min": 4500.0,
+          "max": 12000.0,
+          "values": [
+            12000.0,
+            5600.0,
+            5100.0,
+            4500.0,
+            5100.0
+          ],
+          "spread_percent_of_median": 147.059
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 11800.0,
+          "min": 5400.0,
+          "max": 19100.0,
+          "values": [
+            19100.0,
+            13900.0,
+            11800.0,
+            5400.0,
+            5600.0
+          ],
+          "spread_percent_of_median": 116.102
+        },
+        "handled": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "other_outcomes": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4997120.0,
+          "min": 4993024.0,
+          "max": 5001216.0,
+          "values": [
+            4997120.0,
+            5001216.0,
+            5001216.0,
+            4993024.0,
+            4997120.0
+          ],
+          "spread_percent_of_median": 0.164
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 12283904.0,
+          "min": 12279808.0,
+          "max": 12288000.0,
+          "values": [
+            12283904.0,
+            12288000.0,
+            12288000.0,
+            12279808.0,
+            12283904.0
+          ],
+          "spread_percent_of_median": 0.067
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 12394496.0,
+          "min": 12390400.0,
+          "max": 12398592.0,
+          "values": [
+            12394496.0,
+            12398592.0,
+            12398592.0,
+            12390400.0,
+            12394496.0
+          ],
+          "spread_percent_of_median": 0.066
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4562944.0,
+          "min": 4558848.0,
+          "max": 4567040.0,
+          "values": [
+            4562944.0,
+            4567040.0,
+            4567040.0,
+            4558848.0,
+            4562944.0
+          ],
+          "spread_percent_of_median": 0.18
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 12283904.0,
+          "min": 12279808.0,
+          "max": 12288000.0,
+          "values": [
+            12283904.0,
+            12288000.0,
+            12288000.0,
+            12279808.0,
+            12283904.0
+          ],
+          "spread_percent_of_median": 0.067
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:34.2690700Z",
+          "finished_utc": "2026-12-22T15:47:34.6312019Z",
+          "metrics": {
+            "name": "router/root_static",
+            "ops": 50000.0,
+            "elapsed_ns": 220964600.0,
+            "ops_per_sec": 226280.58974152422,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 6816.0,
+            "p50_ns": 5200.0,
+            "p95_ns": 12000.0,
+            "p99_ns": 19100.0
+          },
+          "process_metrics": {
+            "wall_ms": 361.099,
+            "cpu_time_ms": 281.25,
+            "cpu_percent_one_core": 77.89,
+            "cpu_percent_total": 6.49,
+            "samples": 21,
+            "max_working_set_bytes": 4562944,
+            "peak_working_set_bytes": 4997120,
+            "max_private_bytes": 12283904,
+            "peak_private_bytes": 12283904,
+            "max_commit_bytes": 12283904,
+            "peak_commit_bytes": 12394496,
+            "last_working_set_bytes": 4562944,
+            "last_private_bytes": 12283904,
+            "last_commit_bytes": 12283904,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:34.6822875Z",
+          "finished_utc": "2026-12-22T15:47:34.9469820Z",
+          "metrics": {
+            "name": "router/root_static",
+            "ops": 50000.0,
+            "elapsed_ns": 184564500.0,
+            "ops_per_sec": 270908.00235148147,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 4189.0,
+            "p50_ns": 3400.0,
+            "p95_ns": 5600.0,
+            "p99_ns": 13900.0
+          },
+          "process_metrics": {
+            "wall_ms": 259.076,
+            "cpu_time_ms": 218.75,
+            "cpu_percent_one_core": 84.43,
+            "cpu_percent_total": 7.04,
+            "samples": 17,
+            "max_working_set_bytes": 4567040,
+            "peak_working_set_bytes": 5001216,
+            "max_private_bytes": 12288000,
+            "peak_private_bytes": 12288000,
+            "max_commit_bytes": 12288000,
+            "peak_commit_bytes": 12398592,
+            "last_working_set_bytes": 4567040,
+            "last_private_bytes": 12288000,
+            "last_commit_bytes": 12288000,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:34.9505351Z",
+          "finished_utc": "2026-12-22T15:47:35.2011727Z",
+          "metrics": {
+            "name": "router/root_static",
+            "ops": 50000.0,
+            "elapsed_ns": 188915400.0,
+            "ops_per_sec": 264668.7353175019,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 3774.0,
+            "p50_ns": 3400.0,
+            "p95_ns": 5100.0,
+            "p99_ns": 11800.0
+          },
+          "process_metrics": {
+            "wall_ms": 249.837,
+            "cpu_time_ms": 234.375,
+            "cpu_percent_one_core": 93.81,
+            "cpu_percent_total": 7.82,
+            "samples": 15,
+            "max_working_set_bytes": 4567040,
+            "peak_working_set_bytes": 5001216,
+            "max_private_bytes": 12288000,
+            "peak_private_bytes": 12288000,
+            "max_commit_bytes": 12288000,
+            "peak_commit_bytes": 12398592,
+            "last_working_set_bytes": 4567040,
+            "last_private_bytes": 12288000,
+            "last_commit_bytes": 12288000,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:35.2047256Z",
+          "finished_utc": "2026-12-22T15:47:35.4480947Z",
+          "metrics": {
+            "name": "router/root_static",
+            "ops": 50000.0,
+            "elapsed_ns": 182782900.0,
+            "ops_per_sec": 273548.5649915829,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 3516.0,
+            "p50_ns": 3400.0,
+            "p95_ns": 4500.0,
+            "p99_ns": 5400.0
+          },
+          "process_metrics": {
+            "wall_ms": 242.283,
+            "cpu_time_ms": 203.125,
+            "cpu_percent_one_core": 83.84,
+            "cpu_percent_total": 6.99,
+            "samples": 16,
+            "max_working_set_bytes": 4558848,
+            "peak_working_set_bytes": 4993024,
+            "max_private_bytes": 12279808,
+            "peak_private_bytes": 12279808,
+            "max_commit_bytes": 12279808,
+            "peak_commit_bytes": 12390400,
+            "last_working_set_bytes": 4558848,
+            "last_private_bytes": 12279808,
+            "last_commit_bytes": 12279808,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:35.4505803Z",
+          "finished_utc": "2026-12-22T15:47:35.6936714Z",
+          "metrics": {
+            "name": "router/root_static",
+            "ops": 50000.0,
+            "elapsed_ns": 181805900.0,
+            "ops_per_sec": 275018.57750491047,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 3626.0,
+            "p50_ns": 3400.0,
+            "p95_ns": 5100.0,
+            "p99_ns": 5600.0
+          },
+          "process_metrics": {
+            "wall_ms": 242.268,
+            "cpu_time_ms": 250.0,
+            "cpu_percent_one_core": 103.19,
+            "cpu_percent_total": 8.6,
+            "samples": 14,
+            "max_working_set_bytes": 4562944,
+            "peak_working_set_bytes": 4997120,
+            "max_private_bytes": 12283904,
+            "peak_private_bytes": 12283904,
+            "max_commit_bytes": 12283904,
+            "peak_commit_bytes": 12394496,
+            "last_working_set_bytes": 4562944,
+            "last_private_bytes": 12283904,
+            "last_commit_bytes": 12283904,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "router/static_route_table",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\router\\router_bench.exe",
+        "static_route_table",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 86310.395,
+          "min": 85137.192,
+          "max": 87316.509,
+          "values": [
+            87061.52550946228,
+            87316.50872274459,
+            85137.19177356776,
+            86310.39461975524,
+            85840.49085652844
+          ],
+          "spread_percent_of_median": 2.525
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 579304500.0,
+          "min": 572629400.0,
+          "max": 587287400.0,
+          "values": [
+            574306500.0,
+            572629400.0,
+            587287400.0,
+            579304500.0,
+            582475700.0
+          ],
+          "spread_percent_of_median": 2.53
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 11521.0,
+          "min": 10810.0,
+          "max": 11726.0,
+          "values": [
+            11144.0,
+            10810.0,
+            11726.0,
+            11521.0,
+            11588.0
+          ],
+          "spread_percent_of_median": 7.951
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 10400.0,
+          "min": 10400.0,
+          "max": 10700.0,
+          "values": [
+            10400.0,
+            10500.0,
+            10400.0,
+            10400.0,
+            10700.0
+          ],
+          "spread_percent_of_median": 2.885
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 13800.0,
+          "min": 13200.0,
+          "max": 15500.0,
+          "values": [
+            13700.0,
+            13200.0,
+            15500.0,
+            15200.0,
+            13800.0
+          ],
+          "spread_percent_of_median": 16.667
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 22400.0,
+          "min": 15700.0,
+          "max": 39200.0,
+          "values": [
+            22400.0,
+            15700.0,
+            39200.0,
+            21800.0,
+            33900.0
+          ],
+          "spread_percent_of_median": 104.911
+        },
+        "handled": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "other_outcomes": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 5017600.0,
+          "min": 5013504.0,
+          "max": 5021696.0,
+          "values": [
+            5021696.0,
+            5013504.0,
+            5013504.0,
+            5017600.0,
+            5017600.0
+          ],
+          "spread_percent_of_median": 0.163
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 13340672.0,
+          "min": 13312000.0,
+          "max": 13348864.0,
+          "values": [
+            13348864.0,
+            13336576.0,
+            13312000.0,
+            13344768.0,
+            13340672.0
+          ],
+          "spread_percent_of_median": 0.276
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 13455360.0,
+          "min": 13426688.0,
+          "max": 13463552.0,
+          "values": [
+            13463552.0,
+            13447168.0,
+            13426688.0,
+            13459456.0,
+            13455360.0
+          ],
+          "spread_percent_of_median": 0.274
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4583424.0,
+          "min": 4579328.0,
+          "max": 4587520.0,
+          "values": [
+            4587520.0,
+            4579328.0,
+            4579328.0,
+            4583424.0,
+            4583424.0
+          ],
+          "spread_percent_of_median": 0.179
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 13340672.0,
+          "min": 13312000.0,
+          "max": 13348864.0,
+          "values": [
+            13348864.0,
+            13336576.0,
+            13312000.0,
+            13344768.0,
+            13340672.0
+          ],
+          "spread_percent_of_median": 0.276
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:35.7071150Z",
+          "finished_utc": "2026-12-22T15:47:36.4373174Z",
+          "metrics": {
+            "name": "router/static_route_table",
+            "ops": 50000.0,
+            "elapsed_ns": 574306500.0,
+            "ops_per_sec": 87061.52550946228,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 11144.0,
+            "p50_ns": 10400.0,
+            "p95_ns": 13700.0,
+            "p99_ns": 22400.0
+          },
+          "process_metrics": {
+            "wall_ms": 729.667,
+            "cpu_time_ms": 687.5,
+            "cpu_percent_one_core": 94.22,
+            "cpu_percent_total": 7.85,
+            "samples": 46,
+            "max_working_set_bytes": 4587520,
+            "peak_working_set_bytes": 5021696,
+            "max_private_bytes": 13348864,
+            "peak_private_bytes": 13348864,
+            "max_commit_bytes": 13348864,
+            "peak_commit_bytes": 13463552,
+            "last_working_set_bytes": 4587520,
+            "last_private_bytes": 13348864,
+            "last_commit_bytes": 13348864,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:36.4417062Z",
+          "finished_utc": "2026-12-22T15:47:37.1795453Z",
+          "metrics": {
+            "name": "router/static_route_table",
+            "ops": 50000.0,
+            "elapsed_ns": 572629400.0,
+            "ops_per_sec": 87316.50872274459,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 10810.0,
+            "p50_ns": 10500.0,
+            "p95_ns": 13200.0,
+            "p99_ns": 15700.0
+          },
+          "process_metrics": {
+            "wall_ms": 734.18,
+            "cpu_time_ms": 687.5,
+            "cpu_percent_one_core": 93.64,
+            "cpu_percent_total": 7.8,
+            "samples": 46,
+            "max_working_set_bytes": 4579328,
+            "peak_working_set_bytes": 5013504,
+            "max_private_bytes": 13336576,
+            "peak_private_bytes": 13336576,
+            "max_commit_bytes": 13336576,
+            "peak_commit_bytes": 13447168,
+            "last_working_set_bytes": 4579328,
+            "last_private_bytes": 13336576,
+            "last_commit_bytes": 13336576,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:37.1841683Z",
+          "finished_utc": "2026-12-22T15:47:37.9294959Z",
+          "metrics": {
+            "name": "router/static_route_table",
+            "ops": 50000.0,
+            "elapsed_ns": 587287400.0,
+            "ops_per_sec": 85137.19177356776,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 11726.0,
+            "p50_ns": 10400.0,
+            "p95_ns": 15500.0,
+            "p99_ns": 39200.0
+          },
+          "process_metrics": {
+            "wall_ms": 744.699,
+            "cpu_time_ms": 718.75,
+            "cpu_percent_one_core": 96.52,
+            "cpu_percent_total": 8.04,
+            "samples": 47,
+            "max_working_set_bytes": 4579328,
+            "peak_working_set_bytes": 5013504,
+            "max_private_bytes": 13312000,
+            "peak_private_bytes": 13312000,
+            "max_commit_bytes": 13312000,
+            "peak_commit_bytes": 13426688,
+            "last_working_set_bytes": 4579328,
+            "last_private_bytes": 13312000,
+            "last_commit_bytes": 13312000,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:37.9326394Z",
+          "finished_utc": "2026-12-22T15:47:38.6723247Z",
+          "metrics": {
+            "name": "router/static_route_table",
+            "ops": 50000.0,
+            "elapsed_ns": 579304500.0,
+            "ops_per_sec": 86310.39461975524,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 11521.0,
+            "p50_ns": 10400.0,
+            "p95_ns": 15200.0,
+            "p99_ns": 21800.0
+          },
+          "process_metrics": {
+            "wall_ms": 739.196,
+            "cpu_time_ms": 718.75,
+            "cpu_percent_one_core": 97.23,
+            "cpu_percent_total": 8.1,
+            "samples": 47,
+            "max_working_set_bytes": 4583424,
+            "peak_working_set_bytes": 5017600,
+            "max_private_bytes": 13344768,
+            "peak_private_bytes": 13344768,
+            "max_commit_bytes": 13344768,
+            "peak_commit_bytes": 13459456,
+            "last_working_set_bytes": 4583424,
+            "last_private_bytes": 13344768,
+            "last_commit_bytes": 13344768,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:38.6752162Z",
+          "finished_utc": "2026-12-22T15:47:39.4153632Z",
+          "metrics": {
+            "name": "router/static_route_table",
+            "ops": 50000.0,
+            "elapsed_ns": 582475700.0,
+            "ops_per_sec": 85840.49085652844,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 11588.0,
+            "p50_ns": 10700.0,
+            "p95_ns": 13800.0,
+            "p99_ns": 33900.0
+          },
+          "process_metrics": {
+            "wall_ms": 739.241,
+            "cpu_time_ms": 718.75,
+            "cpu_percent_one_core": 97.23,
+            "cpu_percent_total": 8.1,
+            "samples": 47,
+            "max_working_set_bytes": 4583424,
+            "peak_working_set_bytes": 5017600,
+            "max_private_bytes": 13340672,
+            "peak_private_bytes": 13340672,
+            "max_commit_bytes": 13340672,
+            "peak_commit_bytes": 13455360,
+            "last_working_set_bytes": 4583424,
+            "last_private_bytes": 13340672,
+            "last_commit_bytes": 13340672,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "router/param_route",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\router\\router_bench.exe",
+        "param_route",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 185323.835,
+          "min": 181156.926,
+          "max": 187013.694,
+          "values": [
+            185323.8348690502,
+            182239.38674259488,
+            187013.69426477622,
+            181156.92610029283,
+            185658.8904059283
+          ],
+          "spread_percent_of_median": 3.16
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 269798000.0,
+          "min": 267360100.0,
+          "max": 276003800.0,
+          "values": [
+            269798000.0,
+            274364400.0,
+            267360100.0,
+            276003800.0,
+            269311100.0
+          ],
+          "spread_percent_of_median": 3.204
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 5242.0,
+          "min": 5182.0,
+          "max": 5402.0,
+          "values": [
+            5188.0,
+            5387.0,
+            5182.0,
+            5402.0,
+            5242.0
+          ],
+          "spread_percent_of_median": 4.197
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 5000.0,
+          "min": 4900.0,
+          "max": 5000.0,
+          "values": [
+            5000.0,
+            5000.0,
+            4900.0,
+            5000.0,
+            5000.0
+          ],
+          "spread_percent_of_median": 2.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 6600.0,
+          "min": 5500.0,
+          "max": 7100.0,
+          "values": [
+            6600.0,
+            6800.0,
+            6500.0,
+            7100.0,
+            5500.0
+          ],
+          "spread_percent_of_median": 24.242
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 7400.0,
+          "min": 7000.0,
+          "max": 7800.0,
+          "values": [
+            7200.0,
+            7700.0,
+            7400.0,
+            7800.0,
+            7000.0
+          ],
+          "spread_percent_of_median": 10.811
+        },
+        "handled": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "other_outcomes": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 5017600.0,
+          "min": 5013504.0,
+          "max": 5021696.0,
+          "values": [
+            5021696.0,
+            5017600.0,
+            5021696.0,
+            5017600.0,
+            5013504.0
+          ],
+          "spread_percent_of_median": 0.163
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 13348864.0,
+          "min": 13340672.0,
+          "max": 13398016.0,
+          "values": [
+            13398016.0,
+            13344768.0,
+            13357056.0,
+            13340672.0,
+            13348864.0
+          ],
+          "spread_percent_of_median": 0.43
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 13459456.0,
+          "min": 13455360.0,
+          "max": 13471744.0,
+          "values": [
+            13459456.0,
+            13459456.0,
+            13471744.0,
+            13455360.0,
+            13455360.0
+          ],
+          "spread_percent_of_median": 0.122
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4583424.0,
+          "min": 4579328.0,
+          "max": 4734976.0,
+          "values": [
+            4734976.0,
+            4583424.0,
+            4587520.0,
+            4579328.0,
+            4579328.0
+          ],
+          "spread_percent_of_median": 3.396
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 13348864.0,
+          "min": 13340672.0,
+          "max": 13398016.0,
+          "values": [
+            13398016.0,
+            13344768.0,
+            13357056.0,
+            13340672.0,
+            13348864.0
+          ],
+          "spread_percent_of_median": 0.43
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:39.4268133Z",
+          "finished_utc": "2026-12-22T15:47:39.7774861Z",
+          "metrics": {
+            "name": "router/param_route",
+            "ops": 50000.0,
+            "elapsed_ns": 269798000.0,
+            "ops_per_sec": 185323.8348690502,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 5188.0,
+            "p50_ns": 5000.0,
+            "p95_ns": 6600.0,
+            "p99_ns": 7200.0
+          },
+          "process_metrics": {
+            "wall_ms": 349.748,
+            "cpu_time_ms": 328.125,
+            "cpu_percent_one_core": 93.82,
+            "cpu_percent_total": 7.82,
+            "samples": 23,
+            "max_working_set_bytes": 4734976,
+            "peak_working_set_bytes": 5021696,
+            "max_private_bytes": 13398016,
+            "peak_private_bytes": 13398016,
+            "max_commit_bytes": 13398016,
+            "peak_commit_bytes": 13459456,
+            "last_working_set_bytes": 4734976,
+            "last_private_bytes": 13398016,
+            "last_commit_bytes": 13398016,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:39.7818415Z",
+          "finished_utc": "2026-12-22T15:47:40.1475516Z",
+          "metrics": {
+            "name": "router/param_route",
+            "ops": 50000.0,
+            "elapsed_ns": 274364400.0,
+            "ops_per_sec": 182239.38674259488,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 5387.0,
+            "p50_ns": 5000.0,
+            "p95_ns": 6800.0,
+            "p99_ns": 7700.0
+          },
+          "process_metrics": {
+            "wall_ms": 364.833,
+            "cpu_time_ms": 328.125,
+            "cpu_percent_one_core": 89.94,
+            "cpu_percent_total": 7.49,
+            "samples": 23,
+            "max_working_set_bytes": 4583424,
+            "peak_working_set_bytes": 5017600,
+            "max_private_bytes": 13344768,
+            "peak_private_bytes": 13344768,
+            "max_commit_bytes": 13344768,
+            "peak_commit_bytes": 13459456,
+            "last_working_set_bytes": 4583424,
+            "last_private_bytes": 13344768,
+            "last_commit_bytes": 13344768,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:40.1518577Z",
+          "finished_utc": "2026-12-22T15:47:40.5016004Z",
+          "metrics": {
+            "name": "router/param_route",
+            "ops": 50000.0,
+            "elapsed_ns": 267360100.0,
+            "ops_per_sec": 187013.69426477622,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 5182.0,
+            "p50_ns": 4900.0,
+            "p95_ns": 6500.0,
+            "p99_ns": 7400.0
+          },
+          "process_metrics": {
+            "wall_ms": 348.864,
+            "cpu_time_ms": 312.5,
+            "cpu_percent_one_core": 89.58,
+            "cpu_percent_total": 7.46,
+            "samples": 23,
+            "max_working_set_bytes": 4587520,
+            "peak_working_set_bytes": 5021696,
+            "max_private_bytes": 13357056,
+            "peak_private_bytes": 13357056,
+            "max_commit_bytes": 13357056,
+            "peak_commit_bytes": 13471744,
+            "last_working_set_bytes": 4587520,
+            "last_private_bytes": 13357056,
+            "last_commit_bytes": 13357056,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:40.5056553Z",
+          "finished_utc": "2026-12-22T15:47:40.8650560Z",
+          "metrics": {
+            "name": "router/param_route",
+            "ops": 50000.0,
+            "elapsed_ns": 276003800.0,
+            "ops_per_sec": 181156.92610029283,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 5402.0,
+            "p50_ns": 5000.0,
+            "p95_ns": 7100.0,
+            "p99_ns": 7800.0
+          },
+          "process_metrics": {
+            "wall_ms": 358.429,
+            "cpu_time_ms": 328.125,
+            "cpu_percent_one_core": 91.55,
+            "cpu_percent_total": 7.63,
+            "samples": 23,
+            "max_working_set_bytes": 4579328,
+            "peak_working_set_bytes": 5017600,
+            "max_private_bytes": 13340672,
+            "peak_private_bytes": 13340672,
+            "max_commit_bytes": 13340672,
+            "peak_commit_bytes": 13455360,
+            "last_working_set_bytes": 4579328,
+            "last_private_bytes": 13340672,
+            "last_commit_bytes": 13340672,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:40.8682862Z",
+          "finished_utc": "2026-12-22T15:47:41.2241844Z",
+          "metrics": {
+            "name": "router/param_route",
+            "ops": 50000.0,
+            "elapsed_ns": 269311100.0,
+            "ops_per_sec": 185658.8904059283,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 5242.0,
+            "p50_ns": 5000.0,
+            "p95_ns": 5500.0,
+            "p99_ns": 7000.0
+          },
+          "process_metrics": {
+            "wall_ms": 355.016,
+            "cpu_time_ms": 312.5,
+            "cpu_percent_one_core": 88.02,
+            "cpu_percent_total": 7.34,
+            "samples": 23,
+            "max_working_set_bytes": 4579328,
+            "peak_working_set_bytes": 5013504,
+            "max_private_bytes": 13348864,
+            "peak_private_bytes": 13348864,
+            "max_commit_bytes": 13348864,
+            "peak_commit_bytes": 13455360,
+            "last_working_set_bytes": 4579328,
+            "last_private_bytes": 13348864,
+            "last_commit_bytes": 13348864,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "router/multi_param_route",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\router\\router_bench.exe",
+        "multi_param_route",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 82569.074,
+          "min": 77447.084,
+          "max": 85185.827,
+          "values": [
+            85185.82691841463,
+            77447.08389269489,
+            82569.0739845325,
+            82509.4762133431,
+            83548.80570324199
+          ],
+          "spread_percent_of_median": 9.372
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 605553600.0,
+          "min": 586952100.0,
+          "max": 645602100.0,
+          "values": [
+            586952100.0,
+            645602100.0,
+            605553600.0,
+            605991000.0,
+            598452600.0
+          ],
+          "spread_percent_of_median": 9.685
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 12230.0,
+          "min": 11421.0,
+          "max": 12921.0,
+          "values": [
+            12230.0,
+            11674.0,
+            12477.0,
+            11421.0,
+            12921.0
+          ],
+          "spread_percent_of_median": 12.265
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 10900.0,
+          "min": 10800.0,
+          "max": 11100.0,
+          "values": [
+            10800.0,
+            10800.0,
+            11100.0,
+            10900.0,
+            11000.0
+          ],
+          "spread_percent_of_median": 2.752
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 14800.0,
+          "min": 14000.0,
+          "max": 18300.0,
+          "values": [
+            14800.0,
+            14300.0,
+            16300.0,
+            14000.0,
+            18300.0
+          ],
+          "spread_percent_of_median": 29.054
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 37500.0,
+          "min": 19900.0,
+          "max": 49800.0,
+          "values": [
+            41300.0,
+            20800.0,
+            37500.0,
+            19900.0,
+            49800.0
+          ],
+          "spread_percent_of_median": 79.733
+        },
+        "handled": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "other_outcomes": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 5021696.0,
+          "min": 5017600.0,
+          "max": 5021696.0,
+          "values": [
+            5017600.0,
+            5021696.0,
+            5021696.0,
+            5021696.0,
+            5017600.0
+          ],
+          "spread_percent_of_median": 0.082
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 13344768.0,
+          "min": 13336576.0,
+          "max": 13348864.0,
+          "values": [
+            13336576.0,
+            13344768.0,
+            13348864.0,
+            13344768.0,
+            13340672.0
+          ],
+          "spread_percent_of_median": 0.092
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 13459456.0,
+          "min": 13447168.0,
+          "max": 13459456.0,
+          "values": [
+            13447168.0,
+            13459456.0,
+            13459456.0,
+            13459456.0,
+            13451264.0
+          ],
+          "spread_percent_of_median": 0.091
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4583424.0,
+          "min": 4583424.0,
+          "max": 4587520.0,
+          "values": [
+            4583424.0,
+            4583424.0,
+            4587520.0,
+            4587520.0,
+            4583424.0
+          ],
+          "spread_percent_of_median": 0.089
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 13344768.0,
+          "min": 13336576.0,
+          "max": 13348864.0,
+          "values": [
+            13336576.0,
+            13344768.0,
+            13348864.0,
+            13344768.0,
+            13340672.0
+          ],
+          "spread_percent_of_median": 0.092
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:41.2340544Z",
+          "finished_utc": "2026-12-22T15:47:41.9798312Z",
+          "metrics": {
+            "name": "router/multi_param_route",
+            "ops": 50000.0,
+            "elapsed_ns": 586952100.0,
+            "ops_per_sec": 85185.82691841463,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 12230.0,
+            "p50_ns": 10800.0,
+            "p95_ns": 14800.0,
+            "p99_ns": 41300.0
+          },
+          "process_metrics": {
+            "wall_ms": 745.204,
+            "cpu_time_ms": 671.875,
+            "cpu_percent_one_core": 90.16,
+            "cpu_percent_total": 7.51,
+            "samples": 48,
+            "max_working_set_bytes": 4583424,
+            "peak_working_set_bytes": 5017600,
+            "max_private_bytes": 13336576,
+            "peak_private_bytes": 13336576,
+            "max_commit_bytes": 13336576,
+            "peak_commit_bytes": 13447168,
+            "last_working_set_bytes": 4583424,
+            "last_private_bytes": 13336576,
+            "last_commit_bytes": 13336576,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:41.9833974Z",
+          "finished_utc": "2026-12-22T15:47:42.7906347Z",
+          "metrics": {
+            "name": "router/multi_param_route",
+            "ops": 50000.0,
+            "elapsed_ns": 645602100.0,
+            "ops_per_sec": 77447.08389269489,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 11674.0,
+            "p50_ns": 10800.0,
+            "p95_ns": 14300.0,
+            "p99_ns": 20800.0
+          },
+          "process_metrics": {
+            "wall_ms": 806.317,
+            "cpu_time_ms": 781.25,
+            "cpu_percent_one_core": 96.89,
+            "cpu_percent_total": 8.07,
+            "samples": 52,
+            "max_working_set_bytes": 4583424,
+            "peak_working_set_bytes": 5021696,
+            "max_private_bytes": 13344768,
+            "peak_private_bytes": 13344768,
+            "max_commit_bytes": 13344768,
+            "peak_commit_bytes": 13459456,
+            "last_working_set_bytes": 4583424,
+            "last_private_bytes": 13344768,
+            "last_commit_bytes": 13344768,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:42.7953330Z",
+          "finished_utc": "2026-12-22T15:47:43.5712311Z",
+          "metrics": {
+            "name": "router/multi_param_route",
+            "ops": 50000.0,
+            "elapsed_ns": 605553600.0,
+            "ops_per_sec": 82569.0739845325,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 12477.0,
+            "p50_ns": 11100.0,
+            "p95_ns": 16300.0,
+            "p99_ns": 37500.0
+          },
+          "process_metrics": {
+            "wall_ms": 775.176,
+            "cpu_time_ms": 718.75,
+            "cpu_percent_one_core": 92.72,
+            "cpu_percent_total": 7.73,
+            "samples": 50,
+            "max_working_set_bytes": 4587520,
+            "peak_working_set_bytes": 5021696,
+            "max_private_bytes": 13348864,
+            "peak_private_bytes": 13348864,
+            "max_commit_bytes": 13348864,
+            "peak_commit_bytes": 13459456,
+            "last_working_set_bytes": 4587520,
+            "last_private_bytes": 13348864,
+            "last_commit_bytes": 13348864,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:43.5760678Z",
+          "finished_utc": "2026-12-22T15:47:44.3370461Z",
+          "metrics": {
+            "name": "router/multi_param_route",
+            "ops": 50000.0,
+            "elapsed_ns": 605991000.0,
+            "ops_per_sec": 82509.4762133431,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 11421.0,
+            "p50_ns": 10900.0,
+            "p95_ns": 14000.0,
+            "p99_ns": 19900.0
+          },
+          "process_metrics": {
+            "wall_ms": 760.462,
+            "cpu_time_ms": 734.375,
+            "cpu_percent_one_core": 96.57,
+            "cpu_percent_total": 8.05,
+            "samples": 49,
+            "max_working_set_bytes": 4587520,
+            "peak_working_set_bytes": 5021696,
+            "max_private_bytes": 13344768,
+            "peak_private_bytes": 13344768,
+            "max_commit_bytes": 13344768,
+            "peak_commit_bytes": 13459456,
+            "last_working_set_bytes": 4587520,
+            "last_private_bytes": 13344768,
+            "last_commit_bytes": 13344768,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:44.3394792Z",
+          "finished_utc": "2026-12-22T15:47:45.1004037Z",
+          "metrics": {
+            "name": "router/multi_param_route",
+            "ops": 50000.0,
+            "elapsed_ns": 598452600.0,
+            "ops_per_sec": 83548.80570324199,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 12921.0,
+            "p50_ns": 11000.0,
+            "p95_ns": 18300.0,
+            "p99_ns": 49800.0
+          },
+          "process_metrics": {
+            "wall_ms": 760.278,
+            "cpu_time_ms": 718.75,
+            "cpu_percent_one_core": 94.54,
+            "cpu_percent_total": 7.88,
+            "samples": 49,
+            "max_working_set_bytes": 4583424,
+            "peak_working_set_bytes": 5017600,
+            "max_private_bytes": 13340672,
+            "peak_private_bytes": 13340672,
+            "max_commit_bytes": 13340672,
+            "peak_commit_bytes": 13451264,
+            "last_working_set_bytes": 4583424,
+            "last_private_bytes": 13340672,
+            "last_commit_bytes": 13340672,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "router/query_parse",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\router\\router_bench.exe",
+        "query_parse",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 105846.047,
+          "min": 44920.797,
+          "max": 107500.226,
+          "values": [
+            107500.22628797633,
+            107051.73317826533,
+            103125.52851833365,
+            44920.79654993908,
+            105846.04650197868
+          ],
+          "spread_percent_of_median": 59.123
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 472384200.0,
+          "min": 465115300.0,
+          "max": 1113070200.0,
+          "values": [
+            465115300.0,
+            467063900.0,
+            484846000.0,
+            1113070200.0,
+            472384200.0
+          ],
+          "spread_percent_of_median": 137.167
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 9376.0,
+          "min": 9252.0,
+          "max": 9849.0,
+          "values": [
+            9376.0,
+            9560.0,
+            9252.0,
+            9849.0,
+            9321.0
+          ],
+          "spread_percent_of_median": 6.367
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 8600.0,
+          "min": 8500.0,
+          "max": 8700.0,
+          "values": [
+            8500.0,
+            8600.0,
+            8600.0,
+            8700.0,
+            8600.0
+          ],
+          "spread_percent_of_median": 2.326
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 10900.0,
+          "min": 10800.0,
+          "max": 11900.0,
+          "values": [
+            10800.0,
+            11900.0,
+            10800.0,
+            11700.0,
+            10900.0
+          ],
+          "spread_percent_of_median": 10.092
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 26600.0,
+          "min": 17800.0,
+          "max": 33700.0,
+          "values": [
+            26600.0,
+            33700.0,
+            17800.0,
+            31700.0,
+            18900.0
+          ],
+          "spread_percent_of_median": 59.774
+        },
+        "handled": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "other_outcomes": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 5545984.0,
+          "min": 5541888.0,
+          "max": 5550080.0,
+          "values": [
+            5550080.0,
+            5545984.0,
+            5545984.0,
+            5545984.0,
+            5541888.0
+          ],
+          "spread_percent_of_median": 0.148
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 13344768.0,
+          "min": 13340672.0,
+          "max": 13348864.0,
+          "values": [
+            13348864.0,
+            13344768.0,
+            13344768.0,
+            13348864.0,
+            13340672.0
+          ],
+          "spread_percent_of_median": 0.061
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 13455360.0,
+          "min": 13455360.0,
+          "max": 13463552.0,
+          "values": [
+            13459456.0,
+            13455360.0,
+            13455360.0,
+            13463552.0,
+            13455360.0
+          ],
+          "spread_percent_of_median": 0.061
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 5111808.0,
+          "min": 5107712.0,
+          "max": 5144576.0,
+          "values": [
+            5144576.0,
+            5111808.0,
+            5111808.0,
+            5111808.0,
+            5107712.0
+          ],
+          "spread_percent_of_median": 0.721
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 13344768.0,
+          "min": 13340672.0,
+          "max": 13348864.0,
+          "values": [
+            13348864.0,
+            13344768.0,
+            13344768.0,
+            13348864.0,
+            13340672.0
+          ],
+          "spread_percent_of_median": 0.061
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:45.1111672Z",
+          "finished_utc": "2026-12-22T15:47:45.7047594Z",
+          "metrics": {
+            "name": "router/query_parse",
+            "ops": 50000.0,
+            "elapsed_ns": 465115300.0,
+            "ops_per_sec": 107500.22628797633,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 9376.0,
+            "p50_ns": 8500.0,
+            "p95_ns": 10800.0,
+            "p99_ns": 26600.0
+          },
+          "process_metrics": {
+            "wall_ms": 592.786,
+            "cpu_time_ms": 578.125,
+            "cpu_percent_one_core": 97.53,
+            "cpu_percent_total": 8.13,
+            "samples": 39,
+            "max_working_set_bytes": 5144576,
+            "peak_working_set_bytes": 5550080,
+            "max_private_bytes": 13348864,
+            "peak_private_bytes": 13348864,
+            "max_commit_bytes": 13348864,
+            "peak_commit_bytes": 13459456,
+            "last_working_set_bytes": 5144576,
+            "last_private_bytes": 13348864,
+            "last_commit_bytes": 13348864,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:45.7078965Z",
+          "finished_utc": "2026-12-22T15:47:46.3035126Z",
+          "metrics": {
+            "name": "router/query_parse",
+            "ops": 50000.0,
+            "elapsed_ns": 467063900.0,
+            "ops_per_sec": 107051.73317826533,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 9560.0,
+            "p50_ns": 8600.0,
+            "p95_ns": 11900.0,
+            "p99_ns": 33700.0
+          },
+          "process_metrics": {
+            "wall_ms": 595.076,
+            "cpu_time_ms": 531.25,
+            "cpu_percent_one_core": 89.27,
+            "cpu_percent_total": 7.44,
+            "samples": 38,
+            "max_working_set_bytes": 5111808,
+            "peak_working_set_bytes": 5545984,
+            "max_private_bytes": 13344768,
+            "peak_private_bytes": 13344768,
+            "max_commit_bytes": 13344768,
+            "peak_commit_bytes": 13455360,
+            "last_working_set_bytes": 5111808,
+            "last_private_bytes": 13344768,
+            "last_commit_bytes": 13344768,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:46.3065477Z",
+          "finished_utc": "2026-12-22T15:47:46.9226841Z",
+          "metrics": {
+            "name": "router/query_parse",
+            "ops": 50000.0,
+            "elapsed_ns": 484846000.0,
+            "ops_per_sec": 103125.52851833365,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 9252.0,
+            "p50_ns": 8600.0,
+            "p95_ns": 10800.0,
+            "p99_ns": 17800.0
+          },
+          "process_metrics": {
+            "wall_ms": 615.12,
+            "cpu_time_ms": 609.375,
+            "cpu_percent_one_core": 99.07,
+            "cpu_percent_total": 8.26,
+            "samples": 40,
+            "max_working_set_bytes": 5111808,
+            "peak_working_set_bytes": 5545984,
+            "max_private_bytes": 13344768,
+            "peak_private_bytes": 13344768,
+            "max_commit_bytes": 13344768,
+            "peak_commit_bytes": 13455360,
+            "last_working_set_bytes": 5111808,
+            "last_private_bytes": 13344768,
+            "last_commit_bytes": 13344768,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:46.9263613Z",
+          "finished_utc": "2026-12-22T15:47:48.1779915Z",
+          "metrics": {
+            "name": "router/query_parse",
+            "ops": 50000.0,
+            "elapsed_ns": 1113070200.0,
+            "ops_per_sec": 44920.79654993908,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 9849.0,
+            "p50_ns": 8700.0,
+            "p95_ns": 11700.0,
+            "p99_ns": 31700.0
+          },
+          "process_metrics": {
+            "wall_ms": 1250.671,
+            "cpu_time_ms": 750.0,
+            "cpu_percent_one_core": 59.97,
+            "cpu_percent_total": 5.0,
+            "samples": 78,
+            "max_working_set_bytes": 5111808,
+            "peak_working_set_bytes": 5545984,
+            "max_private_bytes": 13348864,
+            "peak_private_bytes": 13348864,
+            "max_commit_bytes": 13348864,
+            "peak_commit_bytes": 13463552,
+            "last_working_set_bytes": 5111808,
+            "last_private_bytes": 13348864,
+            "last_commit_bytes": 13348864,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:48.1826909Z",
+          "finished_utc": "2026-12-22T15:47:48.7860280Z",
+          "metrics": {
+            "name": "router/query_parse",
+            "ops": 50000.0,
+            "elapsed_ns": 472384200.0,
+            "ops_per_sec": 105846.04650197868,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 9321.0,
+            "p50_ns": 8600.0,
+            "p95_ns": 10900.0,
+            "p99_ns": 18900.0
+          },
+          "process_metrics": {
+            "wall_ms": 602.417,
+            "cpu_time_ms": 578.125,
+            "cpu_percent_one_core": 95.97,
+            "cpu_percent_total": 8.0,
+            "samples": 39,
+            "max_working_set_bytes": 5107712,
+            "peak_working_set_bytes": 5541888,
+            "max_private_bytes": 13340672,
+            "peak_private_bytes": 13340672,
+            "max_commit_bytes": 13340672,
+            "peak_commit_bytes": 13455360,
+            "last_working_set_bytes": 5107712,
+            "last_private_bytes": 13340672,
+            "last_commit_bytes": 13340672,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "router/param_and_query",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\router\\router_bench.exe",
+        "param_and_query",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 61892.134,
+          "min": 57364.329,
+          "max": 64852.071,
+          "values": [
+            57364.32934559461,
+            58686.24502399329,
+            61892.13414105044,
+            64852.07112871398,
+            63979.1335894546
+          ],
+          "spread_percent_of_median": 12.098
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 807857100.0,
+          "min": 770985400.0,
+          "max": 871621800.0,
+          "values": [
+            871621800.0,
+            851988400.0,
+            807857100.0,
+            770985400.0,
+            781504800.0
+          ],
+          "spread_percent_of_median": 12.457
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 17245.0,
+          "min": 15432.0,
+          "max": 17800.0,
+          "values": [
+            17245.0,
+            17800.0,
+            17696.0,
+            15432.0,
+            15512.0
+          ],
+          "spread_percent_of_median": 13.732
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 14900.0,
+          "min": 14400.0,
+          "max": 15100.0,
+          "values": [
+            14900.0,
+            15100.0,
+            15000.0,
+            14400.0,
+            14800.0
+          ],
+          "spread_percent_of_median": 4.698
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 22600.0,
+          "min": 18000.0,
+          "max": 28600.0,
+          "values": [
+            22600.0,
+            24200.0,
+            28600.0,
+            18000.0,
+            18300.0
+          ],
+          "spread_percent_of_median": 46.903
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 57200.0,
+          "min": 24400.0,
+          "max": 66600.0,
+          "values": [
+            59000.0,
+            57200.0,
+            66600.0,
+            24400.0,
+            30300.0
+          ],
+          "spread_percent_of_median": 73.776
+        },
+        "handled": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "other_outcomes": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 5541888.0,
+          "min": 5541888.0,
+          "max": 5545984.0,
+          "values": [
+            5545984.0,
+            5541888.0,
+            5541888.0,
+            5541888.0,
+            5545984.0
+          ],
+          "spread_percent_of_median": 0.074
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 13336576.0,
+          "min": 13316096.0,
+          "max": 13344768.0,
+          "values": [
+            13344768.0,
+            13336576.0,
+            13336576.0,
+            13344768.0,
+            13316096.0
+          ],
+          "spread_percent_of_median": 0.215
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 13451264.0,
+          "min": 13430784.0,
+          "max": 13459456.0,
+          "values": [
+            13455360.0,
+            13451264.0,
+            13447168.0,
+            13459456.0,
+            13430784.0
+          ],
+          "spread_percent_of_median": 0.213
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 5107712.0,
+          "min": 5107712.0,
+          "max": 5111808.0,
+          "values": [
+            5111808.0,
+            5107712.0,
+            5107712.0,
+            5107712.0,
+            5111808.0
+          ],
+          "spread_percent_of_median": 0.08
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 13336576.0,
+          "min": 13316096.0,
+          "max": 13344768.0,
+          "values": [
+            13344768.0,
+            13336576.0,
+            13336576.0,
+            13344768.0,
+            13316096.0
+          ],
+          "spread_percent_of_median": 0.215
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:48.7978670Z",
+          "finished_utc": "2026-12-22T15:47:49.8933836Z",
+          "metrics": {
+            "name": "router/param_and_query",
+            "ops": 50000.0,
+            "elapsed_ns": 871621800.0,
+            "ops_per_sec": 57364.32934559461,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 17245.0,
+            "p50_ns": 14900.0,
+            "p95_ns": 22600.0,
+            "p99_ns": 59000.0
+          },
+          "process_metrics": {
+            "wall_ms": 1094.652,
+            "cpu_time_ms": 1031.25,
+            "cpu_percent_one_core": 94.21,
+            "cpu_percent_total": 7.85,
+            "samples": 70,
+            "max_working_set_bytes": 5111808,
+            "peak_working_set_bytes": 5545984,
+            "max_private_bytes": 13344768,
+            "peak_private_bytes": 13344768,
+            "max_commit_bytes": 13344768,
+            "peak_commit_bytes": 13455360,
+            "last_working_set_bytes": 5111808,
+            "last_private_bytes": 13344768,
+            "last_commit_bytes": 13344768,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:49.8982013Z",
+          "finished_utc": "2026-12-22T15:47:50.9823371Z",
+          "metrics": {
+            "name": "router/param_and_query",
+            "ops": 50000.0,
+            "elapsed_ns": 851988400.0,
+            "ops_per_sec": 58686.24502399329,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 17800.0,
+            "p50_ns": 15100.0,
+            "p95_ns": 24200.0,
+            "p99_ns": 57200.0
+          },
+          "process_metrics": {
+            "wall_ms": 1083.573,
+            "cpu_time_ms": 1062.5,
+            "cpu_percent_one_core": 98.06,
+            "cpu_percent_total": 8.17,
+            "samples": 67,
+            "max_working_set_bytes": 5107712,
+            "peak_working_set_bytes": 5541888,
+            "max_private_bytes": 13336576,
+            "peak_private_bytes": 13336576,
+            "max_commit_bytes": 13336576,
+            "peak_commit_bytes": 13451264,
+            "last_working_set_bytes": 5107712,
+            "last_private_bytes": 13336576,
+            "last_commit_bytes": 13336576,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:50.9852607Z",
+          "finished_utc": "2026-12-22T15:47:52.0080610Z",
+          "metrics": {
+            "name": "router/param_and_query",
+            "ops": 50000.0,
+            "elapsed_ns": 807857100.0,
+            "ops_per_sec": 61892.13414105044,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 17696.0,
+            "p50_ns": 15000.0,
+            "p95_ns": 28600.0,
+            "p99_ns": 66600.0
+          },
+          "process_metrics": {
+            "wall_ms": 1022.281,
+            "cpu_time_ms": 1000.0,
+            "cpu_percent_one_core": 97.82,
+            "cpu_percent_total": 8.15,
+            "samples": 60,
+            "max_working_set_bytes": 5107712,
+            "peak_working_set_bytes": 5541888,
+            "max_private_bytes": 13336576,
+            "peak_private_bytes": 13336576,
+            "max_commit_bytes": 13336576,
+            "peak_commit_bytes": 13447168,
+            "last_working_set_bytes": 5107712,
+            "last_private_bytes": 13336576,
+            "last_commit_bytes": 13336576,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:52.0110240Z",
+          "finished_utc": "2026-12-22T15:47:52.9818203Z",
+          "metrics": {
+            "name": "router/param_and_query",
+            "ops": 50000.0,
+            "elapsed_ns": 770985400.0,
+            "ops_per_sec": 64852.07112871398,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 15432.0,
+            "p50_ns": 14400.0,
+            "p95_ns": 18000.0,
+            "p99_ns": 24400.0
+          },
+          "process_metrics": {
+            "wall_ms": 970.323,
+            "cpu_time_ms": 937.5,
+            "cpu_percent_one_core": 96.62,
+            "cpu_percent_total": 8.05,
+            "samples": 60,
+            "max_working_set_bytes": 5107712,
+            "peak_working_set_bytes": 5541888,
+            "max_private_bytes": 13344768,
+            "peak_private_bytes": 13344768,
+            "max_commit_bytes": 13344768,
+            "peak_commit_bytes": 13459456,
+            "last_working_set_bytes": 5107712,
+            "last_private_bytes": 13344768,
+            "last_commit_bytes": 13344768,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:52.9841232Z",
+          "finished_utc": "2026-12-22T15:47:53.9633012Z",
+          "metrics": {
+            "name": "router/param_and_query",
+            "ops": 50000.0,
+            "elapsed_ns": 781504800.0,
+            "ops_per_sec": 63979.1335894546,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 15512.0,
+            "p50_ns": 14800.0,
+            "p95_ns": 18300.0,
+            "p99_ns": 30300.0
+          },
+          "process_metrics": {
+            "wall_ms": 978.567,
+            "cpu_time_ms": 937.5,
+            "cpu_percent_one_core": 95.8,
+            "cpu_percent_total": 7.98,
+            "samples": 59,
+            "max_working_set_bytes": 5111808,
+            "peak_working_set_bytes": 5545984,
+            "max_private_bytes": 13316096,
+            "peak_private_bytes": 13316096,
+            "max_commit_bytes": 13316096,
+            "peak_commit_bytes": 13430784,
+            "last_working_set_bytes": 5111808,
+            "last_private_bytes": 13316096,
+            "last_commit_bytes": 13316096,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "router/not_found",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\router\\router_bench.exe",
+        "not_found",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 107971.142,
+          "min": 100987.659,
+          "max": 111378.022,
+          "values": [
+            109788.0190969672,
+            111378.0223540146,
+            107136.742695899,
+            100987.65930803255,
+            107971.14233684534
+          ],
+          "spread_percent_of_median": 9.623
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 463086700.0,
+          "min": 448921600.0,
+          "max": 495110000.0,
+          "values": [
+            455423100.0,
+            448921600.0,
+            466693300.0,
+            495110000.0,
+            463086700.0
+          ],
+          "spread_percent_of_median": 9.974
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 8803.0,
+          "min": 8535.0,
+          "max": 10191.0,
+          "values": [
+            8803.0,
+            8535.0,
+            8709.0,
+            10191.0,
+            9599.0
+          ],
+          "spread_percent_of_median": 18.812
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 8500.0,
+          "min": 8400.0,
+          "max": 9000.0,
+          "values": [
+            8500.0,
+            8400.0,
+            8500.0,
+            9000.0,
+            8700.0
+          ],
+          "spread_percent_of_median": 7.059
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 9800.0,
+          "min": 8900.0,
+          "max": 12700.0,
+          "values": [
+            9800.0,
+            8900.0,
+            9000.0,
+            12700.0,
+            12500.0
+          ],
+          "spread_percent_of_median": 38.776
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 13700.0,
+          "min": 12400.0,
+          "max": 37800.0,
+          "values": [
+            12800.0,
+            12400.0,
+            13700.0,
+            37800.0,
+            18100.0
+          ],
+          "spread_percent_of_median": 185.401
+        },
+        "handled": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "other_outcomes": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 5001216.0,
+          "min": 4997120.0,
+          "max": 5001216.0,
+          "values": [
+            4997120.0,
+            5001216.0,
+            4997120.0,
+            5001216.0,
+            5001216.0
+          ],
+          "spread_percent_of_median": 0.082
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 12283904.0,
+          "min": 12267520.0,
+          "max": 12288000.0,
+          "values": [
+            12279808.0,
+            12288000.0,
+            12283904.0,
+            12283904.0,
+            12267520.0
+          ],
+          "spread_percent_of_median": 0.167
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 12398592.0,
+          "min": 12378112.0,
+          "max": 12402688.0,
+          "values": [
+            12390400.0,
+            12402688.0,
+            12398592.0,
+            12398592.0,
+            12378112.0
+          ],
+          "spread_percent_of_median": 0.198
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4562944.0,
+          "min": 4558848.0,
+          "max": 4562944.0,
+          "values": [
+            4558848.0,
+            4562944.0,
+            4558848.0,
+            4562944.0,
+            4562944.0
+          ],
+          "spread_percent_of_median": 0.09
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 12283904.0,
+          "min": 12267520.0,
+          "max": 12288000.0,
+          "values": [
+            12279808.0,
+            12288000.0,
+            12283904.0,
+            12283904.0,
+            12267520.0
+          ],
+          "spread_percent_of_median": 0.167
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:53.9700344Z",
+          "finished_utc": "2026-12-22T15:47:54.5509416Z",
+          "metrics": {
+            "name": "router/not_found",
+            "ops": 50000.0,
+            "elapsed_ns": 455423100.0,
+            "ops_per_sec": 109788.0190969672,
+            "handled": 0.0,
+            "other_outcomes": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 8803.0,
+            "p50_ns": 8500.0,
+            "p95_ns": 9800.0,
+            "p99_ns": 12800.0
+          },
+          "process_metrics": {
+            "wall_ms": 580.243,
+            "cpu_time_ms": 546.875,
+            "cpu_percent_one_core": 94.25,
+            "cpu_percent_total": 7.85,
+            "samples": 36,
+            "max_working_set_bytes": 4558848,
+            "peak_working_set_bytes": 4997120,
+            "max_private_bytes": 12279808,
+            "peak_private_bytes": 12279808,
+            "max_commit_bytes": 12279808,
+            "peak_commit_bytes": 12390400,
+            "last_working_set_bytes": 4558848,
+            "last_private_bytes": 12279808,
+            "last_commit_bytes": 12279808,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:54.5539054Z",
+          "finished_utc": "2026-12-22T15:47:55.1213054Z",
+          "metrics": {
+            "name": "router/not_found",
+            "ops": 50000.0,
+            "elapsed_ns": 448921600.0,
+            "ops_per_sec": 111378.0223540146,
+            "handled": 0.0,
+            "other_outcomes": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 8535.0,
+            "p50_ns": 8400.0,
+            "p95_ns": 8900.0,
+            "p99_ns": 12400.0
+          },
+          "process_metrics": {
+            "wall_ms": 566.928,
+            "cpu_time_ms": 531.25,
+            "cpu_percent_one_core": 93.71,
+            "cpu_percent_total": 7.81,
+            "samples": 35,
+            "max_working_set_bytes": 4562944,
+            "peak_working_set_bytes": 5001216,
+            "max_private_bytes": 12288000,
+            "peak_private_bytes": 12288000,
+            "max_commit_bytes": 12288000,
+            "peak_commit_bytes": 12402688,
+            "last_working_set_bytes": 4562944,
+            "last_private_bytes": 12288000,
+            "last_commit_bytes": 12288000,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:55.1237902Z",
+          "finished_utc": "2026-12-22T15:47:55.7129127Z",
+          "metrics": {
+            "name": "router/not_found",
+            "ops": 50000.0,
+            "elapsed_ns": 466693300.0,
+            "ops_per_sec": 107136.742695899,
+            "handled": 0.0,
+            "other_outcomes": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 8709.0,
+            "p50_ns": 8500.0,
+            "p95_ns": 9000.0,
+            "p99_ns": 13700.0
+          },
+          "process_metrics": {
+            "wall_ms": 588.433,
+            "cpu_time_ms": 578.125,
+            "cpu_percent_one_core": 98.25,
+            "cpu_percent_total": 8.19,
+            "samples": 35,
+            "max_working_set_bytes": 4558848,
+            "peak_working_set_bytes": 4997120,
+            "max_private_bytes": 12283904,
+            "peak_private_bytes": 12283904,
+            "max_commit_bytes": 12283904,
+            "peak_commit_bytes": 12398592,
+            "last_working_set_bytes": 4558848,
+            "last_private_bytes": 12283904,
+            "last_commit_bytes": 12283904,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:55.7163178Z",
+          "finished_utc": "2026-12-22T15:47:56.3574064Z",
+          "metrics": {
+            "name": "router/not_found",
+            "ops": 50000.0,
+            "elapsed_ns": 495110000.0,
+            "ops_per_sec": 100987.65930803255,
+            "handled": 0.0,
+            "other_outcomes": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 10191.0,
+            "p50_ns": 9000.0,
+            "p95_ns": 12700.0,
+            "p99_ns": 37800.0
+          },
+          "process_metrics": {
+            "wall_ms": 640.564,
+            "cpu_time_ms": 609.375,
+            "cpu_percent_one_core": 95.13,
+            "cpu_percent_total": 7.93,
+            "samples": 40,
+            "max_working_set_bytes": 4562944,
+            "peak_working_set_bytes": 5001216,
+            "max_private_bytes": 12283904,
+            "peak_private_bytes": 12283904,
+            "max_commit_bytes": 12283904,
+            "peak_commit_bytes": 12398592,
+            "last_working_set_bytes": 4562944,
+            "last_private_bytes": 12283904,
+            "last_commit_bytes": 12283904,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:56.3598675Z",
+          "finished_utc": "2026-12-22T15:47:56.9513212Z",
+          "metrics": {
+            "name": "router/not_found",
+            "ops": 50000.0,
+            "elapsed_ns": 463086700.0,
+            "ops_per_sec": 107971.14233684534,
+            "handled": 0.0,
+            "other_outcomes": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 9599.0,
+            "p50_ns": 8700.0,
+            "p95_ns": 12500.0,
+            "p99_ns": 18100.0
+          },
+          "process_metrics": {
+            "wall_ms": 590.988,
+            "cpu_time_ms": 562.5,
+            "cpu_percent_one_core": 95.18,
+            "cpu_percent_total": 7.93,
+            "samples": 37,
+            "max_working_set_bytes": 4562944,
+            "peak_working_set_bytes": 5001216,
+            "max_private_bytes": 12267520,
+            "peak_private_bytes": 12267520,
+            "max_commit_bytes": 12267520,
+            "peak_commit_bytes": 12378112,
+            "last_working_set_bytes": 4562944,
+            "last_private_bytes": 12267520,
+            "last_commit_bytes": 12267520,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "router/method_not_allowed",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\router\\router_bench.exe",
+        "method_not_allowed",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 96545.337,
+          "min": 82086.252,
+          "max": 99968.71,
+          "values": [
+            82086.25163638942,
+            96545.3374973981,
+            99968.70979383453,
+            96832.96178525896,
+            93595.71331633012
+          ],
+          "spread_percent_of_median": 18.522
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 517891400.0,
+          "min": 500156500.0,
+          "max": 609115400.0,
+          "values": [
+            609115400.0,
+            517891400.0,
+            500156500.0,
+            516353100.0,
+            534212500.0
+          ],
+          "spread_percent_of_median": 21.039
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 10297.0,
+          "min": 9925.0,
+          "max": 10674.0,
+          "values": [
+            10297.0,
+            9925.0,
+            10674.0,
+            10026.0,
+            10515.0
+          ],
+          "spread_percent_of_median": 7.274
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 9600.0,
+          "min": 9600.0,
+          "max": 9800.0,
+          "values": [
+            9800.0,
+            9600.0,
+            9800.0,
+            9600.0,
+            9600.0
+          ],
+          "spread_percent_of_median": 2.083
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 12600.0,
+          "min": 11200.0,
+          "max": 13100.0,
+          "values": [
+            12600.0,
+            11200.0,
+            13000.0,
+            12300.0,
+            13100.0
+          ],
+          "spread_percent_of_median": 15.079
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 18800.0,
+          "min": 13900.0,
+          "max": 30000.0,
+          "values": [
+            18800.0,
+            14200.0,
+            26800.0,
+            13900.0,
+            30000.0
+          ],
+          "spread_percent_of_median": 85.638
+        },
+        "handled": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "other_outcomes": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4997120.0,
+          "min": 4993024.0,
+          "max": 5001216.0,
+          "values": [
+            4997120.0,
+            5001216.0,
+            4997120.0,
+            4993024.0,
+            5001216.0
+          ],
+          "spread_percent_of_median": 0.164
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 12288000.0,
+          "min": 12279808.0,
+          "max": 12292096.0,
+          "values": [
+            12288000.0,
+            12292096.0,
+            12279808.0,
+            12279808.0,
+            12292096.0
+          ],
+          "spread_percent_of_median": 0.1
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 12406784.0,
+          "min": 12390400.0,
+          "max": 12406784.0,
+          "values": [
+            12406784.0,
+            12406784.0,
+            12398592.0,
+            12390400.0,
+            12406784.0
+          ],
+          "spread_percent_of_median": 0.132
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4558848.0,
+          "min": 4558848.0,
+          "max": 4567040.0,
+          "values": [
+            4558848.0,
+            4567040.0,
+            4558848.0,
+            4558848.0,
+            4562944.0
+          ],
+          "spread_percent_of_median": 0.18
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 12288000.0,
+          "min": 12279808.0,
+          "max": 12292096.0,
+          "values": [
+            12288000.0,
+            12292096.0,
+            12279808.0,
+            12279808.0,
+            12292096.0
+          ],
+          "spread_percent_of_median": 0.1
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:56.9578145Z",
+          "finished_utc": "2026-12-22T15:47:57.7052739Z",
+          "metrics": {
+            "name": "router/method_not_allowed",
+            "ops": 50000.0,
+            "elapsed_ns": 609115400.0,
+            "ops_per_sec": 82086.25163638942,
+            "handled": 0.0,
+            "other_outcomes": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 10297.0,
+            "p50_ns": 9800.0,
+            "p95_ns": 12600.0,
+            "p99_ns": 18800.0
+          },
+          "process_metrics": {
+            "wall_ms": 746.983,
+            "cpu_time_ms": 687.5,
+            "cpu_percent_one_core": 92.04,
+            "cpu_percent_total": 7.67,
+            "samples": 47,
+            "max_working_set_bytes": 4558848,
+            "peak_working_set_bytes": 4997120,
+            "max_private_bytes": 12288000,
+            "peak_private_bytes": 12288000,
+            "max_commit_bytes": 12288000,
+            "peak_commit_bytes": 12406784,
+            "last_working_set_bytes": 4558848,
+            "last_private_bytes": 12288000,
+            "last_commit_bytes": 12288000,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:57.7082053Z",
+          "finished_utc": "2026-12-22T15:47:58.3669013Z",
+          "metrics": {
+            "name": "router/method_not_allowed",
+            "ops": 50000.0,
+            "elapsed_ns": 517891400.0,
+            "ops_per_sec": 96545.3374973981,
+            "handled": 0.0,
+            "other_outcomes": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 9925.0,
+            "p50_ns": 9600.0,
+            "p95_ns": 11200.0,
+            "p99_ns": 14200.0
+          },
+          "process_metrics": {
+            "wall_ms": 658.158,
+            "cpu_time_ms": 640.625,
+            "cpu_percent_one_core": 97.34,
+            "cpu_percent_total": 8.11,
+            "samples": 41,
+            "max_working_set_bytes": 4567040,
+            "peak_working_set_bytes": 5001216,
+            "max_private_bytes": 12292096,
+            "peak_private_bytes": 12292096,
+            "max_commit_bytes": 12292096,
+            "peak_commit_bytes": 12406784,
+            "last_working_set_bytes": 4567040,
+            "last_private_bytes": 12292096,
+            "last_commit_bytes": 12292096,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:58.3692066Z",
+          "finished_utc": "2026-12-22T15:47:59.0075461Z",
+          "metrics": {
+            "name": "router/method_not_allowed",
+            "ops": 50000.0,
+            "elapsed_ns": 500156500.0,
+            "ops_per_sec": 99968.70979383453,
+            "handled": 0.0,
+            "other_outcomes": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 10674.0,
+            "p50_ns": 9800.0,
+            "p95_ns": 13000.0,
+            "p99_ns": 26800.0
+          },
+          "process_metrics": {
+            "wall_ms": 637.739,
+            "cpu_time_ms": 609.375,
+            "cpu_percent_one_core": 95.55,
+            "cpu_percent_total": 7.96,
+            "samples": 38,
+            "max_working_set_bytes": 4558848,
+            "peak_working_set_bytes": 4997120,
+            "max_private_bytes": 12279808,
+            "peak_private_bytes": 12279808,
+            "max_commit_bytes": 12279808,
+            "peak_commit_bytes": 12398592,
+            "last_working_set_bytes": 4558848,
+            "last_private_bytes": 12279808,
+            "last_commit_bytes": 12279808,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:59.0101970Z",
+          "finished_utc": "2026-12-22T15:47:59.6673413Z",
+          "metrics": {
+            "name": "router/method_not_allowed",
+            "ops": 50000.0,
+            "elapsed_ns": 516353100.0,
+            "ops_per_sec": 96832.96178525896,
+            "handled": 0.0,
+            "other_outcomes": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 10026.0,
+            "p50_ns": 9600.0,
+            "p95_ns": 12300.0,
+            "p99_ns": 13900.0
+          },
+          "process_metrics": {
+            "wall_ms": 656.583,
+            "cpu_time_ms": 625.0,
+            "cpu_percent_one_core": 95.19,
+            "cpu_percent_total": 7.93,
+            "samples": 41,
+            "max_working_set_bytes": 4558848,
+            "peak_working_set_bytes": 4993024,
+            "max_private_bytes": 12279808,
+            "peak_private_bytes": 12279808,
+            "max_commit_bytes": 12279808,
+            "peak_commit_bytes": 12390400,
+            "last_working_set_bytes": 4558848,
+            "last_private_bytes": 12279808,
+            "last_commit_bytes": 12279808,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:59.6700704Z",
+          "finished_utc": "2026-12-22T15:48:00.3395548Z",
+          "metrics": {
+            "name": "router/method_not_allowed",
+            "ops": 50000.0,
+            "elapsed_ns": 534212500.0,
+            "ops_per_sec": 93595.71331633012,
+            "handled": 0.0,
+            "other_outcomes": 50000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 10515.0,
+            "p50_ns": 9600.0,
+            "p95_ns": 13100.0,
+            "p99_ns": 30000.0
+          },
+          "process_metrics": {
+            "wall_ms": 668.902,
+            "cpu_time_ms": 625.0,
+            "cpu_percent_one_core": 93.44,
+            "cpu_percent_total": 7.79,
+            "samples": 37,
+            "max_working_set_bytes": 4562944,
+            "peak_working_set_bytes": 5001216,
+            "max_private_bytes": 12292096,
+            "peak_private_bytes": 12292096,
+            "max_commit_bytes": 12292096,
+            "peak_commit_bytes": 12406784,
+            "last_working_set_bytes": 4562944,
+            "last_private_bytes": 12292096,
+            "last_commit_bytes": 12292096,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "router/automatic_options",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\router\\router_bench.exe",
+        "automatic_options",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 88500.854,
+          "min": 82680.023,
+          "max": 93716.69,
+          "values": [
+            88149.03251147877,
+            82680.0233488386,
+            88500.85394473972,
+            93716.6895741495,
+            88838.31816981694
+          ],
+          "spread_percent_of_median": 12.471
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 564966300.0,
+          "min": 533522900.0,
+          "max": 604741000.0,
+          "values": [
+            567221200.0,
+            604741000.0,
+            564966300.0,
+            533522900.0,
+            562820200.0
+          ],
+          "spread_percent_of_median": 12.606
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 11352.0,
+          "min": 10865.0,
+          "max": 11658.0,
+          "values": [
+            11352.0,
+            11438.0,
+            11658.0,
+            10865.0,
+            11334.0
+          ],
+          "spread_percent_of_median": 6.986
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 10700.0,
+          "min": 10400.0,
+          "max": 11000.0,
+          "values": [
+            11000.0,
+            10700.0,
+            10700.0,
+            10400.0,
+            10700.0
+          ],
+          "spread_percent_of_median": 5.607
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 13200.0,
+          "min": 12100.0,
+          "max": 15600.0,
+          "values": [
+            13200.0,
+            13300.0,
+            15600.0,
+            12100.0,
+            12600.0
+          ],
+          "spread_percent_of_median": 26.515
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 23900.0,
+          "min": 15000.0,
+          "max": 26200.0,
+          "values": [
+            16200.0,
+            23900.0,
+            26200.0,
+            15000.0,
+            26100.0
+          ],
+          "spread_percent_of_median": 46.862
+        },
+        "handled": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "other_outcomes": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 5017600.0,
+          "min": 5017600.0,
+          "max": 5021696.0,
+          "values": [
+            5017600.0,
+            5017600.0,
+            5017600.0,
+            5021696.0,
+            5017600.0
+          ],
+          "spread_percent_of_median": 0.082
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 13344768.0,
+          "min": 13340672.0,
+          "max": 13348864.0,
+          "values": [
+            13344768.0,
+            13348864.0,
+            13348864.0,
+            13344768.0,
+            13340672.0
+          ],
+          "spread_percent_of_median": 0.061
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 13459456.0,
+          "min": 13451264.0,
+          "max": 13463552.0,
+          "values": [
+            13459456.0,
+            13459456.0,
+            13463552.0,
+            13455360.0,
+            13451264.0
+          ],
+          "spread_percent_of_median": 0.091
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4583424.0,
+          "min": 4583424.0,
+          "max": 4587520.0,
+          "values": [
+            4583424.0,
+            4583424.0,
+            4583424.0,
+            4587520.0,
+            4583424.0
+          ],
+          "spread_percent_of_median": 0.089
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 13344768.0,
+          "min": 13340672.0,
+          "max": 13348864.0,
+          "values": [
+            13344768.0,
+            13348864.0,
+            13348864.0,
+            13344768.0,
+            13340672.0
+          ],
+          "spread_percent_of_median": 0.061
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:48:00.3456473Z",
+          "finished_utc": "2026-12-22T15:48:01.0685399Z",
+          "metrics": {
+            "name": "router/automatic_options",
+            "ops": 50000.0,
+            "elapsed_ns": 567221200.0,
+            "ops_per_sec": 88149.03251147877,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 11352.0,
+            "p50_ns": 11000.0,
+            "p95_ns": 13200.0,
+            "p99_ns": 16200.0
+          },
+          "process_metrics": {
+            "wall_ms": 722.376,
+            "cpu_time_ms": 687.5,
+            "cpu_percent_one_core": 95.17,
+            "cpu_percent_total": 7.93,
+            "samples": 41,
+            "max_working_set_bytes": 4583424,
+            "peak_working_set_bytes": 5017600,
+            "max_private_bytes": 13344768,
+            "peak_private_bytes": 13344768,
+            "max_commit_bytes": 13344768,
+            "peak_commit_bytes": 13459456,
+            "last_working_set_bytes": 4583424,
+            "last_private_bytes": 13344768,
+            "last_commit_bytes": 13344768,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:48:01.0713842Z",
+          "finished_utc": "2026-12-22T15:48:01.8228860Z",
+          "metrics": {
+            "name": "router/automatic_options",
+            "ops": 50000.0,
+            "elapsed_ns": 604741000.0,
+            "ops_per_sec": 82680.0233488386,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 11438.0,
+            "p50_ns": 10700.0,
+            "p95_ns": 13300.0,
+            "p99_ns": 23900.0
+          },
+          "process_metrics": {
+            "wall_ms": 750.676,
+            "cpu_time_ms": 734.375,
+            "cpu_percent_one_core": 97.83,
+            "cpu_percent_total": 8.15,
+            "samples": 45,
+            "max_working_set_bytes": 4583424,
+            "peak_working_set_bytes": 5017600,
+            "max_private_bytes": 13348864,
+            "peak_private_bytes": 13348864,
+            "max_commit_bytes": 13348864,
+            "peak_commit_bytes": 13459456,
+            "last_working_set_bytes": 4583424,
+            "last_private_bytes": 13348864,
+            "last_commit_bytes": 13348864,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:48:01.8259635Z",
+          "finished_utc": "2026-12-22T15:48:02.5481487Z",
+          "metrics": {
+            "name": "router/automatic_options",
+            "ops": 50000.0,
+            "elapsed_ns": 564966300.0,
+            "ops_per_sec": 88500.85394473972,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 11658.0,
+            "p50_ns": 10700.0,
+            "p95_ns": 15600.0,
+            "p99_ns": 26200.0
+          },
+          "process_metrics": {
+            "wall_ms": 721.718,
+            "cpu_time_ms": 703.125,
+            "cpu_percent_one_core": 97.42,
+            "cpu_percent_total": 8.12,
+            "samples": 43,
+            "max_working_set_bytes": 4583424,
+            "peak_working_set_bytes": 5017600,
+            "max_private_bytes": 13348864,
+            "peak_private_bytes": 13348864,
+            "max_commit_bytes": 13348864,
+            "peak_commit_bytes": 13463552,
+            "last_working_set_bytes": 4583424,
+            "last_private_bytes": 13348864,
+            "last_commit_bytes": 13348864,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:48:02.5504878Z",
+          "finished_utc": "2026-12-22T15:48:03.2296770Z",
+          "metrics": {
+            "name": "router/automatic_options",
+            "ops": 50000.0,
+            "elapsed_ns": 533522900.0,
+            "ops_per_sec": 93716.6895741495,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 10865.0,
+            "p50_ns": 10400.0,
+            "p95_ns": 12100.0,
+            "p99_ns": 15000.0
+          },
+          "process_metrics": {
+            "wall_ms": 678.706,
+            "cpu_time_ms": 656.25,
+            "cpu_percent_one_core": 96.69,
+            "cpu_percent_total": 8.06,
+            "samples": 42,
+            "max_working_set_bytes": 4587520,
+            "peak_working_set_bytes": 5021696,
+            "max_private_bytes": 13344768,
+            "peak_private_bytes": 13344768,
+            "max_commit_bytes": 13344768,
+            "peak_commit_bytes": 13455360,
+            "last_working_set_bytes": 4587520,
+            "last_private_bytes": 13344768,
+            "last_commit_bytes": 13344768,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:48:03.2339983Z",
+          "finished_utc": "2026-12-22T15:48:03.9450974Z",
+          "metrics": {
+            "name": "router/automatic_options",
+            "ops": 50000.0,
+            "elapsed_ns": 562820200.0,
+            "ops_per_sec": 88838.31816981694,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 11334.0,
+            "p50_ns": 10700.0,
+            "p95_ns": 12600.0,
+            "p99_ns": 26100.0
+          },
+          "process_metrics": {
+            "wall_ms": 709.909,
+            "cpu_time_ms": 703.125,
+            "cpu_percent_one_core": 99.04,
+            "cpu_percent_total": 8.25,
+            "samples": 42,
+            "max_working_set_bytes": 4583424,
+            "peak_working_set_bytes": 5017600,
+            "max_private_bytes": 13340672,
+            "peak_private_bytes": 13340672,
+            "max_commit_bytes": 13340672,
+            "peak_commit_bytes": 13451264,
+            "last_working_set_bytes": 4583424,
+            "last_private_bytes": 13340672,
+            "last_commit_bytes": 13340672,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "router/middleware_one",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\router\\router_bench.exe",
+        "middleware_one",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 662022.797,
+          "min": 649963.472,
+          "max": 666788.467,
+          "values": [
+            666788.4666932493,
+            662848.6583943154,
+            660188.8932461356,
+            649963.4720528707,
+            662022.7974170519
+          ],
+          "spread_percent_of_median": 2.541
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 75526100.0,
+          "min": 74986300.0,
+          "max": 76927400.0,
+          "values": [
+            74986300.0,
+            75432000.0,
+            75735900.0,
+            76927400.0,
+            75526100.0
+          ],
+          "spread_percent_of_median": 2.57
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 1561.0,
+          "min": 1518.0,
+          "max": 1770.0,
+          "values": [
+            1532.0,
+            1589.0,
+            1518.0,
+            1561.0,
+            1770.0
+          ],
+          "spread_percent_of_median": 16.143
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 1500.0,
+          "min": 1500.0,
+          "max": 1500.0,
+          "values": [
+            1500.0,
+            1500.0,
+            1500.0,
+            1500.0,
+            1500.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 1600.0,
+          "min": 1600.0,
+          "max": 1800.0,
+          "values": [
+            1600.0,
+            1800.0,
+            1600.0,
+            1600.0,
+            1700.0
+          ],
+          "spread_percent_of_median": 12.5
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 2100.0,
+          "min": 1600.0,
+          "max": 2400.0,
+          "values": [
+            2100.0,
+            2400.0,
+            2100.0,
+            1600.0,
+            2300.0
+          ],
+          "spread_percent_of_median": 38.095
+        },
+        "handled": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "other_outcomes": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4984832.0,
+          "min": 4984832.0,
+          "max": 4988928.0,
+          "values": [
+            4984832.0,
+            4988928.0,
+            4984832.0,
+            4984832.0,
+            4988928.0
+          ],
+          "spread_percent_of_median": 0.082
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 12283904.0,
+          "min": 12263424.0,
+          "max": 12292096.0,
+          "values": [
+            12263424.0,
+            12292096.0,
+            12271616.0,
+            12283904.0,
+            12283904.0
+          ],
+          "spread_percent_of_median": 0.233
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 12394496.0,
+          "min": 12369920.0,
+          "max": 12406784.0,
+          "values": [
+            12369920.0,
+            12406784.0,
+            12390400.0,
+            12394496.0,
+            12398592.0
+          ],
+          "spread_percent_of_median": 0.297
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4550656.0,
+          "min": 4546560.0,
+          "max": 4554752.0,
+          "values": [
+            4550656.0,
+            4554752.0,
+            4546560.0,
+            4550656.0,
+            4554752.0
+          ],
+          "spread_percent_of_median": 0.18
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 12283904.0,
+          "min": 12263424.0,
+          "max": 12292096.0,
+          "values": [
+            12263424.0,
+            12292096.0,
+            12271616.0,
+            12283904.0,
+            12283904.0
+          ],
+          "spread_percent_of_median": 0.233
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:48:03.9519836Z",
+          "finished_utc": "2026-12-22T15:48:04.0622356Z",
+          "metrics": {
+            "name": "router/middleware_one",
+            "ops": 50000.0,
+            "elapsed_ns": 74986300.0,
+            "ops_per_sec": 666788.4666932493,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1532.0,
+            "p50_ns": 1500.0,
+            "p95_ns": 1600.0,
+            "p99_ns": 2100.0
+          },
+          "process_metrics": {
+            "wall_ms": 109.69,
+            "cpu_time_ms": 109.375,
+            "cpu_percent_one_core": 99.71,
+            "cpu_percent_total": 8.31,
+            "samples": 6,
+            "max_working_set_bytes": 4550656,
+            "peak_working_set_bytes": 4984832,
+            "max_private_bytes": 12263424,
+            "peak_private_bytes": 12263424,
+            "max_commit_bytes": 12263424,
+            "peak_commit_bytes": 12369920,
+            "last_working_set_bytes": 4550656,
+            "last_private_bytes": 12263424,
+            "last_commit_bytes": 12263424,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:48:04.0645571Z",
+          "finished_utc": "2026-12-22T15:48:04.1752427Z",
+          "metrics": {
+            "name": "router/middleware_one",
+            "ops": 50000.0,
+            "elapsed_ns": 75432000.0,
+            "ops_per_sec": 662848.6583943154,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1589.0,
+            "p50_ns": 1500.0,
+            "p95_ns": 1800.0,
+            "p99_ns": 2400.0
+          },
+          "process_metrics": {
+            "wall_ms": 110.196,
+            "cpu_time_ms": 93.75,
+            "cpu_percent_one_core": 85.08,
+            "cpu_percent_total": 7.09,
+            "samples": 7,
+            "max_working_set_bytes": 4554752,
+            "peak_working_set_bytes": 4988928,
+            "max_private_bytes": 12292096,
+            "peak_private_bytes": 12292096,
+            "max_commit_bytes": 12292096,
+            "peak_commit_bytes": 12406784,
+            "last_working_set_bytes": 4554752,
+            "last_private_bytes": 12292096,
+            "last_commit_bytes": 12292096,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:48:04.1777556Z",
+          "finished_utc": "2026-12-22T15:48:04.2899229Z",
+          "metrics": {
+            "name": "router/middleware_one",
+            "ops": 50000.0,
+            "elapsed_ns": 75735900.0,
+            "ops_per_sec": 660188.8932461356,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1518.0,
+            "p50_ns": 1500.0,
+            "p95_ns": 1600.0,
+            "p99_ns": 2100.0
+          },
+          "process_metrics": {
+            "wall_ms": 111.405,
+            "cpu_time_ms": 93.75,
+            "cpu_percent_one_core": 84.15,
+            "cpu_percent_total": 7.01,
+            "samples": 7,
+            "max_working_set_bytes": 4546560,
+            "peak_working_set_bytes": 4984832,
+            "max_private_bytes": 12271616,
+            "peak_private_bytes": 12271616,
+            "max_commit_bytes": 12271616,
+            "peak_commit_bytes": 12390400,
+            "last_working_set_bytes": 4546560,
+            "last_private_bytes": 12271616,
+            "last_commit_bytes": 12271616,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:48:04.2925134Z",
+          "finished_utc": "2026-12-22T15:48:04.4076935Z",
+          "metrics": {
+            "name": "router/middleware_one",
+            "ops": 50000.0,
+            "elapsed_ns": 76927400.0,
+            "ops_per_sec": 649963.4720528707,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1561.0,
+            "p50_ns": 1500.0,
+            "p95_ns": 1600.0,
+            "p99_ns": 1600.0
+          },
+          "process_metrics": {
+            "wall_ms": 114.594,
+            "cpu_time_ms": 125.0,
+            "cpu_percent_one_core": 109.08,
+            "cpu_percent_total": 9.09,
+            "samples": 8,
+            "max_working_set_bytes": 4550656,
+            "peak_working_set_bytes": 4984832,
+            "max_private_bytes": 12283904,
+            "peak_private_bytes": 12283904,
+            "max_commit_bytes": 12283904,
+            "peak_commit_bytes": 12394496,
+            "last_working_set_bytes": 4550656,
+            "last_private_bytes": 12283904,
+            "last_commit_bytes": 12283904,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:48:04.4106074Z",
+          "finished_utc": "2026-12-22T15:48:04.5211548Z",
+          "metrics": {
+            "name": "router/middleware_one",
+            "ops": 50000.0,
+            "elapsed_ns": 75526100.0,
+            "ops_per_sec": 662022.7974170519,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1770.0,
+            "p50_ns": 1500.0,
+            "p95_ns": 1700.0,
+            "p99_ns": 2300.0
+          },
+          "process_metrics": {
+            "wall_ms": 109.996,
+            "cpu_time_ms": 93.75,
+            "cpu_percent_one_core": 85.23,
+            "cpu_percent_total": 7.1,
+            "samples": 8,
+            "max_working_set_bytes": 4554752,
+            "peak_working_set_bytes": 4988928,
+            "max_private_bytes": 12283904,
+            "peak_private_bytes": 12283904,
+            "max_commit_bytes": 12283904,
+            "peak_commit_bytes": 12398592,
+            "last_working_set_bytes": 4554752,
+            "last_private_bytes": 12283904,
+            "last_commit_bytes": 12283904,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "router/middleware_three",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\router\\router_bench.exe",
+        "middleware_three",
+        "50000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 631355.381,
+          "min": 618951.298,
+          "max": 640031.95,
+          "values": [
+            631355.3811050487,
+            618951.2984360339,
+            640031.9503949637,
+            632293.5055869455,
+            627736.933028002
+          ],
+          "spread_percent_of_median": 3.339
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 79194700.0,
+          "min": 78121100.0,
+          "max": 80781800.0,
+          "values": [
+            79194700.0,
+            80781800.0,
+            78121100.0,
+            79077200.0,
+            79651200.0
+          ],
+          "spread_percent_of_median": 3.36
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 1582.0,
+          "min": 1546.0,
+          "max": 1617.0,
+          "values": [
+            1598.0,
+            1617.0,
+            1546.0,
+            1571.0,
+            1582.0
+          ],
+          "spread_percent_of_median": 4.488
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 1500.0,
+          "min": 1500.0,
+          "max": 1600.0,
+          "values": [
+            1600.0,
+            1500.0,
+            1500.0,
+            1500.0,
+            1600.0
+          ],
+          "spread_percent_of_median": 6.667
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 1600.0,
+          "min": 1600.0,
+          "max": 1800.0,
+          "values": [
+            1600.0,
+            1600.0,
+            1600.0,
+            1800.0,
+            1600.0
+          ],
+          "spread_percent_of_median": 12.5
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 2100.0,
+          "min": 1600.0,
+          "max": 3900.0,
+          "values": [
+            2200.0,
+            3900.0,
+            1600.0,
+            2100.0,
+            1600.0
+          ],
+          "spread_percent_of_median": 109.524
+        },
+        "handled": {
+          "count": 5,
+          "median": 50000.0,
+          "min": 50000.0,
+          "max": 50000.0,
+          "values": [
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0,
+            50000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "other_outcomes": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4984832.0,
+          "min": 4984832.0,
+          "max": 4988928.0,
+          "values": [
+            4984832.0,
+            4984832.0,
+            4984832.0,
+            4988928.0,
+            4984832.0
+          ],
+          "spread_percent_of_median": 0.082
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 12283904.0,
+          "min": 12275712.0,
+          "max": 12394496.0,
+          "values": [
+            12279808.0,
+            12275712.0,
+            12394496.0,
+            12288000.0,
+            12283904.0
+          ],
+          "spread_percent_of_median": 0.967
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 12394496.0,
+          "min": 12394496.0,
+          "max": 12398592.0,
+          "values": [
+            12394496.0,
+            12394496.0,
+            12394496.0,
+            12398592.0,
+            12394496.0
+          ],
+          "spread_percent_of_median": 0.033
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4550656.0,
+          "min": 4546560.0,
+          "max": 4984832.0,
+          "values": [
+            4550656.0,
+            4546560.0,
+            4984832.0,
+            4554752.0,
+            4550656.0
+          ],
+          "spread_percent_of_median": 9.631
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 12283904.0,
+          "min": 12275712.0,
+          "max": 12394496.0,
+          "values": [
+            12279808.0,
+            12275712.0,
+            12394496.0,
+            12288000.0,
+            12283904.0
+          ],
+          "spread_percent_of_median": 0.967
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:48:04.5269350Z",
+          "finished_utc": "2026-12-22T15:48:04.6406660Z",
+          "metrics": {
+            "name": "router/middleware_three",
+            "ops": 50000.0,
+            "elapsed_ns": 79194700.0,
+            "ops_per_sec": 631355.3811050487,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1598.0,
+            "p50_ns": 1600.0,
+            "p95_ns": 1600.0,
+            "p99_ns": 2200.0
+          },
+          "process_metrics": {
+            "wall_ms": 113.228,
+            "cpu_time_ms": 109.375,
+            "cpu_percent_one_core": 96.6,
+            "cpu_percent_total": 8.05,
+            "samples": 7,
+            "max_working_set_bytes": 4550656,
+            "peak_working_set_bytes": 4984832,
+            "max_private_bytes": 12279808,
+            "peak_private_bytes": 12279808,
+            "max_commit_bytes": 12279808,
+            "peak_commit_bytes": 12394496,
+            "last_working_set_bytes": 4550656,
+            "last_private_bytes": 12279808,
+            "last_commit_bytes": 12279808,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:48:04.6438269Z",
+          "finished_utc": "2026-12-22T15:48:04.7617613Z",
+          "metrics": {
+            "name": "router/middleware_three",
+            "ops": 50000.0,
+            "elapsed_ns": 80781800.0,
+            "ops_per_sec": 618951.2984360339,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1617.0,
+            "p50_ns": 1500.0,
+            "p95_ns": 1600.0,
+            "p99_ns": 3900.0
+          },
+          "process_metrics": {
+            "wall_ms": 117.241,
+            "cpu_time_ms": 93.75,
+            "cpu_percent_one_core": 79.96,
+            "cpu_percent_total": 6.66,
+            "samples": 6,
+            "max_working_set_bytes": 4546560,
+            "peak_working_set_bytes": 4984832,
+            "max_private_bytes": 12275712,
+            "peak_private_bytes": 12275712,
+            "max_commit_bytes": 12275712,
+            "peak_commit_bytes": 12394496,
+            "last_working_set_bytes": 4546560,
+            "last_private_bytes": 12275712,
+            "last_commit_bytes": 12275712,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:48:04.7648379Z",
+          "finished_utc": "2026-12-22T15:48:04.8806789Z",
+          "metrics": {
+            "name": "router/middleware_three",
+            "ops": 50000.0,
+            "elapsed_ns": 78121100.0,
+            "ops_per_sec": 640031.9503949637,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1546.0,
+            "p50_ns": 1500.0,
+            "p95_ns": 1600.0,
+            "p99_ns": 1600.0
+          },
+          "process_metrics": {
+            "wall_ms": 115.327,
+            "cpu_time_ms": 93.75,
+            "cpu_percent_one_core": 81.29,
+            "cpu_percent_total": 6.77,
+            "samples": 8,
+            "max_working_set_bytes": 4984832,
+            "peak_working_set_bytes": 4984832,
+            "max_private_bytes": 12394496,
+            "peak_private_bytes": 12394496,
+            "max_commit_bytes": 12394496,
+            "peak_commit_bytes": 12394496,
+            "last_working_set_bytes": 4984832,
+            "last_private_bytes": 12394496,
+            "last_commit_bytes": 12394496,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:48:04.8835585Z",
+          "finished_utc": "2026-12-22T15:48:04.9987081Z",
+          "metrics": {
+            "name": "router/middleware_three",
+            "ops": 50000.0,
+            "elapsed_ns": 79077200.0,
+            "ops_per_sec": 632293.5055869455,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1571.0,
+            "p50_ns": 1500.0,
+            "p95_ns": 1800.0,
+            "p99_ns": 2100.0
+          },
+          "process_metrics": {
+            "wall_ms": 114.67,
+            "cpu_time_ms": 93.75,
+            "cpu_percent_one_core": 81.76,
+            "cpu_percent_total": 6.81,
+            "samples": 7,
+            "max_working_set_bytes": 4554752,
+            "peak_working_set_bytes": 4988928,
+            "max_private_bytes": 12288000,
+            "peak_private_bytes": 12288000,
+            "max_commit_bytes": 12288000,
+            "peak_commit_bytes": 12398592,
+            "last_working_set_bytes": 4554752,
+            "last_private_bytes": 12288000,
+            "last_commit_bytes": 12288000,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:48:05.0017850Z",
+          "finished_utc": "2026-12-22T15:48:05.1199204Z",
+          "metrics": {
+            "name": "router/middleware_three",
+            "ops": 50000.0,
+            "elapsed_ns": 79651200.0,
+            "ops_per_sec": 627736.933028002,
+            "handled": 50000.0,
+            "other_outcomes": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1582.0,
+            "p50_ns": 1600.0,
+            "p95_ns": 1600.0,
+            "p99_ns": 1600.0
+          },
+          "process_metrics": {
+            "wall_ms": 116.4,
+            "cpu_time_ms": 93.75,
+            "cpu_percent_one_core": 80.54,
+            "cpu_percent_total": 6.71,
+            "samples": 8,
+            "max_working_set_bytes": 4550656,
+            "peak_working_set_bytes": 4984832,
+            "max_private_bytes": 12283904,
+            "peak_private_bytes": 12283904,
+            "max_commit_bytes": 12283904,
+            "peak_commit_bytes": 12394496,
+            "last_working_set_bytes": 4550656,
+            "last_private_bytes": 12283904,
+            "last_commit_bytes": 12283904,
+            "sample_series": []
+          }
+        }
+      ]
+    }
+  ]
+}

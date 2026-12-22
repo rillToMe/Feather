@@ -1,0 +1,6412 @@
+{
+  "schema_version": 1,
+  "run_id": "20261222-full",
+  "timestamp_utc": "2026-12-22T15:47:31.4813385Z",
+  "metadata": {
+    "run_id": "20261222-full",
+    "timestamp_utc": "2026-12-22T15:47:04.5928537Z",
+    "goose_version": "goose v2026.6 (runtime 7dae532b125a)",
+    "compiler": "E:\\Tools\\msys2\\clang64\\bin\\clang.exe",
+    "compiler_version": "clang version 23.1.8 (https://github.com/msys2/MINGW-packages 76c1cbab809b8c8bc3e32456db51b6da69fe1d60)",
+    "python": null,
+    "powershell_version": "7.6.6",
+    "os": {
+      "caption": "Microsoft Windows 11 Home Single Language",
+      "version": "10.0.26300",
+      "build": "26300",
+      "architecture": "64-bit"
+    },
+    "cpu": {
+      "model": "12th Gen Intel(R) Core(TM) i5-12450HX",
+      "physical_cores": 8,
+      "logical_processors": 12,
+      "max_clock_mhz": 2400
+    },
+    "memory": {
+      "total_ram_bytes": 29758447616,
+      "total_ram_gb": 27.71,
+      "available_ram_bytes": 11962589184,
+      "available_ram_gb": 11.14
+    },
+    "build_configuration": {
+      "goose_build": "default goose build --cc; native sidecars compiled by Goose",
+      "loadgen": "-std=c11 -O2 -Wall -Wextra -Werror",
+      "native_baseline": "-std=c11 -O2 -Wall -Wextra -Werror",
+      "microbenchmarks": "Goose build with benchmarks/common QPC timer sidecar"
+    },
+    "benchmark_configuration": {
+      "goose_version": "v2026.6",
+      "goose_runtime": "7dae532b125a",
+      "compiler": "E:\\Tools\\msys2\\clang64\\bin\\clang.exe",
+      "compiler_version": "clang 23.1.8",
+      "c_standard": "c11",
+      "goose_build_flags": "default goose build with --cc clang64",
+      "microbenchmark_compiler_flags": "Goose build sidecar, default optimization plus QPC timer sidecar",
+      "loadgen_compiler_flags": "-std=c11 -O2 -Wall -Wextra -Werror",
+      "warmup": {
+        "microbenchmarks_ops": 10000,
+        "server_warmup_requests": 500,
+        "loadgen_warmup_ms": 500
+      },
+      "microbenchmark_repetitions": 5,
+      "microbenchmark_latency_samples": 2000,
+      "server_sampling_interval_ms": 25,
+      "ports": {
+        "production_server": 18200,
+        "native_baseline": 18201,
+        "goose_baseline": 18202,
+        "event_loop": 18203,
+        "generator_integration": 18085
+      }
+    },
+    "network": "same-host Windows loopback only",
+    "git_commit": "9c3cd25dfb807cbf0d0be94694f66b502233e36b",
+    "git_working_tree_dirty": true
+  },
+  "parameters": {
+    "repetitions": 5,
+    "operations_per_repetition": 100000,
+    "internal_warmup_operations": 10000,
+    "latency_samples_per_repetition": 2000,
+    "timer": "QueryPerformanceCounter via benchmarks/common/bench_native.c",
+    "timer_resolution_note": "Per-operation latency samples include QPC call overhead and show approximately 100 ns granularity on this host; use throughput for primary ops/sec comparisons."
+  },
+  "cases": [
+    {
+      "case": "parser/minimal_get",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "minimal_get",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 4713601.569,
+          "min": 4544235.864,
+          "max": 4913884.18,
+          "values": [
+            4602017.524482734,
+            4913884.179749884,
+            4713601.568686602,
+            4544235.864018286,
+            4791566.842357451
+          ],
+          "spread_percent_of_median": 7.842
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 164976054.904,
+          "min": 159048255.241,
+          "max": 171985946.291,
+          "values": [
+            161070613.35689566,
+            171985946.2912459,
+            164976054.90403107,
+            159048255.24064,
+            167704839.48251078
+          ],
+          "spread_percent_of_median": 7.842
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 21215200.0,
+          "min": 20350500.0,
+          "max": 22005900.0,
+          "values": [
+            21729600.0,
+            20350500.0,
+            21215200.0,
+            22005900.0,
+            20870000.0
+          ],
+          "spread_percent_of_median": 7.803
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 233.0,
+          "min": 220.0,
+          "max": 256.0,
+          "values": [
+            233.0,
+            256.0,
+            241.0,
+            224.0,
+            220.0
+          ],
+          "spread_percent_of_median": 15.451
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 200.0,
+          "max": 200.0,
+          "values": [
+            200.0,
+            200.0,
+            200.0,
+            200.0,
+            200.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 300.0,
+          "min": 300.0,
+          "max": 400.0,
+          "values": [
+            300.0,
+            400.0,
+            300.0,
+            300.0,
+            300.0
+          ],
+          "spread_percent_of_median": 33.333
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 300.0,
+          "min": 300.0,
+          "max": 500.0,
+          "values": [
+            300.0,
+            500.0,
+            400.0,
+            300.0,
+            300.0
+          ],
+          "spread_percent_of_median": 66.667
+        },
+        "successful": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4849664.0,
+          "min": 4845568.0,
+          "max": 4853760.0,
+          "values": [
+            4849664.0,
+            4845568.0,
+            4853760.0,
+            4845568.0,
+            4849664.0
+          ],
+          "spread_percent_of_median": 0.169
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 6975488.0,
+          "min": 6975488.0,
+          "max": 6991872.0,
+          "values": [
+            6975488.0,
+            6975488.0,
+            6991872.0,
+            6979584.0,
+            6975488.0
+          ],
+          "spread_percent_of_median": 0.235
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 7090176.0,
+          "min": 7086080.0,
+          "max": 7102464.0,
+          "values": [
+            7094272.0,
+            7086080.0,
+            7102464.0,
+            7090176.0,
+            7090176.0
+          ],
+          "spread_percent_of_median": 0.231
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4411392.0,
+          "min": 4411392.0,
+          "max": 4419584.0,
+          "values": [
+            4411392.0,
+            4411392.0,
+            4419584.0,
+            4411392.0,
+            4411392.0
+          ],
+          "spread_percent_of_median": 0.186
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 6975488.0,
+          "min": 6975488.0,
+          "max": 6991872.0,
+          "values": [
+            6975488.0,
+            6975488.0,
+            6991872.0,
+            6979584.0,
+            6975488.0
+          ],
+          "spread_percent_of_median": 0.235
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:04.8564511Z",
+          "finished_utc": "2026-12-22T15:47:05.0615902Z",
+          "metrics": {
+            "name": "parser/minimal_get",
+            "ops": 100000.0,
+            "input_bytes": 35.0,
+            "elapsed_ns": 21729600.0,
+            "ops_per_sec": 4602017.524482734,
+            "bytes_per_sec": 161070613.35689566,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 233.0,
+            "p50_ns": 200.0,
+            "p95_ns": 300.0,
+            "p99_ns": 300.0
+          },
+          "process_metrics": {
+            "wall_ms": 87.96,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 35.53,
+            "cpu_percent_total": 2.96,
+            "samples": 1,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6975488,
+            "peak_private_bytes": 6975488,
+            "max_commit_bytes": 6975488,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6975488,
+            "last_commit_bytes": 6975488,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:05.1176659Z",
+          "finished_utc": "2026-12-22T15:47:05.1634950Z",
+          "metrics": {
+            "name": "parser/minimal_get",
+            "ops": 100000.0,
+            "input_bytes": 35.0,
+            "elapsed_ns": 20350500.0,
+            "ops_per_sec": 4913884.179749884,
+            "bytes_per_sec": 171985946.2912459,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 256.0,
+            "p50_ns": 200.0,
+            "p95_ns": 400.0,
+            "p99_ns": 500.0
+          },
+          "process_metrics": {
+            "wall_ms": 41.392,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 75.5,
+            "cpu_percent_total": 6.29,
+            "samples": 3,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6975488,
+            "peak_private_bytes": 6975488,
+            "max_commit_bytes": 6975488,
+            "peak_commit_bytes": 7086080,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6975488,
+            "last_commit_bytes": 6975488,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:05.1685840Z",
+          "finished_utc": "2026-12-22T15:47:05.2153365Z",
+          "metrics": {
+            "name": "parser/minimal_get",
+            "ops": 100000.0,
+            "input_bytes": 35.0,
+            "elapsed_ns": 21215200.0,
+            "ops_per_sec": 4713601.568686602,
+            "bytes_per_sec": 164976054.90403107,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 241.0,
+            "p50_ns": 200.0,
+            "p95_ns": 300.0,
+            "p99_ns": 400.0
+          },
+          "process_metrics": {
+            "wall_ms": 43.737,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 107.18,
+            "cpu_percent_total": 8.93,
+            "samples": 3,
+            "max_working_set_bytes": 4419584,
+            "peak_working_set_bytes": 4853760,
+            "max_private_bytes": 6991872,
+            "peak_private_bytes": 6991872,
+            "max_commit_bytes": 6991872,
+            "peak_commit_bytes": 7102464,
+            "last_working_set_bytes": 4419584,
+            "last_private_bytes": 6991872,
+            "last_commit_bytes": 6991872,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:05.2201892Z",
+          "finished_utc": "2026-12-22T15:47:05.2620762Z",
+          "metrics": {
+            "name": "parser/minimal_get",
+            "ops": 100000.0,
+            "input_bytes": 35.0,
+            "elapsed_ns": 22005900.0,
+            "ops_per_sec": 4544235.864018286,
+            "bytes_per_sec": 159048255.24064,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 224.0,
+            "p50_ns": 200.0,
+            "p95_ns": 300.0,
+            "p99_ns": 300.0
+          },
+          "process_metrics": {
+            "wall_ms": 38.904,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 80.33,
+            "cpu_percent_total": 6.69,
+            "samples": 3,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7090176,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:05.2660856Z",
+          "finished_utc": "2026-12-22T15:47:05.3062343Z",
+          "metrics": {
+            "name": "parser/minimal_get",
+            "ops": 100000.0,
+            "input_bytes": 35.0,
+            "elapsed_ns": 20870000.0,
+            "ops_per_sec": 4791566.842357451,
+            "bytes_per_sec": 167704839.48251078,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 220.0,
+            "p50_ns": 200.0,
+            "p95_ns": 300.0,
+            "p99_ns": 300.0
+          },
+          "process_metrics": {
+            "wall_ms": 38.833,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 80.47,
+            "cpu_percent_total": 6.71,
+            "samples": 2,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6975488,
+            "peak_private_bytes": 6975488,
+            "max_commit_bytes": 6975488,
+            "peak_commit_bytes": 7090176,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6975488,
+            "last_commit_bytes": 6975488,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/multiple_headers",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "multiple_headers",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 1843368.941,
+          "min": 1769360.341,
+          "max": 1917475.682,
+          "values": [
+            1779685.600741773,
+            1843368.9410767118,
+            1769360.340849576,
+            1887950.1581158258,
+            1917475.6816146679
+          ],
+          "spread_percent_of_median": 8.035
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 318902826.806,
+          "min": 306099338.967,
+          "max": 331723292.919,
+          "values": [
+            307885608.9283267,
+            318902826.80627114,
+            306099338.96697664,
+            326615377.3540379,
+            331723292.9193376
+          ],
+          "spread_percent_of_median": 8.035
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 54248500.0,
+          "min": 52151900.0,
+          "max": 56517600.0,
+          "values": [
+            56189700.0,
+            54248500.0,
+            56517600.0,
+            52967500.0,
+            52151900.0
+          ],
+          "spread_percent_of_median": 8.048
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 570.0,
+          "min": 540.0,
+          "max": 851.0,
+          "values": [
+            721.0,
+            851.0,
+            540.0,
+            570.0,
+            562.0
+          ],
+          "spread_percent_of_median": 54.561
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 500.0,
+          "min": 500.0,
+          "max": 800.0,
+          "values": [
+            600.0,
+            800.0,
+            500.0,
+            500.0,
+            500.0
+          ],
+          "spread_percent_of_median": 60.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 600.0,
+          "min": 600.0,
+          "max": 1100.0,
+          "values": [
+            1000.0,
+            1100.0,
+            600.0,
+            600.0,
+            600.0
+          ],
+          "spread_percent_of_median": 83.333
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 900.0,
+          "min": 800.0,
+          "max": 1300.0,
+          "values": [
+            1300.0,
+            1200.0,
+            800.0,
+            900.0,
+            900.0
+          ],
+          "spread_percent_of_median": 55.556
+        },
+        "successful": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4849664.0,
+          "min": 4845568.0,
+          "max": 4853760.0,
+          "values": [
+            4849664.0,
+            4853760.0,
+            4849664.0,
+            4849664.0,
+            4845568.0
+          ],
+          "spread_percent_of_median": 0.169
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 6979584.0,
+          "min": 6975488.0,
+          "max": 6995968.0,
+          "values": [
+            6975488.0,
+            6995968.0,
+            6979584.0,
+            6987776.0,
+            6979584.0
+          ],
+          "spread_percent_of_median": 0.293
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 7094272.0,
+          "min": 7090176.0,
+          "max": 7110656.0,
+          "values": [
+            7090176.0,
+            7110656.0,
+            7094272.0,
+            7098368.0,
+            7094272.0
+          ],
+          "spread_percent_of_median": 0.289
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4411392.0,
+          "min": 4411392.0,
+          "max": 4419584.0,
+          "values": [
+            4411392.0,
+            4419584.0,
+            4411392.0,
+            4415488.0,
+            4411392.0
+          ],
+          "spread_percent_of_median": 0.186
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 6979584.0,
+          "min": 6975488.0,
+          "max": 6995968.0,
+          "values": [
+            6975488.0,
+            6995968.0,
+            6979584.0,
+            6987776.0,
+            6979584.0
+          ],
+          "spread_percent_of_median": 0.293
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:05.3885952Z",
+          "finished_utc": "2026-12-22T15:47:05.4724071Z",
+          "metrics": {
+            "name": "parser/multiple_headers",
+            "ops": 100000.0,
+            "input_bytes": 173.0,
+            "elapsed_ns": 56189700.0,
+            "ops_per_sec": 1779685.600741773,
+            "bytes_per_sec": 307885608.9283267,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 721.0,
+            "p50_ns": 600.0,
+            "p95_ns": 1000.0,
+            "p99_ns": 1300.0
+          },
+          "process_metrics": {
+            "wall_ms": 81.956,
+            "cpu_time_ms": 93.75,
+            "cpu_percent_one_core": 114.39,
+            "cpu_percent_total": 9.53,
+            "samples": 5,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6975488,
+            "peak_private_bytes": 6975488,
+            "max_commit_bytes": 6975488,
+            "peak_commit_bytes": 7090176,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6975488,
+            "last_commit_bytes": 6975488,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:05.4779437Z",
+          "finished_utc": "2026-12-22T15:47:05.5602632Z",
+          "metrics": {
+            "name": "parser/multiple_headers",
+            "ops": 100000.0,
+            "input_bytes": 173.0,
+            "elapsed_ns": 54248500.0,
+            "ops_per_sec": 1843368.9410767118,
+            "bytes_per_sec": 318902826.80627114,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 851.0,
+            "p50_ns": 800.0,
+            "p95_ns": 1100.0,
+            "p99_ns": 1200.0
+          },
+          "process_metrics": {
+            "wall_ms": 79.944,
+            "cpu_time_ms": 62.5,
+            "cpu_percent_one_core": 78.18,
+            "cpu_percent_total": 6.51,
+            "samples": 5,
+            "max_working_set_bytes": 4419584,
+            "peak_working_set_bytes": 4853760,
+            "max_private_bytes": 6995968,
+            "peak_private_bytes": 6995968,
+            "max_commit_bytes": 6995968,
+            "peak_commit_bytes": 7110656,
+            "last_working_set_bytes": 4419584,
+            "last_private_bytes": 6995968,
+            "last_commit_bytes": 6995968,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:05.5657324Z",
+          "finished_utc": "2026-12-22T15:47:05.6488088Z",
+          "metrics": {
+            "name": "parser/multiple_headers",
+            "ops": 100000.0,
+            "input_bytes": 173.0,
+            "elapsed_ns": 56517600.0,
+            "ops_per_sec": 1769360.340849576,
+            "bytes_per_sec": 306099338.96697664,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 540.0,
+            "p50_ns": 500.0,
+            "p95_ns": 600.0,
+            "p99_ns": 800.0
+          },
+          "process_metrics": {
+            "wall_ms": 80.655,
+            "cpu_time_ms": 62.5,
+            "cpu_percent_one_core": 77.49,
+            "cpu_percent_total": 6.46,
+            "samples": 4,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:05.6553841Z",
+          "finished_utc": "2026-12-22T15:47:05.7327661Z",
+          "metrics": {
+            "name": "parser/multiple_headers",
+            "ops": 100000.0,
+            "input_bytes": 173.0,
+            "elapsed_ns": 52967500.0,
+            "ops_per_sec": 1887950.1581158258,
+            "bytes_per_sec": 326615377.3540379,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 570.0,
+            "p50_ns": 500.0,
+            "p95_ns": 600.0,
+            "p99_ns": 900.0
+          },
+          "process_metrics": {
+            "wall_ms": 75.103,
+            "cpu_time_ms": 62.5,
+            "cpu_percent_one_core": 83.22,
+            "cpu_percent_total": 6.93,
+            "samples": 5,
+            "max_working_set_bytes": 4415488,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6987776,
+            "peak_private_bytes": 6987776,
+            "max_commit_bytes": 6987776,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4415488,
+            "last_private_bytes": 6987776,
+            "last_commit_bytes": 6987776,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:05.7365316Z",
+          "finished_utc": "2026-12-22T15:47:05.8126365Z",
+          "metrics": {
+            "name": "parser/multiple_headers",
+            "ops": 100000.0,
+            "input_bytes": 173.0,
+            "elapsed_ns": 52151900.0,
+            "ops_per_sec": 1917475.6816146679,
+            "bytes_per_sec": 331723292.9193376,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 562.0,
+            "p50_ns": 500.0,
+            "p95_ns": 600.0,
+            "p99_ns": 900.0
+          },
+          "process_metrics": {
+            "wall_ms": 74.918,
+            "cpu_time_ms": 62.5,
+            "cpu_percent_one_core": 83.42,
+            "cpu_percent_total": 6.95,
+            "samples": 5,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/query_params",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "query_params",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 3417319.659,
+          "min": 3366821.989,
+          "max": 3513481.227,
+          "values": [
+            3439250.7936071204,
+            3417319.659498269,
+            3513481.2274698014,
+            3395020.8624031995,
+            3366821.989387777
+          ],
+          "spread_percent_of_median": 4.292
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 399826400.161,
+          "min": 393918172.758,
+          "max": 411077303.614,
+          "values": [
+            402392342.85203314,
+            399826400.1612975,
+            411077303.61396676,
+            397217440.90117437,
+            393918172.7583699
+          ],
+          "spread_percent_of_median": 4.292
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 29262700.0,
+          "min": 28461800.0,
+          "max": 29701600.0,
+          "values": [
+            29076100.0,
+            29262700.0,
+            28461800.0,
+            29454900.0,
+            29701600.0
+          ],
+          "spread_percent_of_median": 4.237
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 323.0,
+          "min": 306.0,
+          "max": 404.0,
+          "values": [
+            330.0,
+            307.0,
+            306.0,
+            323.0,
+            404.0
+          ],
+          "spread_percent_of_median": 30.341
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 300.0,
+          "min": 300.0,
+          "max": 300.0,
+          "values": [
+            300.0,
+            300.0,
+            300.0,
+            300.0,
+            300.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 400.0,
+          "min": 300.0,
+          "max": 400.0,
+          "values": [
+            400.0,
+            300.0,
+            300.0,
+            400.0,
+            400.0
+          ],
+          "spread_percent_of_median": 25.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 500.0,
+          "min": 400.0,
+          "max": 900.0,
+          "values": [
+            600.0,
+            400.0,
+            400.0,
+            500.0,
+            900.0
+          ],
+          "spread_percent_of_median": 100.0
+        },
+        "successful": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4849664.0,
+          "min": 4845568.0,
+          "max": 4853760.0,
+          "values": [
+            4845568.0,
+            4853760.0,
+            4849664.0,
+            4845568.0,
+            4849664.0
+          ],
+          "spread_percent_of_median": 0.169
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 6983680.0,
+          "min": 6975488.0,
+          "max": 7094272.0,
+          "values": [
+            7094272.0,
+            6979584.0,
+            6983680.0,
+            6983680.0,
+            6975488.0
+          ],
+          "spread_percent_of_median": 1.701
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 7098368.0,
+          "min": 7094272.0,
+          "max": 7098368.0,
+          "values": [
+            7094272.0,
+            7098368.0,
+            7098368.0,
+            7098368.0,
+            7094272.0
+          ],
+          "spread_percent_of_median": 0.058
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4411392.0,
+          "min": 4411392.0,
+          "max": 4759552.0,
+          "values": [
+            4759552.0,
+            4415488.0,
+            4411392.0,
+            4411392.0,
+            4411392.0
+          ],
+          "spread_percent_of_median": 7.892
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 6983680.0,
+          "min": 6975488.0,
+          "max": 7094272.0,
+          "values": [
+            7094272.0,
+            6979584.0,
+            6983680.0,
+            6983680.0,
+            6975488.0
+          ],
+          "spread_percent_of_median": 1.701
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:05.8308024Z",
+          "finished_utc": "2026-12-22T15:47:05.8814987Z",
+          "metrics": {
+            "name": "parser/query_params",
+            "ops": 100000.0,
+            "input_bytes": 117.0,
+            "elapsed_ns": 29076100.0,
+            "ops_per_sec": 3439250.7936071204,
+            "bytes_per_sec": 402392342.85203314,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 330.0,
+            "p50_ns": 300.0,
+            "p95_ns": 400.0,
+            "p99_ns": 600.0
+          },
+          "process_metrics": {
+            "wall_ms": 48.545,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 64.37,
+            "cpu_percent_total": 5.36,
+            "samples": 3,
+            "max_working_set_bytes": 4759552,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 7094272,
+            "peak_private_bytes": 7094272,
+            "max_commit_bytes": 7094272,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4759552,
+            "last_private_bytes": 7094272,
+            "last_commit_bytes": 7094272,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:05.8862795Z",
+          "finished_utc": "2026-12-22T15:47:05.9359732Z",
+          "metrics": {
+            "name": "parser/query_params",
+            "ops": 100000.0,
+            "input_bytes": 117.0,
+            "elapsed_ns": 29262700.0,
+            "ops_per_sec": 3417319.659498269,
+            "bytes_per_sec": 399826400.1612975,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 307.0,
+            "p50_ns": 300.0,
+            "p95_ns": 300.0,
+            "p99_ns": 400.0
+          },
+          "process_metrics": {
+            "wall_ms": 47.792,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 65.39,
+            "cpu_percent_total": 5.45,
+            "samples": 3,
+            "max_working_set_bytes": 4415488,
+            "peak_working_set_bytes": 4853760,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4415488,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:05.9415922Z",
+          "finished_utc": "2026-12-22T15:47:05.9943632Z",
+          "metrics": {
+            "name": "parser/query_params",
+            "ops": 100000.0,
+            "input_bytes": 117.0,
+            "elapsed_ns": 28461800.0,
+            "ops_per_sec": 3513481.2274698014,
+            "bytes_per_sec": 411077303.61396676,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 306.0,
+            "p50_ns": 300.0,
+            "p95_ns": 300.0,
+            "p99_ns": 400.0
+          },
+          "process_metrics": {
+            "wall_ms": 50.196,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 62.26,
+            "cpu_percent_total": 5.19,
+            "samples": 4,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6983680,
+            "peak_private_bytes": 6983680,
+            "max_commit_bytes": 6983680,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6983680,
+            "last_commit_bytes": 6983680,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:05.9992483Z",
+          "finished_utc": "2026-12-22T15:47:06.0513599Z",
+          "metrics": {
+            "name": "parser/query_params",
+            "ops": 100000.0,
+            "input_bytes": 117.0,
+            "elapsed_ns": 29454900.0,
+            "ops_per_sec": 3395020.8624031995,
+            "bytes_per_sec": 397217440.90117437,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 323.0,
+            "p50_ns": 300.0,
+            "p95_ns": 400.0,
+            "p99_ns": 500.0
+          },
+          "process_metrics": {
+            "wall_ms": 49.957,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 62.55,
+            "cpu_percent_total": 5.21,
+            "samples": 3,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6983680,
+            "peak_private_bytes": 6983680,
+            "max_commit_bytes": 6983680,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6983680,
+            "last_commit_bytes": 6983680,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:06.0565677Z",
+          "finished_utc": "2026-12-22T15:47:06.1076396Z",
+          "metrics": {
+            "name": "parser/query_params",
+            "ops": 100000.0,
+            "input_bytes": 117.0,
+            "elapsed_ns": 29701600.0,
+            "ops_per_sec": 3366821.989387777,
+            "bytes_per_sec": 393918172.7583699,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 404.0,
+            "p50_ns": 300.0,
+            "p95_ns": 400.0,
+            "p99_ns": 900.0
+          },
+          "process_metrics": {
+            "wall_ms": 49.971,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 62.54,
+            "cpu_percent_total": 5.21,
+            "samples": 4,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6975488,
+            "peak_private_bytes": 6975488,
+            "max_commit_bytes": 6975488,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6975488,
+            "last_commit_bytes": 6975488,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/path_params",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "path_params",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 4140478.142,
+          "min": 3690363.722,
+          "max": 4313114.888,
+          "values": [
+            4152099.7168267993,
+            4313114.888441283,
+            4130695.196001487,
+            4140478.1424158863,
+            3690363.722248465
+          ],
+          "spread_percent_of_median": 15.041
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 277412035.542,
+          "min": 247254369.391,
+          "max": 288978697.526,
+          "values": [
+            278190681.02739555,
+            288978697.525566,
+            276756578.1320996,
+            277412035.5418644,
+            247254369.39064714
+          ],
+          "spread_percent_of_median": 15.041
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 24151800.0,
+          "min": 23185100.0,
+          "max": 27097600.0,
+          "values": [
+            24084200.0,
+            23185100.0,
+            24209000.0,
+            24151800.0,
+            27097600.0
+          ],
+          "spread_percent_of_median": 16.2
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 277.0,
+          "min": 264.0,
+          "max": 418.0,
+          "values": [
+            269.0,
+            277.0,
+            264.0,
+            331.0,
+            418.0
+          ],
+          "spread_percent_of_median": 55.596
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 300.0,
+          "min": 300.0,
+          "max": 400.0,
+          "values": [
+            300.0,
+            300.0,
+            300.0,
+            300.0,
+            400.0
+          ],
+          "spread_percent_of_median": 33.333
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 400.0,
+          "min": 300.0,
+          "max": 500.0,
+          "values": [
+            300.0,
+            400.0,
+            300.0,
+            500.0,
+            500.0
+          ],
+          "spread_percent_of_median": 50.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 500.0,
+          "min": 400.0,
+          "max": 600.0,
+          "values": [
+            400.0,
+            500.0,
+            400.0,
+            600.0,
+            600.0
+          ],
+          "spread_percent_of_median": 40.0
+        },
+        "successful": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4845568.0,
+          "min": 4841472.0,
+          "max": 4849664.0,
+          "values": [
+            4845568.0,
+            4849664.0,
+            4841472.0,
+            4845568.0,
+            4849664.0
+          ],
+          "spread_percent_of_median": 0.169
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 6983680.0,
+          "min": 6971392.0,
+          "max": 6987776.0,
+          "values": [
+            6983680.0,
+            6983680.0,
+            6979584.0,
+            6971392.0,
+            6987776.0
+          ],
+          "spread_percent_of_median": 0.235
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 7098368.0,
+          "min": 7086080.0,
+          "max": 7098368.0,
+          "values": [
+            7098368.0,
+            7098368.0,
+            7090176.0,
+            7086080.0,
+            7098368.0
+          ],
+          "spread_percent_of_median": 0.173
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4411392.0,
+          "min": 4407296.0,
+          "max": 4415488.0,
+          "values": [
+            4411392.0,
+            4415488.0,
+            4407296.0,
+            4407296.0,
+            4415488.0
+          ],
+          "spread_percent_of_median": 0.186
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 6983680.0,
+          "min": 6971392.0,
+          "max": 6987776.0,
+          "values": [
+            6983680.0,
+            6983680.0,
+            6979584.0,
+            6971392.0,
+            6987776.0
+          ],
+          "spread_percent_of_median": 0.235
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:06.1215526Z",
+          "finished_utc": "2026-12-22T15:47:06.1686354Z",
+          "metrics": {
+            "name": "parser/path_params",
+            "ops": 100000.0,
+            "input_bytes": 67.0,
+            "elapsed_ns": 24084200.0,
+            "ops_per_sec": 4152099.7168267993,
+            "bytes_per_sec": 278190681.02739555,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 269.0,
+            "p50_ns": 300.0,
+            "p95_ns": 300.0,
+            "p99_ns": 400.0
+          },
+          "process_metrics": {
+            "wall_ms": 45.896,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 68.09,
+            "cpu_percent_total": 5.67,
+            "samples": 4,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6983680,
+            "peak_private_bytes": 6983680,
+            "max_commit_bytes": 6983680,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6983680,
+            "last_commit_bytes": 6983680,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:06.1715935Z",
+          "finished_utc": "2026-12-22T15:47:06.2177070Z",
+          "metrics": {
+            "name": "parser/path_params",
+            "ops": 100000.0,
+            "input_bytes": 67.0,
+            "elapsed_ns": 23185100.0,
+            "ops_per_sec": 4313114.888441283,
+            "bytes_per_sec": 288978697.525566,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 277.0,
+            "p50_ns": 300.0,
+            "p95_ns": 400.0,
+            "p99_ns": 500.0
+          },
+          "process_metrics": {
+            "wall_ms": 44.099,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 35.43,
+            "cpu_percent_total": 2.95,
+            "samples": 3,
+            "max_working_set_bytes": 4415488,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6983680,
+            "peak_private_bytes": 6983680,
+            "max_commit_bytes": 6983680,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4415488,
+            "last_private_bytes": 6983680,
+            "last_commit_bytes": 6983680,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:06.2214163Z",
+          "finished_utc": "2026-12-22T15:47:06.2671015Z",
+          "metrics": {
+            "name": "parser/path_params",
+            "ops": 100000.0,
+            "input_bytes": 67.0,
+            "elapsed_ns": 24209000.0,
+            "ops_per_sec": 4130695.196001487,
+            "bytes_per_sec": 276756578.1320996,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 264.0,
+            "p50_ns": 300.0,
+            "p95_ns": 300.0,
+            "p99_ns": 400.0
+          },
+          "process_metrics": {
+            "wall_ms": 43.618,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 71.65,
+            "cpu_percent_total": 5.97,
+            "samples": 4,
+            "max_working_set_bytes": 4407296,
+            "peak_working_set_bytes": 4841472,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7090176,
+            "last_working_set_bytes": 4407296,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:06.2841210Z",
+          "finished_utc": "2026-12-22T15:47:06.3173270Z",
+          "metrics": {
+            "name": "parser/path_params",
+            "ops": 100000.0,
+            "input_bytes": 67.0,
+            "elapsed_ns": 24151800.0,
+            "ops_per_sec": 4140478.1424158863,
+            "bytes_per_sec": 277412035.5418644,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 331.0,
+            "p50_ns": 300.0,
+            "p95_ns": 500.0,
+            "p99_ns": 600.0
+          },
+          "process_metrics": {
+            "wall_ms": 31.972,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 97.74,
+            "cpu_percent_total": 8.15,
+            "samples": 2,
+            "max_working_set_bytes": 4407296,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6971392,
+            "peak_private_bytes": 6971392,
+            "max_commit_bytes": 6971392,
+            "peak_commit_bytes": 7086080,
+            "last_working_set_bytes": 4407296,
+            "last_private_bytes": 6971392,
+            "last_commit_bytes": 6971392,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:06.3220000Z",
+          "finished_utc": "2026-12-22T15:47:06.3727653Z",
+          "metrics": {
+            "name": "parser/path_params",
+            "ops": 100000.0,
+            "input_bytes": 67.0,
+            "elapsed_ns": 27097600.0,
+            "ops_per_sec": 3690363.722248465,
+            "bytes_per_sec": 247254369.39064714,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 418.0,
+            "p50_ns": 400.0,
+            "p95_ns": 500.0,
+            "p99_ns": 600.0
+          },
+          "process_metrics": {
+            "wall_ms": 48.845,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 95.97,
+            "cpu_percent_total": 8.0,
+            "samples": 3,
+            "max_working_set_bytes": 4415488,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6987776,
+            "peak_private_bytes": 6987776,
+            "max_commit_bytes": 6987776,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4415488,
+            "last_private_bytes": 6987776,
+            "last_commit_bytes": 6987776,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/post_small_body",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "post_small_body",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 2629758.877,
+          "min": 2146001.034,
+          "max": 3136133.273,
+          "values": [
+            2629758.8774085306,
+            2146001.0343724987,
+            2432415.339784099,
+            2797241.919467405,
+            3136133.2731195744
+          ],
+          "spread_percent_of_median": 37.651
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 399723349.366,
+          "min": 326192157.225,
+          "max": 476692257.514,
+          "values": [
+            399723349.3660966,
+            326192157.2246198,
+            369727131.647183,
+            425180771.7590456,
+            476692257.5141753
+          ],
+          "spread_percent_of_median": 37.651
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 38026300.0,
+          "min": 31886400.0,
+          "max": 46598300.0,
+          "values": [
+            38026300.0,
+            46598300.0,
+            41111400.0,
+            35749500.0,
+            31886400.0
+          ],
+          "spread_percent_of_median": 38.689
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 360.0,
+          "min": 356.0,
+          "max": 559.0,
+          "values": [
+            559.0,
+            360.0,
+            374.0,
+            358.0,
+            356.0
+          ],
+          "spread_percent_of_median": 56.389
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 300.0,
+          "min": 300.0,
+          "max": 500.0,
+          "values": [
+            500.0,
+            300.0,
+            300.0,
+            300.0,
+            300.0
+          ],
+          "spread_percent_of_median": 66.667
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 400.0,
+          "min": 400.0,
+          "max": 700.0,
+          "values": [
+            700.0,
+            400.0,
+            500.0,
+            400.0,
+            400.0
+          ],
+          "spread_percent_of_median": 75.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 600.0,
+          "min": 400.0,
+          "max": 800.0,
+          "values": [
+            800.0,
+            600.0,
+            600.0,
+            600.0,
+            400.0
+          ],
+          "spread_percent_of_median": 66.667
+        },
+        "successful": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4849664.0,
+          "min": 4845568.0,
+          "max": 4849664.0,
+          "values": [
+            4849664.0,
+            4849664.0,
+            4849664.0,
+            4849664.0,
+            4845568.0
+          ],
+          "spread_percent_of_median": 0.084
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 6983680.0,
+          "min": 6975488.0,
+          "max": 6987776.0,
+          "values": [
+            6983680.0,
+            6979584.0,
+            6987776.0,
+            6983680.0,
+            6975488.0
+          ],
+          "spread_percent_of_median": 0.176
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 7094272.0,
+          "min": 7090176.0,
+          "max": 7098368.0,
+          "values": [
+            7094272.0,
+            7094272.0,
+            7098368.0,
+            7094272.0,
+            7090176.0
+          ],
+          "spread_percent_of_median": 0.115
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4415488.0,
+          "min": 4411392.0,
+          "max": 4415488.0,
+          "values": [
+            4415488.0,
+            4415488.0,
+            4415488.0,
+            4415488.0,
+            4411392.0
+          ],
+          "spread_percent_of_median": 0.093
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 6983680.0,
+          "min": 6975488.0,
+          "max": 6987776.0,
+          "values": [
+            6983680.0,
+            6979584.0,
+            6987776.0,
+            6983680.0,
+            6975488.0
+          ],
+          "spread_percent_of_median": 0.176
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:06.3892548Z",
+          "finished_utc": "2026-12-22T15:47:06.4520601Z",
+          "metrics": {
+            "name": "parser/post_small_body",
+            "ops": 100000.0,
+            "input_bytes": 152.0,
+            "elapsed_ns": 38026300.0,
+            "ops_per_sec": 2629758.8774085306,
+            "bytes_per_sec": 399723349.3660966,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 559.0,
+            "p50_ns": 500.0,
+            "p95_ns": 700.0,
+            "p99_ns": 800.0
+          },
+          "process_metrics": {
+            "wall_ms": 60.915,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 76.95,
+            "cpu_percent_total": 6.41,
+            "samples": 4,
+            "max_working_set_bytes": 4415488,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6983680,
+            "peak_private_bytes": 6983680,
+            "max_commit_bytes": 6983680,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4415488,
+            "last_private_bytes": 6983680,
+            "last_commit_bytes": 6983680,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:06.4581384Z",
+          "finished_utc": "2026-12-22T15:47:06.5341777Z",
+          "metrics": {
+            "name": "parser/post_small_body",
+            "ops": 100000.0,
+            "input_bytes": 152.0,
+            "elapsed_ns": 46598300.0,
+            "ops_per_sec": 2146001.0343724987,
+            "bytes_per_sec": 326192157.2246198,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 360.0,
+            "p50_ns": 300.0,
+            "p95_ns": 400.0,
+            "p99_ns": 600.0
+          },
+          "process_metrics": {
+            "wall_ms": 73.727,
+            "cpu_time_ms": 62.5,
+            "cpu_percent_one_core": 84.77,
+            "cpu_percent_total": 7.06,
+            "samples": 4,
+            "max_working_set_bytes": 4415488,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4415488,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:06.5380830Z",
+          "finished_utc": "2026-12-22T15:47:06.6046140Z",
+          "metrics": {
+            "name": "parser/post_small_body",
+            "ops": 100000.0,
+            "input_bytes": 152.0,
+            "elapsed_ns": 41111400.0,
+            "ops_per_sec": 2432415.339784099,
+            "bytes_per_sec": 369727131.647183,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 374.0,
+            "p50_ns": 300.0,
+            "p95_ns": 500.0,
+            "p99_ns": 600.0
+          },
+          "process_metrics": {
+            "wall_ms": 65.091,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 72.02,
+            "cpu_percent_total": 6.0,
+            "samples": 5,
+            "max_working_set_bytes": 4415488,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6987776,
+            "peak_private_bytes": 6987776,
+            "max_commit_bytes": 6987776,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4415488,
+            "last_private_bytes": 6987776,
+            "last_commit_bytes": 6987776,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:06.6087020Z",
+          "finished_utc": "2026-12-22T15:47:06.6678405Z",
+          "metrics": {
+            "name": "parser/post_small_body",
+            "ops": 100000.0,
+            "input_bytes": 152.0,
+            "elapsed_ns": 35749500.0,
+            "ops_per_sec": 2797241.919467405,
+            "bytes_per_sec": 425180771.7590456,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 358.0,
+            "p50_ns": 300.0,
+            "p95_ns": 400.0,
+            "p99_ns": 600.0
+          },
+          "process_metrics": {
+            "wall_ms": 57.685,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 81.26,
+            "cpu_percent_total": 6.77,
+            "samples": 5,
+            "max_working_set_bytes": 4415488,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6983680,
+            "peak_private_bytes": 6983680,
+            "max_commit_bytes": 6983680,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4415488,
+            "last_private_bytes": 6983680,
+            "last_commit_bytes": 6983680,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:06.6717009Z",
+          "finished_utc": "2026-12-22T15:47:06.7286889Z",
+          "metrics": {
+            "name": "parser/post_small_body",
+            "ops": 100000.0,
+            "input_bytes": 152.0,
+            "elapsed_ns": 31886400.0,
+            "ops_per_sec": 3136133.2731195744,
+            "bytes_per_sec": 476692257.5141753,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 356.0,
+            "p50_ns": 300.0,
+            "p95_ns": 400.0,
+            "p99_ns": 400.0
+          },
+          "process_metrics": {
+            "wall_ms": 55.392,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 56.42,
+            "cpu_percent_total": 4.7,
+            "samples": 3,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6975488,
+            "peak_private_bytes": 6975488,
+            "max_commit_bytes": 6975488,
+            "peak_commit_bytes": 7090176,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6975488,
+            "last_commit_bytes": 6975488,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/post_medium_body",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "post_medium_body",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 2471265.362,
+          "min": 2340089.953,
+          "max": 2692848.333,
+          "values": [
+            2471265.3620033064,
+            2629254.1331874975,
+            2692848.3333961666,
+            2453698.705428563,
+            2340089.9530577958
+          ],
+          "spread_percent_of_median": 14.274
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 2787587328.34,
+          "min": 2639621467.049,
+          "max": 3037532920.071,
+          "values": [
+            2787587328.33973,
+            2965798662.235497,
+            3037532920.0708756,
+            2767772139.723419,
+            2639621467.0491934
+          ],
+          "spread_percent_of_median": 14.274
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 40465100.0,
+          "min": 37135400.0,
+          "max": 42733400.0,
+          "values": [
+            40465100.0,
+            38033600.0,
+            37135400.0,
+            40754800.0,
+            42733400.0
+          ],
+          "spread_percent_of_median": 13.834
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 431.0,
+          "min": 386.0,
+          "max": 541.0,
+          "values": [
+            541.0,
+            398.0,
+            386.0,
+            431.0,
+            444.0
+          ],
+          "spread_percent_of_median": 35.963
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 400.0,
+          "min": 400.0,
+          "max": 500.0,
+          "values": [
+            500.0,
+            400.0,
+            400.0,
+            400.0,
+            400.0
+          ],
+          "spread_percent_of_median": 25.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 700.0,
+          "min": 400.0,
+          "max": 700.0,
+          "values": [
+            700.0,
+            500.0,
+            400.0,
+            700.0,
+            700.0
+          ],
+          "spread_percent_of_median": 42.857
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 700.0,
+          "min": 600.0,
+          "max": 900.0,
+          "values": [
+            900.0,
+            700.0,
+            600.0,
+            800.0,
+            700.0
+          ],
+          "spread_percent_of_median": 42.857
+        },
+        "successful": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4845568.0,
+          "min": 4845568.0,
+          "max": 4845568.0,
+          "values": [
+            4845568.0,
+            4845568.0,
+            4845568.0,
+            4845568.0,
+            4845568.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 6979584.0,
+          "min": 6975488.0,
+          "max": 6979584.0,
+          "values": [
+            6979584.0,
+            6975488.0,
+            6975488.0,
+            6979584.0,
+            6979584.0
+          ],
+          "spread_percent_of_median": 0.059
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 7090176.0,
+          "min": 7090176.0,
+          "max": 7094272.0,
+          "values": [
+            7090176.0,
+            7090176.0,
+            7090176.0,
+            7094272.0,
+            7094272.0
+          ],
+          "spread_percent_of_median": 0.058
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4411392.0,
+          "min": 4411392.0,
+          "max": 4411392.0,
+          "values": [
+            4411392.0,
+            4411392.0,
+            4411392.0,
+            4411392.0,
+            4411392.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 6979584.0,
+          "min": 6975488.0,
+          "max": 6979584.0,
+          "values": [
+            6979584.0,
+            6975488.0,
+            6975488.0,
+            6979584.0,
+            6979584.0
+          ],
+          "spread_percent_of_median": 0.059
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:06.7388155Z",
+          "finished_utc": "2026-12-22T15:47:06.8049648Z",
+          "metrics": {
+            "name": "parser/post_medium_body",
+            "ops": 100000.0,
+            "input_bytes": 1128.0,
+            "elapsed_ns": 40465100.0,
+            "ops_per_sec": 2471265.3620033064,
+            "bytes_per_sec": 2787587328.33973,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 541.0,
+            "p50_ns": 500.0,
+            "p95_ns": 700.0,
+            "p99_ns": 900.0
+          },
+          "process_metrics": {
+            "wall_ms": 64.01,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 73.23,
+            "cpu_percent_total": 6.1,
+            "samples": 4,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7090176,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:06.8103007Z",
+          "finished_utc": "2026-12-22T15:47:06.8707800Z",
+          "metrics": {
+            "name": "parser/post_medium_body",
+            "ops": 100000.0,
+            "input_bytes": 1128.0,
+            "elapsed_ns": 38033600.0,
+            "ops_per_sec": 2629254.1331874975,
+            "bytes_per_sec": 2965798662.235497,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 398.0,
+            "p50_ns": 400.0,
+            "p95_ns": 500.0,
+            "p99_ns": 700.0
+          },
+          "process_metrics": {
+            "wall_ms": 58.316,
+            "cpu_time_ms": 62.5,
+            "cpu_percent_one_core": 107.18,
+            "cpu_percent_total": 8.93,
+            "samples": 3,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6975488,
+            "peak_private_bytes": 6975488,
+            "max_commit_bytes": 6975488,
+            "peak_commit_bytes": 7090176,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6975488,
+            "last_commit_bytes": 6975488,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:06.8742075Z",
+          "finished_utc": "2026-12-22T15:47:06.9327567Z",
+          "metrics": {
+            "name": "parser/post_medium_body",
+            "ops": 100000.0,
+            "input_bytes": 1128.0,
+            "elapsed_ns": 37135400.0,
+            "ops_per_sec": 2692848.3333961666,
+            "bytes_per_sec": 3037532920.0708756,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 386.0,
+            "p50_ns": 400.0,
+            "p95_ns": 400.0,
+            "p99_ns": 600.0
+          },
+          "process_metrics": {
+            "wall_ms": 56.707,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 82.66,
+            "cpu_percent_total": 6.89,
+            "samples": 3,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6975488,
+            "peak_private_bytes": 6975488,
+            "max_commit_bytes": 6975488,
+            "peak_commit_bytes": 7090176,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6975488,
+            "last_commit_bytes": 6975488,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:06.9366248Z",
+          "finished_utc": "2026-12-22T15:47:07.0007444Z",
+          "metrics": {
+            "name": "parser/post_medium_body",
+            "ops": 100000.0,
+            "input_bytes": 1128.0,
+            "elapsed_ns": 40754800.0,
+            "ops_per_sec": 2453698.705428563,
+            "bytes_per_sec": 2767772139.723419,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 431.0,
+            "p50_ns": 400.0,
+            "p95_ns": 700.0,
+            "p99_ns": 800.0
+          },
+          "process_metrics": {
+            "wall_ms": 62.766,
+            "cpu_time_ms": 78.125,
+            "cpu_percent_one_core": 124.47,
+            "cpu_percent_total": 10.37,
+            "samples": 3,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:07.0052513Z",
+          "finished_utc": "2026-12-22T15:47:07.0736379Z",
+          "metrics": {
+            "name": "parser/post_medium_body",
+            "ops": 100000.0,
+            "input_bytes": 1128.0,
+            "elapsed_ns": 42733400.0,
+            "ops_per_sec": 2340089.9530577958,
+            "bytes_per_sec": 2639621467.0491934,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 444.0,
+            "p50_ns": 400.0,
+            "p95_ns": 700.0,
+            "p99_ns": 700.0
+          },
+          "process_metrics": {
+            "wall_ms": 67.252,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 69.7,
+            "cpu_percent_total": 5.81,
+            "samples": 4,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/post_near_max_body",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "post_near_max_body",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 2248813.189,
+          "min": 2169093.883,
+          "max": 2373571.703,
+          "values": [
+            2169093.882721432,
+            2210931.730850015,
+            2373571.703227583,
+            2302799.7439286686,
+            2248813.1888395897
+          ],
+          "spread_percent_of_median": 9.093
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 18656154214.613,
+          "min": 17994802851.057,
+          "max": 19691150849.976,
+          "values": [
+            17994802851.057,
+            18341889639.13172,
+            19691150849.97603,
+            19104026675.632233,
+            18656154214.61324
+          ],
+          "spread_percent_of_median": 9.093
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 44467900.0,
+          "min": 42130600.0,
+          "max": 46102200.0,
+          "values": [
+            46102200.0,
+            45229800.0,
+            42130600.0,
+            43425400.0,
+            44467900.0
+          ],
+          "spread_percent_of_median": 8.931
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 461.0,
+          "min": 436.0,
+          "max": 477.0,
+          "values": [
+            461.0,
+            472.0,
+            444.0,
+            477.0,
+            436.0
+          ],
+          "spread_percent_of_median": 8.894
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 400.0,
+          "min": 400.0,
+          "max": 400.0,
+          "values": [
+            400.0,
+            400.0,
+            400.0,
+            400.0,
+            400.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 500.0,
+          "min": 500.0,
+          "max": 700.0,
+          "values": [
+            500.0,
+            700.0,
+            500.0,
+            600.0,
+            500.0
+          ],
+          "spread_percent_of_median": 40.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 800.0,
+          "min": 500.0,
+          "max": 900.0,
+          "values": [
+            800.0,
+            800.0,
+            500.0,
+            900.0,
+            700.0
+          ],
+          "spread_percent_of_median": 50.0
+        },
+        "successful": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4857856.0,
+          "min": 4853760.0,
+          "max": 4861952.0,
+          "values": [
+            4857856.0,
+            4857856.0,
+            4861952.0,
+            4857856.0,
+            4853760.0
+          ],
+          "spread_percent_of_median": 0.169
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 6983680.0,
+          "min": 6979584.0,
+          "max": 6991872.0,
+          "values": [
+            6991872.0,
+            6983680.0,
+            6991872.0,
+            6983680.0,
+            6979584.0
+          ],
+          "spread_percent_of_median": 0.176
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 7098368.0,
+          "min": 7090176.0,
+          "max": 7106560.0,
+          "values": [
+            7102464.0,
+            7098368.0,
+            7106560.0,
+            7094272.0,
+            7090176.0
+          ],
+          "spread_percent_of_median": 0.231
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4423680.0,
+          "min": 4419584.0,
+          "max": 4427776.0,
+          "values": [
+            4423680.0,
+            4423680.0,
+            4427776.0,
+            4423680.0,
+            4419584.0
+          ],
+          "spread_percent_of_median": 0.185
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 6983680.0,
+          "min": 6979584.0,
+          "max": 6991872.0,
+          "values": [
+            6991872.0,
+            6983680.0,
+            6991872.0,
+            6983680.0,
+            6979584.0
+          ],
+          "spread_percent_of_median": 0.176
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:07.0821134Z",
+          "finished_utc": "2026-12-22T15:47:07.1498946Z",
+          "metrics": {
+            "name": "parser/post_near_max_body",
+            "ops": 100000.0,
+            "input_bytes": 8296.0,
+            "elapsed_ns": 46102200.0,
+            "ops_per_sec": 2169093.882721432,
+            "bytes_per_sec": 17994802851.057,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 461.0,
+            "p50_ns": 400.0,
+            "p95_ns": 500.0,
+            "p99_ns": 800.0
+          },
+          "process_metrics": {
+            "wall_ms": 66.379,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 70.62,
+            "cpu_percent_total": 5.88,
+            "samples": 4,
+            "max_working_set_bytes": 4423680,
+            "peak_working_set_bytes": 4857856,
+            "max_private_bytes": 6991872,
+            "peak_private_bytes": 6991872,
+            "max_commit_bytes": 6991872,
+            "peak_commit_bytes": 7102464,
+            "last_working_set_bytes": 4423680,
+            "last_private_bytes": 6991872,
+            "last_commit_bytes": 6991872,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:07.1529297Z",
+          "finished_utc": "2026-12-22T15:47:07.2219847Z",
+          "metrics": {
+            "name": "parser/post_near_max_body",
+            "ops": 100000.0,
+            "input_bytes": 8296.0,
+            "elapsed_ns": 45229800.0,
+            "ops_per_sec": 2210931.730850015,
+            "bytes_per_sec": 18341889639.13172,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 472.0,
+            "p50_ns": 400.0,
+            "p95_ns": 700.0,
+            "p99_ns": 800.0
+          },
+          "process_metrics": {
+            "wall_ms": 67.218,
+            "cpu_time_ms": 62.5,
+            "cpu_percent_one_core": 92.98,
+            "cpu_percent_total": 7.75,
+            "samples": 5,
+            "max_working_set_bytes": 4423680,
+            "peak_working_set_bytes": 4857856,
+            "max_private_bytes": 6983680,
+            "peak_private_bytes": 6983680,
+            "max_commit_bytes": 6983680,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4423680,
+            "last_private_bytes": 6983680,
+            "last_commit_bytes": 6983680,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:07.2273125Z",
+          "finished_utc": "2026-12-22T15:47:07.2927018Z",
+          "metrics": {
+            "name": "parser/post_near_max_body",
+            "ops": 100000.0,
+            "input_bytes": 8296.0,
+            "elapsed_ns": 42130600.0,
+            "ops_per_sec": 2373571.703227583,
+            "bytes_per_sec": 19691150849.97603,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 444.0,
+            "p50_ns": 400.0,
+            "p95_ns": 500.0,
+            "p99_ns": 500.0
+          },
+          "process_metrics": {
+            "wall_ms": 63.643,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 73.65,
+            "cpu_percent_total": 6.14,
+            "samples": 4,
+            "max_working_set_bytes": 4427776,
+            "peak_working_set_bytes": 4861952,
+            "max_private_bytes": 6991872,
+            "peak_private_bytes": 6991872,
+            "max_commit_bytes": 6991872,
+            "peak_commit_bytes": 7106560,
+            "last_working_set_bytes": 4427776,
+            "last_private_bytes": 6991872,
+            "last_commit_bytes": 6991872,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:07.2979533Z",
+          "finished_utc": "2026-12-22T15:47:07.3688841Z",
+          "metrics": {
+            "name": "parser/post_near_max_body",
+            "ops": 100000.0,
+            "input_bytes": 8296.0,
+            "elapsed_ns": 43425400.0,
+            "ops_per_sec": 2302799.7439286686,
+            "bytes_per_sec": 19104026675.632233,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 477.0,
+            "p50_ns": 400.0,
+            "p95_ns": 600.0,
+            "p99_ns": 900.0
+          },
+          "process_metrics": {
+            "wall_ms": 68.957,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 67.98,
+            "cpu_percent_total": 5.66,
+            "samples": 4,
+            "max_working_set_bytes": 4423680,
+            "peak_working_set_bytes": 4857856,
+            "max_private_bytes": 6983680,
+            "peak_private_bytes": 6983680,
+            "max_commit_bytes": 6983680,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4423680,
+            "last_private_bytes": 6983680,
+            "last_commit_bytes": 6983680,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:07.3742973Z",
+          "finished_utc": "2026-12-22T15:47:07.4429954Z",
+          "metrics": {
+            "name": "parser/post_near_max_body",
+            "ops": 100000.0,
+            "input_bytes": 8296.0,
+            "elapsed_ns": 44467900.0,
+            "ops_per_sec": 2248813.1888395897,
+            "bytes_per_sec": 18656154214.61324,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 436.0,
+            "p50_ns": 400.0,
+            "p95_ns": 500.0,
+            "p99_ns": 700.0
+          },
+          "process_metrics": {
+            "wall_ms": 67.307,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 69.64,
+            "cpu_percent_total": 5.8,
+            "samples": 4,
+            "max_working_set_bytes": 4419584,
+            "peak_working_set_bytes": 4853760,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7090176,
+            "last_working_set_bytes": 4419584,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/binary_body",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "binary_body",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 2796006.185,
+          "min": 2731158.421,
+          "max": 2875438.864,
+          "values": [
+            2731158.420844201,
+            2783840.363458198,
+            2875438.863856596,
+            2796006.1847656807,
+            2825369.5583382305
+          ],
+          "spread_percent_of_median": 5.16
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 3145506957.861,
+          "min": 3072553223.45,
+          "max": 3234868721.839,
+          "values": [
+            3072553223.449726,
+            3131820408.8904724,
+            3234868721.8386707,
+            3145506957.8613906,
+            3178540753.1305094
+          ],
+          "spread_percent_of_median": 5.16
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 35765300.0,
+          "min": 34777300.0,
+          "max": 36614500.0,
+          "values": [
+            36614500.0,
+            35921600.0,
+            34777300.0,
+            35765300.0,
+            35393600.0
+          ],
+          "spread_percent_of_median": 5.137
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 390.0,
+          "min": 380.0,
+          "max": 529.0,
+          "values": [
+            380.0,
+            390.0,
+            383.0,
+            491.0,
+            529.0
+          ],
+          "spread_percent_of_median": 38.205
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 400.0,
+          "min": 400.0,
+          "max": 400.0,
+          "values": [
+            400.0,
+            400.0,
+            400.0,
+            400.0,
+            400.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 400.0,
+          "min": 400.0,
+          "max": 700.0,
+          "values": [
+            400.0,
+            400.0,
+            400.0,
+            700.0,
+            700.0
+          ],
+          "spread_percent_of_median": 75.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 600.0,
+          "min": 400.0,
+          "max": 900.0,
+          "values": [
+            400.0,
+            600.0,
+            600.0,
+            800.0,
+            900.0
+          ],
+          "spread_percent_of_median": 83.333
+        },
+        "successful": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4849664.0,
+          "min": 4845568.0,
+          "max": 4853760.0,
+          "values": [
+            4845568.0,
+            4849664.0,
+            4853760.0,
+            4845568.0,
+            4849664.0
+          ],
+          "spread_percent_of_median": 0.169
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 6983680.0,
+          "min": 6975488.0,
+          "max": 7028736.0,
+          "values": [
+            7028736.0,
+            6983680.0,
+            6987776.0,
+            6975488.0,
+            6979584.0
+          ],
+          "spread_percent_of_median": 0.762
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 7094272.0,
+          "min": 7086080.0,
+          "max": 7098368.0,
+          "values": [
+            7086080.0,
+            7098368.0,
+            7098368.0,
+            7090176.0,
+            7094272.0
+          ],
+          "spread_percent_of_median": 0.173
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4415488.0,
+          "min": 4411392.0,
+          "max": 4591616.0,
+          "values": [
+            4591616.0,
+            4415488.0,
+            4419584.0,
+            4411392.0,
+            4411392.0
+          ],
+          "spread_percent_of_median": 4.082
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 6983680.0,
+          "min": 6975488.0,
+          "max": 7028736.0,
+          "values": [
+            7028736.0,
+            6983680.0,
+            6987776.0,
+            6975488.0,
+            6979584.0
+          ],
+          "spread_percent_of_median": 0.762
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:07.4594378Z",
+          "finished_utc": "2026-12-22T15:47:07.5245087Z",
+          "metrics": {
+            "name": "parser/binary_body",
+            "ops": 100000.0,
+            "input_bytes": 1125.0,
+            "elapsed_ns": 36614500.0,
+            "ops_per_sec": 2731158.420844201,
+            "bytes_per_sec": 3072553223.449726,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 380.0,
+            "p50_ns": 400.0,
+            "p95_ns": 400.0,
+            "p99_ns": 400.0
+          },
+          "process_metrics": {
+            "wall_ms": 63.425,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 73.91,
+            "cpu_percent_total": 6.16,
+            "samples": 5,
+            "max_working_set_bytes": 4591616,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 7028736,
+            "peak_private_bytes": 7028736,
+            "max_commit_bytes": 7028736,
+            "peak_commit_bytes": 7086080,
+            "last_working_set_bytes": 4591616,
+            "last_private_bytes": 7028736,
+            "last_commit_bytes": 7028736,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:07.5286765Z",
+          "finished_utc": "2026-12-22T15:47:07.5873282Z",
+          "metrics": {
+            "name": "parser/binary_body",
+            "ops": 100000.0,
+            "input_bytes": 1125.0,
+            "elapsed_ns": 35921600.0,
+            "ops_per_sec": 2783840.363458198,
+            "bytes_per_sec": 3131820408.8904724,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 390.0,
+            "p50_ns": 400.0,
+            "p95_ns": 400.0,
+            "p99_ns": 600.0
+          },
+          "process_metrics": {
+            "wall_ms": 57.316,
+            "cpu_time_ms": 62.5,
+            "cpu_percent_one_core": 109.04,
+            "cpu_percent_total": 9.09,
+            "samples": 4,
+            "max_working_set_bytes": 4415488,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6983680,
+            "peak_private_bytes": 6983680,
+            "max_commit_bytes": 6983680,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4415488,
+            "last_private_bytes": 6983680,
+            "last_commit_bytes": 6983680,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:07.5917363Z",
+          "finished_utc": "2026-12-22T15:47:07.6479427Z",
+          "metrics": {
+            "name": "parser/binary_body",
+            "ops": 100000.0,
+            "input_bytes": 1125.0,
+            "elapsed_ns": 34777300.0,
+            "ops_per_sec": 2875438.863856596,
+            "bytes_per_sec": 3234868721.8386707,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 383.0,
+            "p50_ns": 400.0,
+            "p95_ns": 400.0,
+            "p99_ns": 600.0
+          },
+          "process_metrics": {
+            "wall_ms": 54.548,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 85.93,
+            "cpu_percent_total": 7.16,
+            "samples": 4,
+            "max_working_set_bytes": 4419584,
+            "peak_working_set_bytes": 4853760,
+            "max_private_bytes": 6987776,
+            "peak_private_bytes": 6987776,
+            "max_commit_bytes": 6987776,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4419584,
+            "last_private_bytes": 6987776,
+            "last_commit_bytes": 6987776,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:07.6523942Z",
+          "finished_utc": "2026-12-22T15:47:07.7119232Z",
+          "metrics": {
+            "name": "parser/binary_body",
+            "ops": 100000.0,
+            "input_bytes": 1125.0,
+            "elapsed_ns": 35765300.0,
+            "ops_per_sec": 2796006.1847656807,
+            "bytes_per_sec": 3145506957.8613906,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 491.0,
+            "p50_ns": 400.0,
+            "p95_ns": 700.0,
+            "p99_ns": 800.0
+          },
+          "process_metrics": {
+            "wall_ms": 58.237,
+            "cpu_time_ms": 62.5,
+            "cpu_percent_one_core": 107.32,
+            "cpu_percent_total": 8.94,
+            "samples": 4,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6975488,
+            "peak_private_bytes": 6975488,
+            "max_commit_bytes": 6975488,
+            "peak_commit_bytes": 7090176,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6975488,
+            "last_commit_bytes": 6975488,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:07.7158571Z",
+          "finished_utc": "2026-12-22T15:47:07.7733923Z",
+          "metrics": {
+            "name": "parser/binary_body",
+            "ops": 100000.0,
+            "input_bytes": 1125.0,
+            "elapsed_ns": 35393600.0,
+            "ops_per_sec": 2825369.5583382305,
+            "bytes_per_sec": 3178540753.1305094,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 529.0,
+            "p50_ns": 400.0,
+            "p95_ns": 700.0,
+            "p99_ns": 900.0
+          },
+          "process_metrics": {
+            "wall_ms": 55.897,
+            "cpu_time_ms": 62.5,
+            "cpu_percent_one_core": 111.81,
+            "cpu_percent_total": 9.32,
+            "samples": 5,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/headers_and_query",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "headers_and_query",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 2195929.625,
+          "min": 2106105.6,
+          "max": 2215801.322,
+          "values": [
+            2207369.0809398093,
+            2195929.624847383,
+            2215801.322390229,
+            2120085.905880906,
+            2106105.600134791
+          ],
+          "spread_percent_of_median": 4.995
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 406246980.597,
+          "min": 389629536.025,
+          "max": 409923244.642,
+          "values": [
+            408363279.97386473,
+            406246980.5967658,
+            409923244.6421924,
+            392215892.5879677,
+            389629536.0249363
+          ],
+          "spread_percent_of_median": 4.995
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 45538800.0,
+          "min": 45130400.0,
+          "max": 47481000.0,
+          "values": [
+            45302800.0,
+            45538800.0,
+            45130400.0,
+            47167900.0,
+            47481000.0
+          ],
+          "spread_percent_of_median": 5.162
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 496.0,
+          "min": 460.0,
+          "max": 550.0,
+          "values": [
+            516.0,
+            460.0,
+            550.0,
+            487.0,
+            496.0
+          ],
+          "spread_percent_of_median": 18.145
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 500.0,
+          "min": 500.0,
+          "max": 500.0,
+          "values": [
+            500.0,
+            500.0,
+            500.0,
+            500.0,
+            500.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 500.0,
+          "min": 500.0,
+          "max": 900.0,
+          "values": [
+            800.0,
+            500.0,
+            900.0,
+            500.0,
+            500.0
+          ],
+          "spread_percent_of_median": 80.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 800.0,
+          "min": 500.0,
+          "max": 1000.0,
+          "values": [
+            900.0,
+            500.0,
+            1000.0,
+            600.0,
+            800.0
+          ],
+          "spread_percent_of_median": 62.5
+        },
+        "successful": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4849664.0,
+          "min": 4845568.0,
+          "max": 4849664.0,
+          "values": [
+            4845568.0,
+            4849664.0,
+            4849664.0,
+            4849664.0,
+            4849664.0
+          ],
+          "spread_percent_of_median": 0.084
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 6979584.0,
+          "min": 6979584.0,
+          "max": 6987776.0,
+          "values": [
+            6979584.0,
+            6983680.0,
+            6987776.0,
+            6979584.0,
+            6979584.0
+          ],
+          "spread_percent_of_median": 0.117
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 7094272.0,
+          "min": 7094272.0,
+          "max": 7098368.0,
+          "values": [
+            7094272.0,
+            7098368.0,
+            7098368.0,
+            7094272.0,
+            7094272.0
+          ],
+          "spread_percent_of_median": 0.058
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4415488.0,
+          "min": 4411392.0,
+          "max": 4415488.0,
+          "values": [
+            4411392.0,
+            4415488.0,
+            4415488.0,
+            4411392.0,
+            4415488.0
+          ],
+          "spread_percent_of_median": 0.093
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 6979584.0,
+          "min": 6979584.0,
+          "max": 6987776.0,
+          "values": [
+            6979584.0,
+            6983680.0,
+            6987776.0,
+            6979584.0,
+            6979584.0
+          ],
+          "spread_percent_of_median": 0.117
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:07.7873896Z",
+          "finished_utc": "2026-12-22T15:47:07.8571550Z",
+          "metrics": {
+            "name": "parser/headers_and_query",
+            "ops": 100000.0,
+            "input_bytes": 185.0,
+            "elapsed_ns": 45302800.0,
+            "ops_per_sec": 2207369.0809398093,
+            "bytes_per_sec": 408363279.97386473,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 516.0,
+            "p50_ns": 500.0,
+            "p95_ns": 800.0,
+            "p99_ns": 900.0
+          },
+          "process_metrics": {
+            "wall_ms": 68.716,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 68.22,
+            "cpu_percent_total": 5.68,
+            "samples": 5,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:07.8600051Z",
+          "finished_utc": "2026-12-22T15:47:07.9272857Z",
+          "metrics": {
+            "name": "parser/headers_and_query",
+            "ops": 100000.0,
+            "input_bytes": 185.0,
+            "elapsed_ns": 45538800.0,
+            "ops_per_sec": 2195929.624847383,
+            "bytes_per_sec": 406246980.5967658,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 460.0,
+            "p50_ns": 500.0,
+            "p95_ns": 500.0,
+            "p99_ns": 500.0
+          },
+          "process_metrics": {
+            "wall_ms": 65.628,
+            "cpu_time_ms": 62.5,
+            "cpu_percent_one_core": 95.23,
+            "cpu_percent_total": 7.94,
+            "samples": 4,
+            "max_working_set_bytes": 4415488,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6983680,
+            "peak_private_bytes": 6983680,
+            "max_commit_bytes": 6983680,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4415488,
+            "last_private_bytes": 6983680,
+            "last_commit_bytes": 6983680,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:07.9325958Z",
+          "finished_utc": "2026-12-22T15:47:07.9998141Z",
+          "metrics": {
+            "name": "parser/headers_and_query",
+            "ops": 100000.0,
+            "input_bytes": 185.0,
+            "elapsed_ns": 45130400.0,
+            "ops_per_sec": 2215801.322390229,
+            "bytes_per_sec": 409923244.6421924,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 550.0,
+            "p50_ns": 500.0,
+            "p95_ns": 900.0,
+            "p99_ns": 1000.0
+          },
+          "process_metrics": {
+            "wall_ms": 66.166,
+            "cpu_time_ms": 62.5,
+            "cpu_percent_one_core": 94.46,
+            "cpu_percent_total": 7.87,
+            "samples": 4,
+            "max_working_set_bytes": 4415488,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6987776,
+            "peak_private_bytes": 6987776,
+            "max_commit_bytes": 6987776,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4415488,
+            "last_private_bytes": 6987776,
+            "last_commit_bytes": 6987776,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:08.0038403Z",
+          "finished_utc": "2026-12-22T15:47:08.0750569Z",
+          "metrics": {
+            "name": "parser/headers_and_query",
+            "ops": 100000.0,
+            "input_bytes": 185.0,
+            "elapsed_ns": 47167900.0,
+            "ops_per_sec": 2120085.905880906,
+            "bytes_per_sec": 392215892.5879677,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 487.0,
+            "p50_ns": 500.0,
+            "p95_ns": 500.0,
+            "p99_ns": 600.0
+          },
+          "process_metrics": {
+            "wall_ms": 69.191,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 67.75,
+            "cpu_percent_total": 5.65,
+            "samples": 4,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:08.0792392Z",
+          "finished_utc": "2026-12-22T15:47:08.1499955Z",
+          "metrics": {
+            "name": "parser/headers_and_query",
+            "ops": 100000.0,
+            "input_bytes": 185.0,
+            "elapsed_ns": 47481000.0,
+            "ops_per_sec": 2106105.600134791,
+            "bytes_per_sec": 389629536.0249363,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 496.0,
+            "p50_ns": 500.0,
+            "p95_ns": 500.0,
+            "p99_ns": 800.0
+          },
+          "process_metrics": {
+            "wall_ms": 69.753,
+            "cpu_time_ms": 46.875,
+            "cpu_percent_one_core": 67.2,
+            "cpu_percent_total": 5.6,
+            "samples": 4,
+            "max_working_set_bytes": 4415488,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4415488,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/invalid_request",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "invalid_request",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 9048791.082,
+          "min": 8234654.721,
+          "max": 9252833.68,
+          "values": [
+            9119261.704572398,
+            8234654.720927551,
+            9016563.427015428,
+            9048791.08151151,
+            9252833.680314597
+          ],
+          "spread_percent_of_median": 11.252
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 334805270.016,
+          "min": 304682224.674,
+          "max": 342354846.172,
+          "values": [
+            337412683.0691787,
+            304682224.6743194,
+            333612846.7995708,
+            334805270.0159259,
+            342354846.17164004
+          ],
+          "spread_percent_of_median": 11.252
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 11051200.0,
+          "min": 10807500.0,
+          "max": 12143800.0,
+          "values": [
+            10965800.0,
+            12143800.0,
+            11090700.0,
+            11051200.0,
+            10807500.0
+          ],
+          "spread_percent_of_median": 12.092
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 132.0,
+          "min": 126.0,
+          "max": 205.0,
+          "values": [
+            126.0,
+            128.0,
+            205.0,
+            132.0,
+            134.0
+          ],
+          "spread_percent_of_median": 59.848
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 100.0,
+          "min": 100.0,
+          "max": 200.0,
+          "values": [
+            100.0,
+            100.0,
+            200.0,
+            100.0,
+            100.0
+          ],
+          "spread_percent_of_median": 100.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 200.0,
+          "max": 300.0,
+          "values": [
+            200.0,
+            200.0,
+            300.0,
+            200.0,
+            200.0
+          ],
+          "spread_percent_of_median": 50.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 200.0,
+          "max": 300.0,
+          "values": [
+            200.0,
+            200.0,
+            300.0,
+            200.0,
+            200.0
+          ],
+          "spread_percent_of_median": 50.0
+        },
+        "successful": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4845568.0,
+          "min": 4841472.0,
+          "max": 4845568.0,
+          "values": [
+            4845568.0,
+            4845568.0,
+            4841472.0,
+            4845568.0,
+            4845568.0
+          ],
+          "spread_percent_of_median": 0.085
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 5922816.0,
+          "min": 5910528.0,
+          "max": 6037504.0,
+          "values": [
+            5918720.0,
+            5910528.0,
+            5922816.0,
+            5926912.0,
+            6037504.0
+          ],
+          "spread_percent_of_median": 2.144
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 6037504.0,
+          "min": 6025216.0,
+          "max": 6041600.0,
+          "values": [
+            6033408.0,
+            6025216.0,
+            6037504.0,
+            6041600.0,
+            6037504.0
+          ],
+          "spread_percent_of_median": 0.271
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4411392.0,
+          "min": 4407296.0,
+          "max": 4780032.0,
+          "values": [
+            4411392.0,
+            4411392.0,
+            4407296.0,
+            4411392.0,
+            4780032.0
+          ],
+          "spread_percent_of_median": 8.449
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 5922816.0,
+          "min": 5910528.0,
+          "max": 6037504.0,
+          "values": [
+            5918720.0,
+            5910528.0,
+            5922816.0,
+            5926912.0,
+            6037504.0
+          ],
+          "spread_percent_of_median": 2.144
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:08.1586134Z",
+          "finished_utc": "2026-12-22T15:47:08.1898287Z",
+          "metrics": {
+            "name": "parser/invalid_request",
+            "ops": 100000.0,
+            "input_bytes": 37.0,
+            "elapsed_ns": 10965800.0,
+            "ops_per_sec": 9119261.704572398,
+            "bytes_per_sec": 337412683.0691787,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 126.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 29.564,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 52.85,
+            "cpu_percent_total": 4.4,
+            "samples": 2,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 5918720,
+            "peak_private_bytes": 5918720,
+            "max_commit_bytes": 5918720,
+            "peak_commit_bytes": 6033408,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 5918720,
+            "last_commit_bytes": 5918720,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:08.1942190Z",
+          "finished_utc": "2026-12-22T15:47:08.2256828Z",
+          "metrics": {
+            "name": "parser/invalid_request",
+            "ops": 100000.0,
+            "input_bytes": 37.0,
+            "elapsed_ns": 12143800.0,
+            "ops_per_sec": 8234654.720927551,
+            "bytes_per_sec": 304682224.6743194,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 128.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 29.68,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 52.64,
+            "cpu_percent_total": 4.39,
+            "samples": 2,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 5910528,
+            "peak_private_bytes": 5910528,
+            "max_commit_bytes": 5910528,
+            "peak_commit_bytes": 6025216,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 5910528,
+            "last_commit_bytes": 5910528,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:08.2303769Z",
+          "finished_utc": "2026-12-22T15:47:08.2712193Z",
+          "metrics": {
+            "name": "parser/invalid_request",
+            "ops": 100000.0,
+            "input_bytes": 37.0,
+            "elapsed_ns": 11090700.0,
+            "ops_per_sec": 9016563.427015428,
+            "bytes_per_sec": 333612846.7995708,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 205.0,
+            "p50_ns": 200.0,
+            "p95_ns": 300.0,
+            "p99_ns": 300.0
+          },
+          "process_metrics": {
+            "wall_ms": 38.7,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 80.75,
+            "cpu_percent_total": 6.73,
+            "samples": 3,
+            "max_working_set_bytes": 4407296,
+            "peak_working_set_bytes": 4841472,
+            "max_private_bytes": 5922816,
+            "peak_private_bytes": 5922816,
+            "max_commit_bytes": 5922816,
+            "peak_commit_bytes": 6037504,
+            "last_working_set_bytes": 4407296,
+            "last_private_bytes": 5922816,
+            "last_commit_bytes": 5922816,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:08.2756510Z",
+          "finished_utc": "2026-12-22T15:47:08.3073007Z",
+          "metrics": {
+            "name": "parser/invalid_request",
+            "ops": 100000.0,
+            "input_bytes": 37.0,
+            "elapsed_ns": 11051200.0,
+            "ops_per_sec": 9048791.08151151,
+            "bytes_per_sec": 334805270.0159259,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 132.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 28.922,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 54.02,
+            "cpu_percent_total": 4.5,
+            "samples": 2,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 5926912,
+            "peak_private_bytes": 5926912,
+            "max_commit_bytes": 5926912,
+            "peak_commit_bytes": 6041600,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 5926912,
+            "last_commit_bytes": 5926912,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:08.3120637Z",
+          "finished_utc": "2026-12-22T15:47:08.3408292Z",
+          "metrics": {
+            "name": "parser/invalid_request",
+            "ops": 100000.0,
+            "input_bytes": 37.0,
+            "elapsed_ns": 10807500.0,
+            "ops_per_sec": 9252833.680314597,
+            "bytes_per_sec": 342354846.17164004,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 134.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 27.875,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 56.05,
+            "cpu_percent_total": 4.67,
+            "samples": 3,
+            "max_working_set_bytes": 4780032,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6037504,
+            "peak_private_bytes": 6037504,
+            "max_commit_bytes": 6037504,
+            "peak_commit_bytes": 6037504,
+            "last_working_set_bytes": 4780032,
+            "last_private_bytes": 6037504,
+            "last_commit_bytes": 6037504,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/incomplete_request",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "incomplete_request",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 10502767.479,
+          "min": 8676262.613,
+          "max": 10681250.134,
+          "values": [
+            8676262.613116775,
+            10681250.133515626,
+            10264200.521421386,
+            10607828.577490188,
+            10502767.479230776
+          ],
+          "spread_percent_of_median": 19.09
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 283574721.939,
+          "min": 234259090.554,
+          "max": 288393753.605,
+          "values": [
+            234259090.5541529,
+            288393753.60492194,
+            277133414.0783774,
+            286411371.5922351,
+            283574721.939231
+          ],
+          "spread_percent_of_median": 19.09
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 9521300.0,
+          "min": 9362200.0,
+          "max": 11525700.0,
+          "values": [
+            11525700.0,
+            9362200.0,
+            9742600.0,
+            9427000.0,
+            9521300.0
+          ],
+          "spread_percent_of_median": 22.723
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 122.0,
+          "min": 118.0,
+          "max": 157.0,
+          "values": [
+            122.0,
+            141.0,
+            157.0,
+            118.0,
+            119.0
+          ],
+          "spread_percent_of_median": 31.967
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 100.0,
+          "min": 100.0,
+          "max": 100.0,
+          "values": [
+            100.0,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 200.0,
+          "max": 200.0,
+          "values": [
+            200.0,
+            200.0,
+            200.0,
+            200.0,
+            200.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 200.0,
+          "max": 200.0,
+          "values": [
+            200.0,
+            200.0,
+            200.0,
+            200.0,
+            200.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "successful": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4845568.0,
+          "min": 4841472.0,
+          "max": 4845568.0,
+          "values": [
+            4841472.0,
+            4845568.0,
+            4845568.0,
+            4845568.0,
+            4845568.0
+          ],
+          "spread_percent_of_median": 0.085
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 5910528.0,
+          "min": 475136.0,
+          "max": 6029312.0,
+          "values": [
+            5918720.0,
+            5910528.0,
+            479232.0,
+            475136.0,
+            6029312.0
+          ],
+          "spread_percent_of_median": 93.971
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 6029312.0,
+          "min": 6025216.0,
+          "max": 6033408.0,
+          "values": [
+            6029312.0,
+            6025216.0,
+            6029312.0,
+            6033408.0,
+            6029312.0
+          ],
+          "spread_percent_of_median": 0.136
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4403200.0,
+          "min": 3219456.0,
+          "max": 4820992.0,
+          "values": [
+            4407296.0,
+            4403200.0,
+            3223552.0,
+            3219456.0,
+            4820992.0
+          ],
+          "spread_percent_of_median": 36.372
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 5910528.0,
+          "min": 475136.0,
+          "max": 6029312.0,
+          "values": [
+            5918720.0,
+            5910528.0,
+            479232.0,
+            475136.0,
+            6029312.0
+          ],
+          "spread_percent_of_median": 93.971
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:08.3515614Z",
+          "finished_utc": "2026-12-22T15:47:08.3819639Z",
+          "metrics": {
+            "name": "parser/incomplete_request",
+            "ops": 100000.0,
+            "input_bytes": 27.0,
+            "elapsed_ns": 11525700.0,
+            "ops_per_sec": 8676262.613116775,
+            "bytes_per_sec": 234259090.5541529,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 122.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 29.341,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 53.25,
+            "cpu_percent_total": 4.44,
+            "samples": 2,
+            "max_working_set_bytes": 4407296,
+            "peak_working_set_bytes": 4841472,
+            "max_private_bytes": 5918720,
+            "peak_private_bytes": 5918720,
+            "max_commit_bytes": 5918720,
+            "peak_commit_bytes": 6029312,
+            "last_working_set_bytes": 4407296,
+            "last_private_bytes": 5918720,
+            "last_commit_bytes": 5918720,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:08.3849103Z",
+          "finished_utc": "2026-12-22T15:47:08.4154938Z",
+          "metrics": {
+            "name": "parser/incomplete_request",
+            "ops": 100000.0,
+            "input_bytes": 27.0,
+            "elapsed_ns": 9362200.0,
+            "ops_per_sec": 10681250.133515626,
+            "bytes_per_sec": 288393753.60492194,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 141.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 28.85,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 54.16,
+            "cpu_percent_total": 4.51,
+            "samples": 2,
+            "max_working_set_bytes": 4403200,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 5910528,
+            "peak_private_bytes": 5910528,
+            "max_commit_bytes": 5910528,
+            "peak_commit_bytes": 6025216,
+            "last_working_set_bytes": 4403200,
+            "last_private_bytes": 5910528,
+            "last_commit_bytes": 5910528,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:08.4199808Z",
+          "finished_utc": "2026-12-22T15:47:08.4507986Z",
+          "metrics": {
+            "name": "parser/incomplete_request",
+            "ops": 100000.0,
+            "input_bytes": 27.0,
+            "elapsed_ns": 9742600.0,
+            "ops_per_sec": 10264200.521421386,
+            "bytes_per_sec": 277133414.0783774,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 157.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 29.412,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 53.12,
+            "cpu_percent_total": 4.43,
+            "samples": 2,
+            "max_working_set_bytes": 3223552,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 479232,
+            "peak_private_bytes": 479232,
+            "max_commit_bytes": 479232,
+            "peak_commit_bytes": 6029312,
+            "last_working_set_bytes": 3223552,
+            "last_private_bytes": 479232,
+            "last_commit_bytes": 479232,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:08.4540696Z",
+          "finished_utc": "2026-12-22T15:47:08.4832009Z",
+          "metrics": {
+            "name": "parser/incomplete_request",
+            "ops": 100000.0,
+            "input_bytes": 27.0,
+            "elapsed_ns": 9427000.0,
+            "ops_per_sec": 10607828.577490188,
+            "bytes_per_sec": 286411371.5922351,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 118.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 27.531,
+            "cpu_time_ms": 0.0,
+            "cpu_percent_one_core": 0.0,
+            "cpu_percent_total": 0.0,
+            "samples": 2,
+            "max_working_set_bytes": 3219456,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 475136,
+            "peak_private_bytes": 475136,
+            "max_commit_bytes": 475136,
+            "peak_commit_bytes": 6033408,
+            "last_working_set_bytes": 3219456,
+            "last_private_bytes": 475136,
+            "last_commit_bytes": 475136,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:08.4866526Z",
+          "finished_utc": "2026-12-22T15:47:08.5162954Z",
+          "metrics": {
+            "name": "parser/incomplete_request",
+            "ops": 100000.0,
+            "input_bytes": 27.0,
+            "elapsed_ns": 9521300.0,
+            "ops_per_sec": 10502767.479230776,
+            "bytes_per_sec": 283574721.939231,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 119.0,
+            "p50_ns": 100.0,
+            "p95_ns": 200.0,
+            "p99_ns": 200.0
+          },
+          "process_metrics": {
+            "wall_ms": 27.687,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 56.44,
+            "cpu_percent_total": 4.7,
+            "samples": 2,
+            "max_working_set_bytes": 4820992,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 6029312,
+            "peak_private_bytes": 6029312,
+            "max_commit_bytes": 6029312,
+            "peak_commit_bytes": 6029312,
+            "last_working_set_bytes": 4820992,
+            "last_private_bytes": 6029312,
+            "last_commit_bytes": 6029312,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/conflicting_content_length",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "conflicting_content_length",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 4490607.894,
+          "min": 4366449.945,
+          "max": 4542048.009,
+          "values": [
+            4527652.638489575,
+            4542048.00944746,
+            4366449.945201053,
+            4392843.179891321,
+            4490607.8935905555
+          ],
+          "spread_percent_of_median": 3.91
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 345776807.806,
+          "min": 336216645.78,
+          "max": 349737696.727,
+          "values": [
+            348629253.1636973,
+            349737696.7274544,
+            336216645.7804811,
+            338248924.8516317,
+            345776807.8064728
+          ],
+          "spread_percent_of_median": 3.91
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 22268700.0,
+          "min": 22016500.0,
+          "max": 22901900.0,
+          "values": [
+            22086500.0,
+            22016500.0,
+            22901900.0,
+            22764300.0,
+            22268700.0
+          ],
+          "spread_percent_of_median": 3.976
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 241.0,
+          "min": 238.0,
+          "max": 326.0,
+          "values": [
+            326.0,
+            242.0,
+            239.0,
+            241.0,
+            238.0
+          ],
+          "spread_percent_of_median": 36.515
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 200.0,
+          "max": 300.0,
+          "values": [
+            300.0,
+            200.0,
+            200.0,
+            200.0,
+            200.0
+          ],
+          "spread_percent_of_median": 50.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 300.0,
+          "min": 300.0,
+          "max": 500.0,
+          "values": [
+            500.0,
+            300.0,
+            300.0,
+            300.0,
+            300.0
+          ],
+          "spread_percent_of_median": 66.667
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 300.0,
+          "min": 300.0,
+          "max": 500.0,
+          "values": [
+            500.0,
+            300.0,
+            400.0,
+            300.0,
+            300.0
+          ],
+          "spread_percent_of_median": 66.667
+        },
+        "successful": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4845568.0,
+          "min": 4841472.0,
+          "max": 4845568.0,
+          "values": [
+            4841472.0,
+            4841472.0,
+            4845568.0,
+            4845568.0,
+            4845568.0
+          ],
+          "spread_percent_of_median": 0.085
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 5922816.0,
+          "min": 5918720.0,
+          "max": 5926912.0,
+          "values": [
+            5922816.0,
+            5918720.0,
+            5926912.0,
+            5922816.0,
+            5918720.0
+          ],
+          "spread_percent_of_median": 0.138
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 6037504.0,
+          "min": 6033408.0,
+          "max": 6041600.0,
+          "values": [
+            6037504.0,
+            6033408.0,
+            6041600.0,
+            6037504.0,
+            6033408.0
+          ],
+          "spread_percent_of_median": 0.136
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4407296.0,
+          "min": 4407296.0,
+          "max": 4411392.0,
+          "values": [
+            4407296.0,
+            4407296.0,
+            4411392.0,
+            4411392.0,
+            4407296.0
+          ],
+          "spread_percent_of_median": 0.093
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 5922816.0,
+          "min": 5918720.0,
+          "max": 5926912.0,
+          "values": [
+            5922816.0,
+            5918720.0,
+            5926912.0,
+            5922816.0,
+            5918720.0
+          ],
+          "spread_percent_of_median": 0.138
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:08.5318017Z",
+          "finished_utc": "2026-12-22T15:47:08.5755144Z",
+          "metrics": {
+            "name": "parser/conflicting_content_length",
+            "ops": 100000.0,
+            "input_bytes": 77.0,
+            "elapsed_ns": 22086500.0,
+            "ops_per_sec": 4527652.638489575,
+            "bytes_per_sec": 348629253.1636973,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 326.0,
+            "p50_ns": 300.0,
+            "p95_ns": 500.0,
+            "p99_ns": 500.0
+          },
+          "process_metrics": {
+            "wall_ms": 42.396,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 36.85,
+            "cpu_percent_total": 3.07,
+            "samples": 3,
+            "max_working_set_bytes": 4407296,
+            "peak_working_set_bytes": 4841472,
+            "max_private_bytes": 5922816,
+            "peak_private_bytes": 5922816,
+            "max_commit_bytes": 5922816,
+            "peak_commit_bytes": 6037504,
+            "last_working_set_bytes": 4407296,
+            "last_private_bytes": 5922816,
+            "last_commit_bytes": 5922816,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:08.5797721Z",
+          "finished_utc": "2026-12-22T15:47:08.6240315Z",
+          "metrics": {
+            "name": "parser/conflicting_content_length",
+            "ops": 100000.0,
+            "input_bytes": 77.0,
+            "elapsed_ns": 22016500.0,
+            "ops_per_sec": 4542048.00944746,
+            "bytes_per_sec": 349737696.7274544,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 242.0,
+            "p50_ns": 200.0,
+            "p95_ns": 300.0,
+            "p99_ns": 300.0
+          },
+          "process_metrics": {
+            "wall_ms": 42.459,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 36.8,
+            "cpu_percent_total": 3.07,
+            "samples": 3,
+            "max_working_set_bytes": 4407296,
+            "peak_working_set_bytes": 4841472,
+            "max_private_bytes": 5918720,
+            "peak_private_bytes": 5918720,
+            "max_commit_bytes": 5918720,
+            "peak_commit_bytes": 6033408,
+            "last_working_set_bytes": 4407296,
+            "last_private_bytes": 5918720,
+            "last_commit_bytes": 5918720,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:08.6286573Z",
+          "finished_utc": "2026-12-22T15:47:08.6753304Z",
+          "metrics": {
+            "name": "parser/conflicting_content_length",
+            "ops": 100000.0,
+            "input_bytes": 77.0,
+            "elapsed_ns": 22901900.0,
+            "ops_per_sec": 4366449.945201053,
+            "bytes_per_sec": 336216645.7804811,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 239.0,
+            "p50_ns": 200.0,
+            "p95_ns": 300.0,
+            "p99_ns": 400.0
+          },
+          "process_metrics": {
+            "wall_ms": 44.807,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 69.74,
+            "cpu_percent_total": 5.81,
+            "samples": 3,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 5926912,
+            "peak_private_bytes": 5926912,
+            "max_commit_bytes": 5926912,
+            "peak_commit_bytes": 6041600,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 5926912,
+            "last_commit_bytes": 5926912,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:08.6800257Z",
+          "finished_utc": "2026-12-22T15:47:08.7242385Z",
+          "metrics": {
+            "name": "parser/conflicting_content_length",
+            "ops": 100000.0,
+            "input_bytes": 77.0,
+            "elapsed_ns": 22764300.0,
+            "ops_per_sec": 4392843.179891321,
+            "bytes_per_sec": 338248924.8516317,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 241.0,
+            "p50_ns": 200.0,
+            "p95_ns": 300.0,
+            "p99_ns": 300.0
+          },
+          "process_metrics": {
+            "wall_ms": 42.396,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 73.71,
+            "cpu_percent_total": 6.14,
+            "samples": 3,
+            "max_working_set_bytes": 4411392,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 5922816,
+            "peak_private_bytes": 5922816,
+            "max_commit_bytes": 5922816,
+            "peak_commit_bytes": 6037504,
+            "last_working_set_bytes": 4411392,
+            "last_private_bytes": 5922816,
+            "last_commit_bytes": 5922816,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:08.7290522Z",
+          "finished_utc": "2026-12-22T15:47:08.7730060Z",
+          "metrics": {
+            "name": "parser/conflicting_content_length",
+            "ops": 100000.0,
+            "input_bytes": 77.0,
+            "elapsed_ns": 22268700.0,
+            "ops_per_sec": 4490607.8935905555,
+            "bytes_per_sec": 345776807.8064728,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 238.0,
+            "p50_ns": 200.0,
+            "p95_ns": 300.0,
+            "p99_ns": 300.0
+          },
+          "process_metrics": {
+            "wall_ms": 42.607,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 73.34,
+            "cpu_percent_total": 6.11,
+            "samples": 3,
+            "max_working_set_bytes": 4407296,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 5918720,
+            "peak_private_bytes": 5918720,
+            "max_commit_bytes": 5918720,
+            "peak_commit_bytes": 6033408,
+            "last_working_set_bytes": 4407296,
+            "last_private_bytes": 5918720,
+            "last_commit_bytes": 5918720,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/unsupported_transfer_encoding",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "unsupported_transfer_encoding",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 5141784.713,
+          "min": 4541676.696,
+          "max": 5196451.863,
+          "values": [
+            4541676.696202704,
+            5166490.144920048,
+            5141784.713474046,
+            5196451.862668171,
+            5035627.061459828
+          ],
+          "spread_percent_of_median": 12.734
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 354783145.23,
+          "min": 313375692.038,
+          "max": 358555178.524,
+          "values": [
+            313375692.0379866,
+            356487819.99948335,
+            354783145.2297092,
+            358555178.52410376,
+            347458267.24072814
+          ],
+          "spread_percent_of_median": 12.734
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 19448500.0,
+          "min": 19243900.0,
+          "max": 22018300.0,
+          "values": [
+            22018300.0,
+            19355500.0,
+            19448500.0,
+            19243900.0,
+            19858500.0
+          ],
+          "spread_percent_of_median": 14.265
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 215.0,
+          "min": 205.0,
+          "max": 222.0,
+          "values": [
+            205.0,
+            215.0,
+            218.0,
+            208.0,
+            222.0
+          ],
+          "spread_percent_of_median": 7.907
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 200.0,
+          "max": 200.0,
+          "values": [
+            200.0,
+            200.0,
+            200.0,
+            200.0,
+            200.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 200.0,
+          "min": 200.0,
+          "max": 300.0,
+          "values": [
+            200.0,
+            200.0,
+            300.0,
+            200.0,
+            300.0
+          ],
+          "spread_percent_of_median": 50.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 300.0,
+          "min": 300.0,
+          "max": 400.0,
+          "values": [
+            300.0,
+            300.0,
+            400.0,
+            300.0,
+            400.0
+          ],
+          "spread_percent_of_median": 33.333
+        },
+        "successful": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4841472.0,
+          "min": 4841472.0,
+          "max": 4849664.0,
+          "values": [
+            4849664.0,
+            4841472.0,
+            4845568.0,
+            4841472.0,
+            4841472.0
+          ],
+          "spread_percent_of_median": 0.169
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 5922816.0,
+          "min": 471040.0,
+          "max": 5935104.0,
+          "values": [
+            5935104.0,
+            5922816.0,
+            471040.0,
+            5922816.0,
+            5922816.0
+          ],
+          "spread_percent_of_median": 92.254
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 6033408.0,
+          "min": 6029312.0,
+          "max": 6045696.0,
+          "values": [
+            6045696.0,
+            6037504.0,
+            6029312.0,
+            6029312.0,
+            6033408.0
+          ],
+          "spread_percent_of_median": 0.272
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4407296.0,
+          "min": 3219456.0,
+          "max": 4415488.0,
+          "values": [
+            4415488.0,
+            4407296.0,
+            3219456.0,
+            4407296.0,
+            4407296.0
+          ],
+          "spread_percent_of_median": 27.138
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 5922816.0,
+          "min": 471040.0,
+          "max": 5935104.0,
+          "values": [
+            5935104.0,
+            5922816.0,
+            471040.0,
+            5922816.0,
+            5922816.0
+          ],
+          "spread_percent_of_median": 92.254
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:08.7901383Z",
+          "finished_utc": "2026-12-22T15:47:08.8314377Z",
+          "metrics": {
+            "name": "parser/unsupported_transfer_encoding",
+            "ops": 100000.0,
+            "input_bytes": 69.0,
+            "elapsed_ns": 22018300.0,
+            "ops_per_sec": 4541676.696202704,
+            "bytes_per_sec": 313375692.0379866,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 205.0,
+            "p50_ns": 200.0,
+            "p95_ns": 200.0,
+            "p99_ns": 300.0
+          },
+          "process_metrics": {
+            "wall_ms": 40.084,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 38.98,
+            "cpu_percent_total": 3.25,
+            "samples": 3,
+            "max_working_set_bytes": 4415488,
+            "peak_working_set_bytes": 4849664,
+            "max_private_bytes": 5935104,
+            "peak_private_bytes": 5935104,
+            "max_commit_bytes": 5935104,
+            "peak_commit_bytes": 6045696,
+            "last_working_set_bytes": 4415488,
+            "last_private_bytes": 5935104,
+            "last_commit_bytes": 5935104,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:08.8364912Z",
+          "finished_utc": "2026-12-22T15:47:08.8779180Z",
+          "metrics": {
+            "name": "parser/unsupported_transfer_encoding",
+            "ops": 100000.0,
+            "input_bytes": 69.0,
+            "elapsed_ns": 19355500.0,
+            "ops_per_sec": 5166490.144920048,
+            "bytes_per_sec": 356487819.99948335,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 215.0,
+            "p50_ns": 200.0,
+            "p95_ns": 200.0,
+            "p99_ns": 300.0
+          },
+          "process_metrics": {
+            "wall_ms": 39.809,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 78.5,
+            "cpu_percent_total": 6.54,
+            "samples": 3,
+            "max_working_set_bytes": 4407296,
+            "peak_working_set_bytes": 4841472,
+            "max_private_bytes": 5922816,
+            "peak_private_bytes": 5922816,
+            "max_commit_bytes": 5922816,
+            "peak_commit_bytes": 6037504,
+            "last_working_set_bytes": 4407296,
+            "last_private_bytes": 5922816,
+            "last_commit_bytes": 5922816,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:08.8827266Z",
+          "finished_utc": "2026-12-22T15:47:08.9230307Z",
+          "metrics": {
+            "name": "parser/unsupported_transfer_encoding",
+            "ops": 100000.0,
+            "input_bytes": 69.0,
+            "elapsed_ns": 19448500.0,
+            "ops_per_sec": 5141784.713474046,
+            "bytes_per_sec": 354783145.2297092,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 218.0,
+            "p50_ns": 200.0,
+            "p95_ns": 300.0,
+            "p99_ns": 400.0
+          },
+          "process_metrics": {
+            "wall_ms": 38.579,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 81.0,
+            "cpu_percent_total": 6.75,
+            "samples": 2,
+            "max_working_set_bytes": 3219456,
+            "peak_working_set_bytes": 4845568,
+            "max_private_bytes": 471040,
+            "peak_private_bytes": 471040,
+            "max_commit_bytes": 471040,
+            "peak_commit_bytes": 6029312,
+            "last_working_set_bytes": 3219456,
+            "last_private_bytes": 471040,
+            "last_commit_bytes": 471040,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:08.9274073Z",
+          "finished_utc": "2026-12-22T15:47:08.9679787Z",
+          "metrics": {
+            "name": "parser/unsupported_transfer_encoding",
+            "ops": 100000.0,
+            "input_bytes": 69.0,
+            "elapsed_ns": 19243900.0,
+            "ops_per_sec": 5196451.862668171,
+            "bytes_per_sec": 358555178.52410376,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 208.0,
+            "p50_ns": 200.0,
+            "p95_ns": 200.0,
+            "p99_ns": 300.0
+          },
+          "process_metrics": {
+            "wall_ms": 39.61,
+            "cpu_time_ms": 31.25,
+            "cpu_percent_one_core": 78.89,
+            "cpu_percent_total": 6.57,
+            "samples": 3,
+            "max_working_set_bytes": 4407296,
+            "peak_working_set_bytes": 4841472,
+            "max_private_bytes": 5922816,
+            "peak_private_bytes": 5922816,
+            "max_commit_bytes": 5922816,
+            "peak_commit_bytes": 6029312,
+            "last_working_set_bytes": 4407296,
+            "last_private_bytes": 5922816,
+            "last_commit_bytes": 5922816,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:08.9717390Z",
+          "finished_utc": "2026-12-22T15:47:09.0112755Z",
+          "metrics": {
+            "name": "parser/unsupported_transfer_encoding",
+            "ops": 100000.0,
+            "input_bytes": 69.0,
+            "elapsed_ns": 19858500.0,
+            "ops_per_sec": 5035627.061459828,
+            "bytes_per_sec": 347458267.24072814,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 222.0,
+            "p50_ns": 200.0,
+            "p95_ns": 300.0,
+            "p99_ns": 400.0
+          },
+          "process_metrics": {
+            "wall_ms": 38.049,
+            "cpu_time_ms": 15.625,
+            "cpu_percent_one_core": 41.07,
+            "cpu_percent_total": 3.42,
+            "samples": 3,
+            "max_working_set_bytes": 4407296,
+            "peak_working_set_bytes": 4841472,
+            "max_private_bytes": 5922816,
+            "peak_private_bytes": 5922816,
+            "max_commit_bytes": 5922816,
+            "peak_commit_bytes": 6033408,
+            "last_working_set_bytes": 4407296,
+            "last_private_bytes": 5922816,
+            "last_commit_bytes": 5922816,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/max_target_body",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "max_target_body",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 435147.944,
+          "min": 375780.072,
+          "max": 441127.947,
+          "values": [
+            437442.83168993355,
+            435147.9437736639,
+            441127.94651411875,
+            393915.2696133367,
+            375780.0724579136
+          ],
+          "spread_percent_of_median": 15.017
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 4480283229.094,
+          "min": 3869031626.027,
+          "max": 4541853337.309,
+          "values": [
+            4503911395.0795555,
+            4480283229.093643,
+            4541853337.309366,
+            4055751615.938915,
+            3869031626.026678
+          ],
+          "spread_percent_of_median": 15.017
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 229806900.0,
+          "min": 226691600.0,
+          "max": 266113100.0,
+          "values": [
+            228601300.0,
+            229806900.0,
+            226691600.0,
+            253861700.0,
+            266113100.0
+          ],
+          "spread_percent_of_median": 17.154
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 2270.0,
+          "min": 2215.0,
+          "max": 2709.0,
+          "values": [
+            2270.0,
+            2223.0,
+            2215.0,
+            2301.0,
+            2709.0
+          ],
+          "spread_percent_of_median": 21.762
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 2200.0,
+          "min": 2200.0,
+          "max": 2300.0,
+          "values": [
+            2200.0,
+            2200.0,
+            2200.0,
+            2300.0,
+            2300.0
+          ],
+          "spread_percent_of_median": 4.545
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 2300.0,
+          "min": 2300.0,
+          "max": 3700.0,
+          "values": [
+            2300.0,
+            2300.0,
+            2300.0,
+            2300.0,
+            3700.0
+          ],
+          "spread_percent_of_median": 60.87
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 3300.0,
+          "min": 3300.0,
+          "max": 6800.0,
+          "values": [
+            3400.0,
+            3300.0,
+            3300.0,
+            3300.0,
+            6800.0
+          ],
+          "spread_percent_of_median": 106.061
+        },
+        "successful": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4853760.0,
+          "min": 4853760.0,
+          "max": 4857856.0,
+          "values": [
+            4857856.0,
+            4853760.0,
+            4853760.0,
+            4857856.0,
+            4853760.0
+          ],
+          "spread_percent_of_median": 0.084
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 6979584.0,
+          "min": 6975488.0,
+          "max": 6979584.0,
+          "values": [
+            6979584.0,
+            6979584.0,
+            6979584.0,
+            6979584.0,
+            6975488.0
+          ],
+          "spread_percent_of_median": 0.059
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 7090176.0,
+          "min": 7086080.0,
+          "max": 7094272.0,
+          "values": [
+            7094272.0,
+            7090176.0,
+            7094272.0,
+            7090176.0,
+            7086080.0
+          ],
+          "spread_percent_of_median": 0.116
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4419584.0,
+          "min": 4419584.0,
+          "max": 4423680.0,
+          "values": [
+            4419584.0,
+            4419584.0,
+            4419584.0,
+            4423680.0,
+            4419584.0
+          ],
+          "spread_percent_of_median": 0.093
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 6979584.0,
+          "min": 6975488.0,
+          "max": 6979584.0,
+          "values": [
+            6979584.0,
+            6979584.0,
+            6979584.0,
+            6979584.0,
+            6975488.0
+          ],
+          "spread_percent_of_median": 0.059
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:09.0244970Z",
+          "finished_utc": "2026-12-22T15:47:09.2989415Z",
+          "metrics": {
+            "name": "parser/max_target_body",
+            "ops": 100000.0,
+            "input_bytes": 10296.0,
+            "elapsed_ns": 228601300.0,
+            "ops_per_sec": 437442.83168993355,
+            "bytes_per_sec": 4503911395.0795555,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 2270.0,
+            "p50_ns": 2200.0,
+            "p95_ns": 2300.0,
+            "p99_ns": 3400.0
+          },
+          "process_metrics": {
+            "wall_ms": 272.885,
+            "cpu_time_ms": 265.625,
+            "cpu_percent_one_core": 97.34,
+            "cpu_percent_total": 8.11,
+            "samples": 17,
+            "max_working_set_bytes": 4419584,
+            "peak_working_set_bytes": 4857856,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4419584,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:09.3028349Z",
+          "finished_utc": "2026-12-22T15:47:09.5766610Z",
+          "metrics": {
+            "name": "parser/max_target_body",
+            "ops": 100000.0,
+            "input_bytes": 10296.0,
+            "elapsed_ns": 229806900.0,
+            "ops_per_sec": 435147.9437736639,
+            "bytes_per_sec": 4480283229.093643,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 2223.0,
+            "p50_ns": 2200.0,
+            "p95_ns": 2300.0,
+            "p99_ns": 3300.0
+          },
+          "process_metrics": {
+            "wall_ms": 272.579,
+            "cpu_time_ms": 250.0,
+            "cpu_percent_one_core": 91.72,
+            "cpu_percent_total": 7.64,
+            "samples": 16,
+            "max_working_set_bytes": 4419584,
+            "peak_working_set_bytes": 4853760,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7090176,
+            "last_working_set_bytes": 4419584,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:09.5800499Z",
+          "finished_utc": "2026-12-22T15:47:09.8516101Z",
+          "metrics": {
+            "name": "parser/max_target_body",
+            "ops": 100000.0,
+            "input_bytes": 10296.0,
+            "elapsed_ns": 226691600.0,
+            "ops_per_sec": 441127.94651411875,
+            "bytes_per_sec": 4541853337.309366,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 2215.0,
+            "p50_ns": 2200.0,
+            "p95_ns": 2300.0,
+            "p99_ns": 3300.0
+          },
+          "process_metrics": {
+            "wall_ms": 269.874,
+            "cpu_time_ms": 250.0,
+            "cpu_percent_one_core": 92.64,
+            "cpu_percent_total": 7.72,
+            "samples": 17,
+            "max_working_set_bytes": 4419584,
+            "peak_working_set_bytes": 4853760,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4419584,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:09.8557653Z",
+          "finished_utc": "2026-12-22T15:47:10.1590604Z",
+          "metrics": {
+            "name": "parser/max_target_body",
+            "ops": 100000.0,
+            "input_bytes": 10296.0,
+            "elapsed_ns": 253861700.0,
+            "ops_per_sec": 393915.2696133367,
+            "bytes_per_sec": 4055751615.938915,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 2301.0,
+            "p50_ns": 2300.0,
+            "p95_ns": 2300.0,
+            "p99_ns": 3300.0
+          },
+          "process_metrics": {
+            "wall_ms": 299.811,
+            "cpu_time_ms": 312.5,
+            "cpu_percent_one_core": 104.23,
+            "cpu_percent_total": 8.69,
+            "samples": 19,
+            "max_working_set_bytes": 4423680,
+            "peak_working_set_bytes": 4857856,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7090176,
+            "last_working_set_bytes": 4423680,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:10.1631063Z",
+          "finished_utc": "2026-12-22T15:47:10.4820775Z",
+          "metrics": {
+            "name": "parser/max_target_body",
+            "ops": 100000.0,
+            "input_bytes": 10296.0,
+            "elapsed_ns": 266113100.0,
+            "ops_per_sec": 375780.0724579136,
+            "bytes_per_sec": 3869031626.026678,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 2709.0,
+            "p50_ns": 2300.0,
+            "p95_ns": 3700.0,
+            "p99_ns": 6800.0
+          },
+          "process_metrics": {
+            "wall_ms": 317.829,
+            "cpu_time_ms": 296.875,
+            "cpu_percent_one_core": 93.41,
+            "cpu_percent_total": 7.78,
+            "samples": 20,
+            "max_working_set_bytes": 4419584,
+            "peak_working_set_bytes": 4853760,
+            "max_private_bytes": 6975488,
+            "peak_private_bytes": 6975488,
+            "max_commit_bytes": 6975488,
+            "peak_commit_bytes": 7086080,
+            "last_working_set_bytes": 4419584,
+            "last_private_bytes": 6975488,
+            "last_commit_bytes": 6975488,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/max_headers",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "max_headers",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 28079.475,
+          "min": 25519.427,
+          "max": 31825.463,
+          "values": [
+            30470.469224810848,
+            31825.463050144102,
+            27075.02739180521,
+            25519.426880628005,
+            28079.475360836
+          ],
+          "spread_percent_of_median": 22.458
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 450815976.918,
+          "min": 409714398.568,
+          "max": 510957809.27,
+          "values": [
+            489203383.4043382,
+            510957809.2700636,
+            434689564.7754327,
+            409714398.56848264,
+            450815976.918222
+          ],
+          "spread_percent_of_median": 22.458
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 3561320100.0,
+          "min": 3142138100.0,
+          "max": 3918583300.0,
+          "values": [
+            3281866100.0,
+            3142138100.0,
+            3693440400.0,
+            3918583300.0,
+            3561320100.0
+          ],
+          "spread_percent_of_median": 21.802
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 31099.0,
+          "min": 29073.0,
+          "max": 76463.0,
+          "values": [
+            34443.0,
+            29073.0,
+            31099.0,
+            76463.0,
+            30541.0
+          ],
+          "spread_percent_of_median": 152.384
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 29600.0,
+          "min": 28200.0,
+          "max": 40700.0,
+          "values": [
+            31900.0,
+            28200.0,
+            28400.0,
+            40700.0,
+            29600.0
+          ],
+          "spread_percent_of_median": 42.23
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 41300.0,
+          "min": 31500.0,
+          "max": 253700.0,
+          "values": [
+            44600.0,
+            31500.0,
+            41300.0,
+            253700.0,
+            34400.0
+          ],
+          "spread_percent_of_median": 538.015
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 67200.0,
+          "min": 37100.0,
+          "max": 542700.0,
+          "values": [
+            67200.0,
+            37100.0,
+            70200.0,
+            542700.0,
+            54500.0
+          ],
+          "spread_percent_of_median": 752.381
+        },
+        "successful": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4874240.0,
+          "min": 4870144.0,
+          "max": 4878336.0,
+          "values": [
+            4874240.0,
+            4874240.0,
+            4878336.0,
+            4874240.0,
+            4870144.0
+          ],
+          "spread_percent_of_median": 0.168
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 6983680.0,
+          "min": 6979584.0,
+          "max": 6995968.0,
+          "values": [
+            6979584.0,
+            6987776.0,
+            6995968.0,
+            6983680.0,
+            6979584.0
+          ],
+          "spread_percent_of_median": 0.235
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 7098368.0,
+          "min": 7090176.0,
+          "max": 7106560.0,
+          "values": [
+            7094272.0,
+            7102464.0,
+            7106560.0,
+            7098368.0,
+            7090176.0
+          ],
+          "spread_percent_of_median": 0.231
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4440064.0,
+          "min": 4435968.0,
+          "max": 4444160.0,
+          "values": [
+            4440064.0,
+            4440064.0,
+            4444160.0,
+            4440064.0,
+            4435968.0
+          ],
+          "spread_percent_of_median": 0.185
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 6983680.0,
+          "min": 6979584.0,
+          "max": 6995968.0,
+          "values": [
+            6979584.0,
+            6987776.0,
+            6995968.0,
+            6983680.0,
+            6979584.0
+          ],
+          "spread_percent_of_median": 0.235
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:10.4937861Z",
+          "finished_utc": "2026-12-22T15:47:14.2042819Z",
+          "metrics": {
+            "name": "parser/max_headers",
+            "ops": 100000.0,
+            "input_bytes": 16055.0,
+            "elapsed_ns": 3281866100.0,
+            "ops_per_sec": 30470.469224810848,
+            "bytes_per_sec": 489203383.4043382,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 34443.0,
+            "p50_ns": 31900.0,
+            "p95_ns": 44600.0,
+            "p99_ns": 67200.0
+          },
+          "process_metrics": {
+            "wall_ms": 3709.574,
+            "cpu_time_ms": 3671.875,
+            "cpu_percent_one_core": 98.98,
+            "cpu_percent_total": 8.25,
+            "samples": 226,
+            "max_working_set_bytes": 4440064,
+            "peak_working_set_bytes": 4874240,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7094272,
+            "last_working_set_bytes": 4440064,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:14.2084287Z",
+          "finished_utc": "2026-12-22T15:47:17.7306325Z",
+          "metrics": {
+            "name": "parser/max_headers",
+            "ops": 100000.0,
+            "input_bytes": 16055.0,
+            "elapsed_ns": 3142138100.0,
+            "ops_per_sec": 31825.463050144102,
+            "bytes_per_sec": 510957809.2700636,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 29073.0,
+            "p50_ns": 28200.0,
+            "p95_ns": 31500.0,
+            "p99_ns": 37100.0
+          },
+          "process_metrics": {
+            "wall_ms": 3521.486,
+            "cpu_time_ms": 3468.75,
+            "cpu_percent_one_core": 98.5,
+            "cpu_percent_total": 8.21,
+            "samples": 212,
+            "max_working_set_bytes": 4440064,
+            "peak_working_set_bytes": 4874240,
+            "max_private_bytes": 6987776,
+            "peak_private_bytes": 6987776,
+            "max_commit_bytes": 6987776,
+            "peak_commit_bytes": 7102464,
+            "last_working_set_bytes": 4440064,
+            "last_private_bytes": 6987776,
+            "last_commit_bytes": 6987776,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:17.7336469Z",
+          "finished_utc": "2026-12-22T15:47:21.8169076Z",
+          "metrics": {
+            "name": "parser/max_headers",
+            "ops": 100000.0,
+            "input_bytes": 16055.0,
+            "elapsed_ns": 3693440400.0,
+            "ops_per_sec": 27075.02739180521,
+            "bytes_per_sec": 434689564.7754327,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 31099.0,
+            "p50_ns": 28400.0,
+            "p95_ns": 41300.0,
+            "p99_ns": 70200.0
+          },
+          "process_metrics": {
+            "wall_ms": 4082.494,
+            "cpu_time_ms": 3906.25,
+            "cpu_percent_one_core": 95.68,
+            "cpu_percent_total": 7.97,
+            "samples": 252,
+            "max_working_set_bytes": 4444160,
+            "peak_working_set_bytes": 4878336,
+            "max_private_bytes": 6995968,
+            "peak_private_bytes": 6995968,
+            "max_commit_bytes": 6995968,
+            "peak_commit_bytes": 7106560,
+            "last_working_set_bytes": 4444160,
+            "last_private_bytes": 6995968,
+            "last_commit_bytes": 6995968,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:21.8201879Z",
+          "finished_utc": "2026-12-22T15:47:26.7178082Z",
+          "metrics": {
+            "name": "parser/max_headers",
+            "ops": 100000.0,
+            "input_bytes": 16055.0,
+            "elapsed_ns": 3918583300.0,
+            "ops_per_sec": 25519.426880628005,
+            "bytes_per_sec": 409714398.56848264,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 76463.0,
+            "p50_ns": 40700.0,
+            "p95_ns": 253700.0,
+            "p99_ns": 542700.0
+          },
+          "process_metrics": {
+            "wall_ms": 4895.528,
+            "cpu_time_ms": 4375.0,
+            "cpu_percent_one_core": 89.37,
+            "cpu_percent_total": 7.45,
+            "samples": 313,
+            "max_working_set_bytes": 4440064,
+            "peak_working_set_bytes": 4874240,
+            "max_private_bytes": 6983680,
+            "peak_private_bytes": 6983680,
+            "max_commit_bytes": 6983680,
+            "peak_commit_bytes": 7098368,
+            "last_working_set_bytes": 4440064,
+            "last_private_bytes": 6983680,
+            "last_commit_bytes": 6983680,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:26.7215629Z",
+          "finished_utc": "2026-12-22T15:47:30.6735109Z",
+          "metrics": {
+            "name": "parser/max_headers",
+            "ops": 100000.0,
+            "input_bytes": 16055.0,
+            "elapsed_ns": 3561320100.0,
+            "ops_per_sec": 28079.475360836,
+            "bytes_per_sec": 450815976.918222,
+            "successful": 100000.0,
+            "rejected": 0.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 30541.0,
+            "p50_ns": 29600.0,
+            "p95_ns": 34400.0,
+            "p99_ns": 54500.0
+          },
+          "process_metrics": {
+            "wall_ms": 3951.142,
+            "cpu_time_ms": 3796.875,
+            "cpu_percent_one_core": 96.1,
+            "cpu_percent_total": 8.01,
+            "samples": 253,
+            "max_working_set_bytes": 4435968,
+            "peak_working_set_bytes": 4870144,
+            "max_private_bytes": 6979584,
+            "peak_private_bytes": 6979584,
+            "max_commit_bytes": 6979584,
+            "peak_commit_bytes": 7090176,
+            "last_working_set_bytes": 4435968,
+            "last_private_bytes": 6979584,
+            "last_commit_bytes": 6979584,
+            "sample_series": []
+          }
+        }
+      ]
+    },
+    {
+      "case": "parser/oversized_target",
+      "command": [
+        "E:\\Project\\02_Software_Engineering\\framework\\goose\\feather\\benchmarks\\parser\\parser_bench.exe",
+        "oversized_target",
+        "100000",
+        "2000"
+      ],
+      "metrics": {
+        "ops_per_sec": {
+          "count": 5,
+          "median": 828790.182,
+          "min": 819554.572,
+          "max": 839267.655,
+          "values": [
+            839267.6550442084,
+            828140.889953326,
+            833150.040324462,
+            819554.5720900691,
+            828790.18181999
+          ],
+          "spread_percent_of_median": 2.379
+        },
+        "bytes_per_sec": {
+          "count": 5,
+          "median": 1726369948.731,
+          "min": 1707132173.664,
+          "max": 1748194525.457,
+          "values": [
+            1748194525.457086,
+            1725017473.772778,
+            1735451533.9958541,
+            1707132173.6636138,
+            1726369948.7310393
+          ],
+          "spread_percent_of_median": 2.379
+        },
+        "elapsed_ns": {
+          "count": 5,
+          "median": 120657800.0,
+          "min": 119151500.0,
+          "max": 122017500.0,
+          "values": [
+            119151500.0,
+            120752400.0,
+            120026400.0,
+            122017500.0,
+            120657800.0
+          ],
+          "spread_percent_of_median": 2.375
+        },
+        "latency_avg_ns": {
+          "count": 5,
+          "median": 1187.0,
+          "min": 1161.0,
+          "max": 1208.0,
+          "values": [
+            1161.0,
+            1189.0,
+            1181.0,
+            1208.0,
+            1187.0
+          ],
+          "spread_percent_of_median": 3.96
+        },
+        "p50_ns": {
+          "count": 5,
+          "median": 1200.0,
+          "min": 1100.0,
+          "max": 1200.0,
+          "values": [
+            1100.0,
+            1200.0,
+            1200.0,
+            1200.0,
+            1200.0
+          ],
+          "spread_percent_of_median": 8.333
+        },
+        "p95_ns": {
+          "count": 5,
+          "median": 1200.0,
+          "min": 1200.0,
+          "max": 1200.0,
+          "values": [
+            1200.0,
+            1200.0,
+            1200.0,
+            1200.0,
+            1200.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "p99_ns": {
+          "count": 5,
+          "median": 1500.0,
+          "min": 1300.0,
+          "max": 1600.0,
+          "values": [
+            1400.0,
+            1300.0,
+            1500.0,
+            1600.0,
+            1600.0
+          ],
+          "spread_percent_of_median": 20.0
+        },
+        "successful": {
+          "count": 5,
+          "median": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "spread_percent_of_median": 0.0
+        },
+        "rejected": {
+          "count": 5,
+          "median": 100000.0,
+          "min": 100000.0,
+          "max": 100000.0,
+          "values": [
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0,
+            100000.0
+          ],
+          "spread_percent_of_median": 0.0
+        }
+      },
+      "process_memory": {
+        "peak_working_set_bytes": {
+          "count": 5,
+          "median": 4829184.0,
+          "min": 4825088.0,
+          "max": 4829184.0,
+          "values": [
+            4829184.0,
+            4825088.0,
+            4829184.0,
+            4829184.0,
+            4825088.0
+          ],
+          "spread_percent_of_median": 0.085
+        },
+        "max_private_bytes": {
+          "count": 5,
+          "median": 4861952.0,
+          "min": 4857856.0,
+          "max": 4866048.0,
+          "values": [
+            4857856.0,
+            4857856.0,
+            4861952.0,
+            4861952.0,
+            4866048.0
+          ],
+          "spread_percent_of_median": 0.168
+        },
+        "peak_commit_bytes": {
+          "count": 5,
+          "median": 4976640.0,
+          "min": 4968448.0,
+          "max": 4980736.0,
+          "values": [
+            4976640.0,
+            4968448.0,
+            4976640.0,
+            4972544.0,
+            4980736.0
+          ],
+          "spread_percent_of_median": 0.247
+        },
+        "max_working_set_bytes": {
+          "count": 5,
+          "median": 4390912.0,
+          "min": 4390912.0,
+          "max": 4395008.0,
+          "values": [
+            4390912.0,
+            4390912.0,
+            4395008.0,
+            4395008.0,
+            4390912.0
+          ],
+          "spread_percent_of_median": 0.093
+        },
+        "max_commit_bytes": {
+          "count": 5,
+          "median": 4861952.0,
+          "min": 4857856.0,
+          "max": 4866048.0,
+          "values": [
+            4857856.0,
+            4857856.0,
+            4861952.0,
+            4861952.0,
+            4866048.0
+          ],
+          "spread_percent_of_median": 0.168
+        }
+      },
+      "runs": [
+        {
+          "repetition": 1,
+          "started_utc": "2026-12-22T15:47:30.6861761Z",
+          "finished_utc": "2026-12-22T15:47:30.8403548Z",
+          "metrics": {
+            "name": "parser/oversized_target",
+            "ops": 100000.0,
+            "input_bytes": 2083.0,
+            "elapsed_ns": 119151500.0,
+            "ops_per_sec": 839267.6550442084,
+            "bytes_per_sec": 1748194525.457086,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1161.0,
+            "p50_ns": 1100.0,
+            "p95_ns": 1200.0,
+            "p99_ns": 1400.0
+          },
+          "process_metrics": {
+            "wall_ms": 153.095,
+            "cpu_time_ms": 140.625,
+            "cpu_percent_one_core": 91.85,
+            "cpu_percent_total": 7.65,
+            "samples": 10,
+            "max_working_set_bytes": 4390912,
+            "peak_working_set_bytes": 4829184,
+            "max_private_bytes": 4857856,
+            "peak_private_bytes": 4857856,
+            "max_commit_bytes": 4857856,
+            "peak_commit_bytes": 4976640,
+            "last_working_set_bytes": 4390912,
+            "last_private_bytes": 4857856,
+            "last_commit_bytes": 4857856,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 2,
+          "started_utc": "2026-12-22T15:47:30.8444602Z",
+          "finished_utc": "2026-12-22T15:47:30.9994220Z",
+          "metrics": {
+            "name": "parser/oversized_target",
+            "ops": 100000.0,
+            "input_bytes": 2083.0,
+            "elapsed_ns": 120752400.0,
+            "ops_per_sec": 828140.889953326,
+            "bytes_per_sec": 1725017473.772778,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1189.0,
+            "p50_ns": 1200.0,
+            "p95_ns": 1200.0,
+            "p99_ns": 1300.0
+          },
+          "process_metrics": {
+            "wall_ms": 153.831,
+            "cpu_time_ms": 140.625,
+            "cpu_percent_one_core": 91.42,
+            "cpu_percent_total": 7.62,
+            "samples": 10,
+            "max_working_set_bytes": 4390912,
+            "peak_working_set_bytes": 4825088,
+            "max_private_bytes": 4857856,
+            "peak_private_bytes": 4857856,
+            "max_commit_bytes": 4857856,
+            "peak_commit_bytes": 4968448,
+            "last_working_set_bytes": 4390912,
+            "last_private_bytes": 4857856,
+            "last_commit_bytes": 4857856,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 3,
+          "started_utc": "2026-12-22T15:47:31.0048414Z",
+          "finished_utc": "2026-12-22T15:47:31.1574652Z",
+          "metrics": {
+            "name": "parser/oversized_target",
+            "ops": 100000.0,
+            "input_bytes": 2083.0,
+            "elapsed_ns": 120026400.0,
+            "ops_per_sec": 833150.040324462,
+            "bytes_per_sec": 1735451533.9958541,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1181.0,
+            "p50_ns": 1200.0,
+            "p95_ns": 1200.0,
+            "p99_ns": 1500.0
+          },
+          "process_metrics": {
+            "wall_ms": 151.57,
+            "cpu_time_ms": 140.625,
+            "cpu_percent_one_core": 92.78,
+            "cpu_percent_total": 7.73,
+            "samples": 10,
+            "max_working_set_bytes": 4395008,
+            "peak_working_set_bytes": 4829184,
+            "max_private_bytes": 4861952,
+            "peak_private_bytes": 4861952,
+            "max_commit_bytes": 4861952,
+            "peak_commit_bytes": 4976640,
+            "last_working_set_bytes": 4395008,
+            "last_private_bytes": 4861952,
+            "last_commit_bytes": 4861952,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 4,
+          "started_utc": "2026-12-22T15:47:31.1621796Z",
+          "finished_utc": "2026-12-22T15:47:31.3180789Z",
+          "metrics": {
+            "name": "parser/oversized_target",
+            "ops": 100000.0,
+            "input_bytes": 2083.0,
+            "elapsed_ns": 122017500.0,
+            "ops_per_sec": 819554.5720900691,
+            "bytes_per_sec": 1707132173.6636138,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1208.0,
+            "p50_ns": 1200.0,
+            "p95_ns": 1200.0,
+            "p99_ns": 1600.0
+          },
+          "process_metrics": {
+            "wall_ms": 154.863,
+            "cpu_time_ms": 140.625,
+            "cpu_percent_one_core": 90.81,
+            "cpu_percent_total": 7.57,
+            "samples": 10,
+            "max_working_set_bytes": 4395008,
+            "peak_working_set_bytes": 4829184,
+            "max_private_bytes": 4861952,
+            "peak_private_bytes": 4861952,
+            "max_commit_bytes": 4861952,
+            "peak_commit_bytes": 4972544,
+            "last_working_set_bytes": 4395008,
+            "last_private_bytes": 4861952,
+            "last_commit_bytes": 4861952,
+            "sample_series": []
+          }
+        },
+        {
+          "repetition": 5,
+          "started_utc": "2026-12-22T15:47:31.3218204Z",
+          "finished_utc": "2026-12-22T15:47:31.4780825Z",
+          "metrics": {
+            "name": "parser/oversized_target",
+            "ops": 100000.0,
+            "input_bytes": 2083.0,
+            "elapsed_ns": 120657800.0,
+            "ops_per_sec": 828790.18181999,
+            "bytes_per_sec": 1726369948.7310393,
+            "successful": 0.0,
+            "rejected": 100000.0,
+            "latency_samples": 2000.0,
+            "latency_avg_ns": 1187.0,
+            "p50_ns": 1200.0,
+            "p95_ns": 1200.0,
+            "p99_ns": 1600.0
+          },
+          "process_metrics": {
+            "wall_ms": 155.232,
+            "cpu_time_ms": 140.625,
+            "cpu_percent_one_core": 90.59,
+            "cpu_percent_total": 7.55,
+            "samples": 11,
+            "max_working_set_bytes": 4390912,
+            "peak_working_set_bytes": 4825088,
+            "max_private_bytes": 4866048,
+            "peak_private_bytes": 4866048,
+            "max_commit_bytes": 4866048,
+            "peak_commit_bytes": 4980736,
+            "last_working_set_bytes": 4390912,
+            "last_private_bytes": 4866048,
+            "last_commit_bytes": 4866048,
+            "sample_series": []
+          }
+        }
+      ]
+    }
+  ]
+}

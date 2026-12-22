@@ -1,0 +1,25 @@
+{
+  "goose_version": "v2026.6",
+  "goose_runtime": "7dae532b125a",
+  "compiler": "E:\\Tools\\msys2\\clang64\\bin\\clang.exe",
+  "compiler_version": "clang 23.1.8",
+  "c_standard": "c11",
+  "goose_build_flags": "default goose build with --cc clang64",
+  "microbenchmark_compiler_flags": "Goose build sidecar, default optimization plus QPC timer sidecar",
+  "loadgen_compiler_flags": "-std=c11 -O2 -Wall -Wextra -Werror",
+  "warmup": {
+    "microbenchmarks_ops": 10000,
+    "server_warmup_requests": 500,
+    "loadgen_warmup_ms": 500
+  },
+  "microbenchmark_repetitions": 5,
+  "microbenchmark_latency_samples": 2000,
+  "server_sampling_interval_ms": 25,
+  "ports": {
+    "production_server": 18200,
+    "native_baseline": 18201,
+    "goose_baseline": 18202,
+    "event_loop": 18203,
+    "generator_integration": 18085
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "run_id": "20261222-full",
+  "timestamp_utc": "2026-12-22T15:47:04.5928537Z",
+  "goose_version": "goose v2026.6 (runtime 7dae532b125a)",
+  "compiler": "E:\\Tools\\msys2\\clang64\\bin\\clang.exe",
+  "compiler_version": "clang version 23.1.8 (https://github.com/msys2/MINGW-packages 76c1cbab809b8c8bc3e32456db51b6da69fe1d60)",
+  "python": null,
+  "powershell_version": "7.6.6",
+  "os": {
+    "caption": "Microsoft Windows 11 Home Single Language",
+    "version": "10.0.26300",
+    "build": "26300",
+    "architecture": "64-bit"
+  },
+  "cpu": {
+    "model": "12th Gen Intel(R) Core(TM) i5-12450HX",
+    "physical_cores": 8,
+    "logical_processors": 12,
+    "max_clock_mhz": 2400
+  },
+  "memory": {
+    "total_ram_bytes": 29758447616,
+    "total_ram_gb": 27.71,
+    "available_ram_bytes": 11962589184,
+    "available_ram_gb": 11.14
+  },
+  "build_configuration": {
+    "goose_build": "default goose build --cc; native sidecars compiled by Goose",
+    "loadgen": "-std=c11 -O2 -Wall -Wextra -Werror",
+    "native_baseline": "-std=c11 -O2 -Wall -Wextra -Werror",
+    "microbenchmarks": "Goose build with benchmarks/common QPC timer sidecar"
+  },
+  "benchmark_configuration": {
+    "goose_version": "v2026.6",
+    "goose_runtime": "7dae532b125a",
+    "compiler": "E:\\Tools\\msys2\\clang64\\bin\\clang.exe",
+    "compiler_version": "clang 23.1.8",
+    "c_standard": "c11",
+    "goose_build_flags": "default goose build with --cc clang64",
+    "microbenchmark_compiler_flags": "Goose build sidecar, default optimization plus QPC timer sidecar",
+    "loadgen_compiler_flags": "-std=c11 -O2 -Wall -Wextra -Werror",
+    "warmup": {
+      "microbenchmarks_ops": 10000,
+      "server_warmup_requests": 500,
+      "loadgen_warmup_ms": 500
+    },
+    "microbenchmark_repetitions": 5,
+    "microbenchmark_latency_samples": 2000,
+    "server_sampling_interval_ms": 25,
+    "ports": {
+      "production_server": 18200,
+      "native_baseline": 18201,
+      "goose_baseline": 18202,
+      "event_loop": 18203,
+      "generator_integration": 18085
+    }
+  },
+  "network": "same-host Windows loopback only",
+  "git_commit": "9c3cd25dfb807cbf0d0be94694f66b502233e36b",
+  "git_working_tree_dirty": true
+}
