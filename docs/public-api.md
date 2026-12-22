@@ -29,7 +29,7 @@ fn main() {
 
 Verified Goose import and namespace behavior:
 
-- Importing `feather` loads `src/feather.goose` and its transitive module imports (`http`, `router`, `server`, `tcp`, `app`). Declarations from those modules are visible without qualification because those files do not declare a namespace.
+- Importing `feather` loads `src/feather.goose` and its transitive module imports (`http`, `router`, `server`, `tcp`, `app`, `facade`). Declarations from the non-namespaced modules are visible without qualification; facade declarations are qualified under `feather::`.
 - Goose modules have no re-export or privacy syntax. Namespaced declarations remain qualified (`namespace::name`), and a `namespace alias = target;` declaration is file-local. An alias declared inside a package does not reach the importing program.
 - A namespace does not create a second import layer. Adding namespaces to internal modules would not hide them; callers could still name them with qualification. Feather therefore keeps the single unqualified entry point and classifies lower-level declarations as experimental or internal below.
 - Only the root file declares packages. Prefer importing the `feather` entry point rather than individual internal modules.
@@ -78,7 +78,9 @@ fn validate_response_headers(response: const HttpResponse&) -> HttpHeaderError
 fn new_response(status: i32) -> HttpResponse
 fn set_status(response: HttpResponse&, status: i32)
 fn set_body(response: HttpResponse&, body: const u8[:])
+fn set_body_checked(response: HttpResponse&, body: const u8[:]) -> bool
 
+fn is_valid_http_status(status: i32) -> bool
 fn is_informational_status(status: i32) -> bool
 fn is_success_status(status: i32) -> bool
 fn is_redirect_status(status: i32) -> bool
@@ -178,6 +180,44 @@ Route behavior:
 - `HEAD` uses an explicit `HEAD` route first, then falls back to `GET`. `Allow` includes `HEAD` when `GET` exists.
 - Without an explicit `OPTIONS` route, a matching path returns automatic `204 No Content` with `Allow`. Unmatched paths return `404`; unsupported parser methods on a matching path return `405`.
 - Framework-generated `404`, `405`, automatic `OPTIONS`, and `500` responses replace prior response mutations. `After` middleware sees the final response and may add or change headers/body.
+
+### Request/Response facade (`src/facade.goose`)
+
+Declarations are in namespace `feather`. See `docs/request-response.md` for ownership, query scratch, and dispatcher integration semantics.
+
+```goose
+enum ResponseStatusError { Ok, OutOfRange }
+enum ResponseBodyError { Ok, TooLarge }
+
+struct QueryResult {
+    status: QueryParseStatus,
+    found: bool,
+    has_value: bool,
+    value: const u8[:],
+}
+// Request and Response facade structs have internal fields; use the helpers below.
+
+fn create<H, M>() -> Router<H, M>
+fn new_request(raw: const HttpRequest&, params: const RouteParams&) -> Request
+fn new_response(status: i32) -> Response
+fn wrap_response(raw: const HttpResponse&) -> Response
+fn commit_response(facade: const Response&, raw: HttpResponse&)
+
+fn method(request: const Request&) -> HttpMethod
+fn path(request: const Request&) -> const u8[:]
+fn param(request: const Request&, name: const u8[:]) -> const u8[:]
+fn query(request: const Request&, name: const u8[:], scratch: QueryParams&) -> QueryResult
+fn header(request: const Request&, name: const u8[:]) -> const u8[:]
+fn has_header(request: const Request&, name: const u8[:]) -> bool
+fn body(request: const Request&) -> const u8[:]
+
+fn status(response: Response&, code: i32) -> ResponseStatusError
+fn header(response: Response&, name: const u8[:], value: const u8[:]) -> HttpHeaderError
+fn content_type(response: Response&, value: const u8[:]) -> HttpHeaderError
+fn send(response: Response&, value: const u8[:]) -> ResponseBodyError
+```
+
+`Request` and `Response` methods are reached through UFCS (`req.method()`, `res.send(...)`). `Request` borrows the raw request and route params; query results borrow the caller-owned `QueryParams` scratch. `Response` owns a copied `HttpResponse`; dispatchers use `wrap_response` before invoking a handler and `commit_response` after a successful handler call. `status` accepts `100..599`; `header`/`content_type` reuse `set_header` validation and replacement; `send` uses `set_body_checked` and rejects bodies over `MAX_HTTP_BODY_LEN`. Configured `ServerConfig.max_response_len` remains enforced by the checked response serializer. `res.json` is not implemented in this milestone.
 
 ### Application and server (`src/app.goose`, `src/server.goose`)
 
@@ -286,6 +326,7 @@ Do not call these from applications; they may change without notice.
 - `src/http.goose`: `http_write_bytes`, `http_write_i64`, `http_write_header`, `http_method_name`, `http_version_name`, `http_reason_phrase`, `http_status_is_bodyless`, `http_status_forbids_content_length`, `http_serialize_response`, `http_parse_result`, `http_parse_ok`, `http_parse_incomplete`, `http_parse_error`, `http_is_ows`, `http_is_token_char`, `http_is_valid_value_byte`, `http_scan_line`, `http_method_parse_error`, `http_method_parse_ok`, `http_parse_method`, `http_request_line_error`, `http_request_line_incomplete`, `http_parse_request_line`, `http_parse_content_length`, `ascii_lower`, `header_name_equals`; types `HttpLineStatus`, `HttpLineScan`, `HttpMethodParse`, `HttpRequestLineParse`, `HttpContentLengthParse`.
 - `src/router.goose`: `RouteSegment`, `is_supported_route_method`, `http_method_bit`, `is_route_param_name_char`, `validate_route_pattern`, `route_next_segment`, `route_hex_value`, `route_decode_component`, `route_patterns_equivalent`, `route_match_pattern`, `route_pattern_precedes`, `append_allow_method`, `build_options_response`, `build_not_found_response`, `build_method_not_allowed_response`.
 - `src/app.goose`: `build_internal_error_response`.
+- `src/facade.goose`: fields `Request.raw`, `Request.params`, `Response.raw` are implementation details despite Goose's lack of privacy; construct and commit facades through the public helpers.
 - `src/server.goose`: `parse_ipv4_address`, `server_config_error_code`, `send_http_response`, `parse_error_status`, `send_error_response`, `finish_http_connection`, `receive_http_bytes`, `SERVER_DRAIN_TIMEOUT_MS`, `MAX_HTTP_DRAIN_LEN`, `MAX_HTTP_DRAIN_READS`, `HTTP_DRAIN_BUFFER_LEN`.
 - `src/tcp.goose` declarations bind C transport symbols in `src/tcp_transport.c`; C remains limited to socket/transport operations.
 
@@ -298,6 +339,7 @@ None in Feather's own declarations. The legacy `bool` serializers and `listen(po
 | Layer | Type / channel | Behavior |
 | --- | --- | --- |
 | Header validation | `HttpHeaderError` | `InvalidName` / `InvalidValue` returned by validation, `add_header`, `set_header`; invalid mutation is not applied. `set_header` replaces matching headers only after validation. |
+| Request/Response facade | `ResponseStatusError`, `HttpHeaderError`, `ResponseBodyError`; `QueryResult` | `status` returns `OutOfRange` and leaves status unchanged outside `100..599`; `header`/`content_type` return existing `HttpHeaderError` without partial mutation; `send` returns `TooLarge` above `MAX_HTTP_BODY_LEN` without clearing prior body; query parse failures return `MalformedEncoding`/`TooManyParameters` with cleared scratch and missing result. |
 | Parser | `ParseResult` (`ParseStatus`, `ParseError`) | `Ok` fills request and reports exact `consumed`; `Incomplete` leaves request untouched; `Error` carries a specific `ParseError` and leaves request untouched. |
 | Serializer | `SerializeError` via `serialize_*_checked`; legacy `bool` wrappers | Checked results distinguish `InvalidHeader` from `BufferTooSmall` and leave output unchanged on failure. Legacy bool wrappers return false for either cause. |
 | Router registration | `RouterError` | `InvalidPattern`, `DuplicateRoute`, `UnsupportedMethod`, `TooManyMiddleware`; failed registration leaves routes/middleware unchanged. |

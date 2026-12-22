@@ -15,7 +15,8 @@ Instructions for coding agents working in this repository. Use this file with `R
 
 | Module | Responsibility | Boundary |
 | --- | --- | --- |
-| `src/feather.goose` | Package entry point; imports `http`, `router`, `tcp`, `server`, and `app`. | No logic. Goose has no privacy or re-export syntax, so public/experimental/internal status is documented in `docs/public-api.md`. |
+| `src/feather.goose` | Package entry point; imports `http`, `router`, `tcp`, `server`, `app`, and `facade`. | No logic. Goose has no privacy or re-export syntax, so public/experimental/internal status is documented in `docs/public-api.md`. |
+| `src/facade.goose` | Namespace `feather` facade: `create<H, M>`, borrowed `Request` accessors, by-value `Response` methods and construction/commit helpers. | Wraps existing HTTP/router types; no parallel router/server; dispatcher and middleware remain enum-tag based. |
 | `src/http.goose` | HTTP methods, versions, requests/responses, headers, status checks, response builder, request parser, serialization. | No sockets, routing, or middleware. Serialization writes to caller buffers; parsing reads slices. |
 | `src/router.goose` | Route storage/validation, deterministic matching, route params, query parsing, framework 404/405/OPTIONS response builders. | No I/O or handler execution. Stored handlers/middleware are tags, not function values. |
 | `src/app.goose` | Middleware dispatch lifecycle, routed connection adapter, routed serve/listen loops, Winsock init/listen/cleanup ownership for `listen_config`. | Delegates connection receive/parse/cleanup to `src/server.goose`; no socket FFI directly except through `tcp` and server helpers. |
@@ -29,6 +30,7 @@ Supporting documentation:
 - `PRD.md`: product requirements, status classification, limitations, roadmap boundaries.
 - `docs/public-api.md`: stable, experimental, and internal declaration classification; `ServerConfig` and error contracts.
 - `docs/architecture.md`: layers, dispatch flow, ownership, timeout/cleanup lifecycle.
+- `docs/request-response.md`: Request/Response facade ownership, query scratch, error semantics, dispatcher integration, and deferred JSON scope.
 - `docs/tcp-transport.md`: C ABI, transport API, connection lifecycle, request deadline, reliability tests, limitations.
 - `docs/router.md`, `docs/http-primitives.md`, `docs/http-parser.md`, `docs/http-serialization.md`: subsystem contracts.
 - `docs/goose-findings.md`: verified Goose compiler behavior and probes.
@@ -55,7 +57,7 @@ $cc = 'E:\Tools\msys2\clang64\bin\clang.exe'
 - `goose run` and `goose build` need a C compiler because Feather includes native transport code; pass `--cc $cc` or set `GOOSE_CC`.
 - `goose check` typechecks Goose and does not compile the C transport.
 - The C transport test compiles `tests/tcp_transport_c_test.c` directly with `-Wall -Wextra -Werror`. The file includes `src/tcp_transport.c` and supplies deterministic send stubs.
-- Integration scripts start and stop their own servers. Their ports are `18081` (router), `18082` (REST example), and `18083` (reliability server). Free those ports before running them.
+- Integration scripts start and stop their own servers. Their ports are `18081` (router), `18082` (REST example), `18083` (reliability server), and `18084` (facade example). Free those ports before running them.
 - Generated `.exe` files are build artifacts. Remove them before finishing a task; do not commit them.
 
 ## Build, test, and validation commands
@@ -86,6 +88,7 @@ goose run tests/http_parser_test.goose --cc $cc
 goose run tests/tcp_transport_test.goose --cc $cc
 goose run tests/router_test.goose --cc $cc
 goose run tests/api_test.goose --cc $cc
+goose run tests/request_response_test.goose --cc $cc
 ```
 
 Run the non-server examples:
@@ -108,6 +111,7 @@ Build server examples and integration test servers:
 goose build examples/tcp_hello_server.goose --cc $cc
 goose build examples/routed_server.goose --cc $cc
 goose build examples/rest_api.goose --cc $cc
+goose build examples/facade_server.goose --cc $cc
 goose build tests/router_curl_server.goose --cc $cc
 goose build tests/reliability_server.goose --cc $cc
 ```
@@ -119,6 +123,7 @@ Run the C transport test, then the curl/reliability integration tests:
 .\tests\tcp_transport_c_test.exe
 .\tests\router_curl_integration.ps1
 .\tests\rest_api_curl_integration.ps1
+.\tests\facade_curl_integration.ps1
 .\tests\server_reliability_integration.ps1
 ```
 

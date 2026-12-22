@@ -116,6 +116,10 @@ struct HttpContentLengthParse {
     value: i64
 }
 
+fn is_valid_http_status(status: i32) -> bool {
+    return status >= 100 && status <= 599;
+}
+
 fn is_informational_status(status: i32) -> bool {
     status >= 100 && status < 200
 }
@@ -287,6 +291,14 @@ fn set_status(response: HttpResponse&, status: i32) {
 fn set_body(response: HttpResponse&, body: const u8[:]) {
     response.body.clear();
     response.body.append(body);
+}
+
+fn set_body_checked(response: HttpResponse&, body: const u8[:]) -> bool {
+    if body.len > MAX_HTTP_BODY_LEN {
+        return false;
+    }
+    set_body(response, body);
+    return true;
 }
 
 fn set_header(

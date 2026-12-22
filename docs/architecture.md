@@ -17,6 +17,10 @@ clang version 23.1.8 (target x86_64-w64-windows-gnu, MSYS2 CLANG64)
 application program
         |
         v
+src/facade.goose ------------- Request/Response facade, feather::create
+  |                                 |
+  | wraps                           | wraps
+  v                                 v
 src/app.goose  ---------------- dispatch_request, middleware lifecycle, routed server loop
   |        |                         |
   v        v                         v
@@ -32,7 +36,7 @@ src/router.goose             src/server.goose ---------------- ServerConfig, con
                          src/tcp_transport.c/.h -------- Winsock socket operations only
 ```
 
-`src/feather.goose` is the single package entry point. It imports `http`, `router`, `tcp`, `server`, and `app`. Goose modules have no privacy, export list, or re-export mechanism; imported declarations are visible to the program. The package keeps public declarations stable and marks lower-level transport helpers as experimental in `docs/public-api.md`.
+`src/feather.goose` is the single package entry point. It imports `http`, `router`, `tcp`, `server`, `app`, and `facade`. Goose modules have no privacy, export list, or re-export mechanism; imported declarations are visible to the program. The package keeps public declarations stable and marks lower-level transport helpers as experimental in `docs/public-api.md`. Facade declarations are in namespace `feather`; underlying modules remain unqualified.
 
 ## Goose import and namespace findings
 
@@ -64,6 +68,18 @@ MiddlewareF(middleware, phase, request, response) -> MiddlewareAction
 7. Serialization happens after dispatch; middleware cannot mutate bytes already sent.
 
 Framework-generated `404`, `405`, automatic `OPTIONS`, and `500` responses replace earlier Before response changes. Early `Stop` responses and normal handler responses preserve them. This choice is documented and tested in `tests/router_test.goose` and `tests/router_curl_integration.ps1`.
+
+## Public facade and dispatcher integration
+
+`src/facade.goose` provides the additive `feather` namespace facade without replacing the router, HTTP model, middleware, or serializer:
+
+- `feather::create<H, M>()` calls `new_router<H, M>()`; there is no parallel router implementation.
+- `Request` holds borrowed references to the raw `HttpRequest` and matched `RouteParams`. Its UFCS accessors wrap existing method/path/param/header/body lookup and the existing query parser using a caller-owned `QueryParams` scratch (avoiding ~128 KiB inline storage in every request).
+- `Response` owns an `HttpResponse` by value because a mutable reference-holding response facade can fail Goose borrow checking when header storage may resize. The dispatcher calls `wrap_response`, invokes the handler, and calls `commit_response` after success; the commit copies a local snapshot back to the raw response.
+- Response methods delegate to existing `set_header` validation/replacement and the new checked `set_body_checked`; configured `max_response_len` remains enforced by the existing checked serializer during server send.
+- Handler/middleware tags and dispatcher function values remain required. Middleware continues to use the raw dispatch signature and lifecycle.
+
+The full flow is: `dispatch_request` reset/middleware/routing -> handler dispatcher constructs `Request` and `Response` facades -> named handler mutates facade -> `commit_response` writes raw `HttpResponse` -> existing middleware After and serializer/server send continue unchanged. See `docs/request-response.md`.
 
 ## Routing pipeline
 
@@ -106,7 +122,8 @@ C code remains limited to socket lifecycle and data movement. It has no HTTP par
 - Handler and middleware behavior lives in enums plus dispatcher functions. Dispatcher functions may be nested inside `main` to capture application state, or handlers may use globals/data passed in request/response/state. Stored tags have no closure environment.
 - Route patterns are copied into owned `u8[]` at registration.
 - Request header records own copied `u8[]` names/values; response/body/target use fixed limited arrays for predictable inline storage.
-- `get_route_param` and `get_header` return borrowed slices rooted in their containing value; copy into owned storage if retained beyond the owning value's life.
+- `Request` facade fields borrow the raw request/params and must not outlive them; query results borrow caller-owned scratch. `Response` facade fields own a copy of the raw response and are committed with a snapshot copy.
+- `get_route_param`, `get_header`, and request facade accessors return borrowed slices rooted in their containing value; copy into owned storage if retained beyond the owning value's life.
 - C never retains Goose slices or pointers after a call returns.
 
 ## Error propagation

@@ -25,7 +25,9 @@ fn main() {
 }
 ```
 
-Goose has no privacy or re-export syntax. The entry imports `http`, `router`, `server`, `tcp`, and `app`; their public declarations are visible without qualification, while low-level transport and internal helper declarations are classified in `docs/public-api.md`. Do not rely on internal declarations.
+Goose has no privacy or re-export syntax. The entry imports `http`, `router`, `server`, `tcp`, `app`, and `facade`; non-namespaced declarations are visible without qualification, facade declarations use the `feather::` namespace, and low-level transport/internal helper declarations are classified in `docs/public-api.md`. Do not rely on internal declarations.
+
+The additive facade provides `feather::create<H, M>()` and `Request`/`Response` wrappers while keeping the existing enum dispatcher and raw HTTP/router APIs. See `docs/request-response.md`.
 
 ## Layout
 
@@ -34,6 +36,7 @@ feather/
 ├── src/
 │   ├── feather.goose       # single package entry point
 │   ├── feather.build       # native transport build sidecar
+│   ├── facade.goose        # namespace feather facade: create, Request/Response wrappers
 │   ├── http.goose          # HTTP primitives, headers, parser, serializer, checked errors
 │   ├── router.goose        # route patterns, precedence, params, query parser, middleware types
 │   ├── app.goose           # dispatch, middleware lifecycle, configured routed server loop
@@ -46,6 +49,7 @@ feather/
 ├── docs/
 │   ├── public-api.md       # API classification, ServerConfig, import and error contracts
 │   ├── architecture.md     # layers, dispatch flow, transport boundary, ownership
+│   ├── request-response.md # Request/Response facade ownership and dispatcher integration
 │   ├── router.md
 │   ├── http-primitives.md
 │   ├── http-parser.md
@@ -69,6 +73,7 @@ goose run tests/http_parser_test.goose --cc $cc
 goose run tests/tcp_transport_test.goose --cc $cc
 goose run tests/router_test.goose --cc $cc
 goose run tests/api_test.goose --cc $cc
+goose run tests/request_response_test.goose --cc $cc
 goose run examples/response_builder.goose --cc $cc
 goose run examples/http_serialization.goose --cc $cc
 goose run examples/http_primitives.goose --cc $cc
@@ -81,6 +86,7 @@ goose run examples/array_operations.goose --cc $cc
 goose build examples/tcp_hello_server.goose --cc $cc
 goose build examples/routed_server.goose --cc $cc
 goose build examples/rest_api.goose --cc $cc
+goose build examples/facade_server.goose --cc $cc
 .\examples\rest_api.exe 8080
 ```
 
@@ -90,6 +96,7 @@ Curl integration tests:
 goose build tests/router_curl_server.goose --cc $cc
 .\tests\router_curl_integration.ps1
 .\tests\rest_api_curl_integration.ps1
+.\tests\facade_curl_integration.ps1
 ```
 
 Server reliability integration test (slow clients, total request deadline, request/response limits, parse/serialization cleanup):
@@ -113,6 +120,7 @@ C-side transport test (partial send, failed send, timeouts, absolute receive dea
 ## Highlights
 
 - Deterministic routing: static segments outrank parameters, duplicate shapes are rejected, trailing slash is significant, encoded separators cannot alter segmentation.
+- Additive `feather` facade: `feather::create<H, M>()`, borrowed `Request` accessors, checked mutating `Response` methods, caller-owned query scratch, and dispatcher copy-in/copy-out integration; existing raw types and enum dispatcher remain unchanged.
 - Automatic `OPTIONS` with `Allow`; explicit `OPTIONS` route overrides; `HEAD` falls back to `GET`; correct `404` versus `405`.
 - Enum-tag middleware with Before/After lifecycle and documented error response behavior.
 - Safe query parser with `%HH` decoding, `+` as space, repeated-key ordering, valueless keys, and malformed-escape reporting.
@@ -122,10 +130,10 @@ C-side transport test (partial send, failed send, timeouts, absolute receive dea
 - Typed errors plus preserved transport diagnostics: invalid config maps to negative `SERVER_ERROR_*` codes (including `SERVER_ERROR_INVALID_REQUEST_TIMEOUT = -13`), while Winsock codes such as `TCP_ERROR_TIMEOUT == 10060` are preserved through `out_error`.
 - Cleanup lifecycle: accepted sockets are shut down, optionally drained within fixed bounds (64 KiB / 8 reads / 100 ms per read) when needed, and closed exactly once on success, parse error, timeout, disconnect, serialization failure, and send failure. Repeated Winsock init/cleanup is supported.
 
-See `docs/public-api.md` for the full public API classification, `docs/tcp-transport.md` for timeout/deadline and cleanup details, and `docs/architecture.md` for internals. `examples/rest_api.goose` is a complete in-memory REST example with GET/POST/PUT/DELETE users, query filtering, middleware, and framework 404/405 behavior.
+See `docs/public-api.md` for the full public API classification, `docs/request-response.md` for facade ownership and dispatcher integration, `docs/tcp-transport.md` for timeout/deadline and cleanup details, and `docs/architecture.md` for internals. `examples/rest_api.goose` is a complete in-memory REST example with GET/POST/PUT/DELETE users, query filtering, middleware, and framework 404/405 behavior. `examples/facade_server.goose` demonstrates the Request/Response facade with the existing enum dispatcher and named handlers.
 
 ## Verified scope and unverified behavior
 
-Verified on Windows Winsock2 loopback with the toolchain listed above: Goose checks and suites, C transport tests under `-Wall -Wextra -Werror`, router/REST curl integration, and the server reliability integration script. Timing assertions have generous bounds and depend on host scheduling.
+Verified on Windows Winsock2 loopback with the toolchain listed above: Goose checks and suites, C transport tests under `-Wall -Wextra -Werror`, router/REST/facade curl integration, and the server reliability integration script. Timing assertions have generous bounds and depend on host scheduling.
 
 Unverified or out of scope: POSIX and other Winsock versions; non-loopback network conditions; total handler/middleware runtime or aggregate response-send duration (the request deadline covers reception only; socket send timeout is per send call); blocking `accept` timeout; signal-driven shutdown; deterministic `WSAEINTR`/mid-write server-path injection (failed-send loop and peer-reset behavior are tested directly in C). Timeout expiry closes without a `408` response. Setting `request_timeout_ms = 0` disables the total deadline, and `recv_timeout_ms = 0` disables the per-receive timeout; both `0` leave blocking receive.
